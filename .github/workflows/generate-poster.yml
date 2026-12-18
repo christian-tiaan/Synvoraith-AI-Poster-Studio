@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Validate browser JavaScript
+        run: node --check app.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
