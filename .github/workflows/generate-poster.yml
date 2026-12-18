@@ -1,0 +1,53 @@
+name: Generate poster
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: Visual topic or creative brief
+        required: true
+        default: Intelligent automation for modern businesses
+        type: string
+      format:
+        description: Poster dimensions
+        required: true
+        default: portrait
+        type: choice
+        options: [portrait, square, landscape, story]
+      headline:
+        description: Main poster headline
+        required: true
+        default: IDEAS INTO IMPACT
+        type: string
+      support:
+        description: Supporting message
+        required: false
+        default: Turn repetitive work into intelligent workflows.
+        type: string
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate poster
+        run: >-
+          python scripts/generate_poster.py
+          --prompt "${{ inputs.prompt }}"
+          --format "${{ inputs.format }}"
+          --headline "${{ inputs.headline }}"
+          --support "${{ inputs.support }}"
+      - name: Upload poster
+        uses: actions/upload-artifact@v4
+        with:
+          name: synvoraith-generated-poster
+          path: outputs/generated-poster.*
+          if-no-files-found: error
+          retention-days: 14
