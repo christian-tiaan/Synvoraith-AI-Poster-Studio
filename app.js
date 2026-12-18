@@ -40,6 +40,16 @@ function drawMotif(topic,w,h,accent,rand){
  ctx.restore();
 }
 function draw(){
+ const selected=$('template').value;
+ if(selected!=='custom'){
+  const img=templateImages[selected];
+  if(!img){$('generationStatus').textContent='Loading supplied template…';return;}
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+  $('dimensions').textContent=canvas.width+' × '+canvas.height+' · supplied template';
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  $('generationStatus').textContent='Original supplied template preview. Its artwork and embedded text are preserved exactly; choose Custom generated design to edit all text fields.';
+  return;
+ }
  const [w,h]=sizes[$('format').value];canvas.width=w;canvas.height=h;$('dimensions').textContent=w+' × '+h;
  const theme=$('theme').value,accent=$('accent').value,bg=theme==='warm'?'#f2e9dc':theme==='orange'?'#8e3516':'#101316';
  const fg=theme==='warm'?'#191714':'#f8f4ee',muted=theme==='warm'?'#625b53':'#b7b7b7';
