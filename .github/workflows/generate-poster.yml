@@ -43,10 +43,10 @@ jobs:
         run: python -m pip install --disable-pip-version-check Pillow
       - name: Generate poster
         env:
-          POSTER_PROMPT: ${{ inputs.prompt }}
-          POSTER_FORMAT: ${{ inputs.format }}
-          POSTER_HEADLINE: ${{ inputs.headline }}
-          POSTER_SUPPORT: ${{ inputs.support }}
+          POSTER_PROMPT: ${{ inputs.prompt || 'Intelligent automation for modern businesses' }}
+          POSTER_FORMAT: ${{ inputs.format || 'portrait' }}
+          POSTER_HEADLINE: ${{ inputs.headline || 'IDEAS INTO IMPACT' }}
+          POSTER_SUPPORT: ${{ inputs.support || 'Turn repetitive work into intelligent workflows.' }}
         run: |
           python scripts/generate_poster.py \
             --prompt "$POSTER_PROMPT" \
