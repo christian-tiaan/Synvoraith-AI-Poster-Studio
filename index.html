@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="brand"><span class="mark">S</span><div><b>SYNVORAITH AI</b><small>POSTER STUDIO</small></div></div><span class="local-pill">FREE POSTER EDITOR</span></header>
+<main>
+<section class="intro"><p class="eyebrow">CREATIVE WORKSPACE</p><h1>Ideas deserve<br><em>better visuals.</em></h1><p>Build a professional LinkedIn poster. Edit every word, shape and colour, then export a crisp PNG.</p></section>
+<section class="workspace">
+<aside class="panel">
+<h2>Poster content</h2>
+<label>Headline<textarea id="headline" rows="3">AI THAT WORKS
+FOR YOUR BUSINESS</textarea></label>
+<label>Supporting message<textarea id="support" rows="3">Turn repetitive work into intelligent workflows.</textarea></label>
+<label>Brand / footer<input id="footer" value="SYNVORAITH AI  ·  INTELLIGENT AUTOMATION"></label>
+<label>Visual concept<input id="concept" value="Abstract glowing neural network with geometric pathways"></label>
+<label>Image-generation topic<input id="aiTopic" value="Intelligent automation for modern businesses"></label>
+<label>Local API address<input id="apiBase" value="http://127.0.0.1:8000"></label>
+<div class="actions"><button id="generate" class="secondary">Generate background</button><button id="clearBackground" class="secondary">Remove AI background</button></div>
+<p id="generationStatus" class="hint" role="status">AI background generation is optional. Start the local API and configure a compatible model to enable it.</p>
+<div class="two"><label>Format<select id="format"><option value="portrait">LinkedIn portrait · 4:5</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 1.91:1</option><option value="story">Story · 9:16</option></select></label><label>Layout<select id="layout"><option value="bold">Bold statement</option><option value="minimal">Minimal editorial</option><option value="split">Split composition</option></select></label></div>
+<div class="two"><label>Theme<select id="theme"><option value="midnight">Midnight</option><option value="warm">Warm white</option><option value="orange">Burnt orange</option></select></label><label>Accent<input id="accent" type="color" value="#ff7a24"></label></div>
+<div class="actions"><button id="reset" class="secondary">Reset</button><button id="export">Export PNG ↓</button></div>
+<p class="hint">Image generation is an optional local add-on. This editor never calls a paid API.</p>
+</aside>
+<section class="preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your poster</h2></div><span id="dimensions">768 × 960</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960"></canvas></div></section>
+</section>
+</main><script src="app.js"></script>
+</body></html>
