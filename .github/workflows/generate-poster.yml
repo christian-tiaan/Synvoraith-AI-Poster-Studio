@@ -38,12 +38,17 @@ jobs:
       - name: Install Pillow
         run: python -m pip install --disable-pip-version-check Pillow
       - name: Generate poster
-        run: >-
-          python scripts/generate_poster.py
-          --prompt "${{ inputs.prompt }}"
-          --format "${{ inputs.format }}"
-          --headline "${{ inputs.headline }}"
-          --support "${{ inputs.support }}"
+        env:
+          POSTER_PROMPT: ${{ inputs.prompt }}
+          POSTER_FORMAT: ${{ inputs.format }}
+          POSTER_HEADLINE: ${{ inputs.headline }}
+          POSTER_SUPPORT: ${{ inputs.support }}
+        run: |
+          python scripts/generate_poster.py \
+            --prompt "$POSTER_PROMPT" \
+            --format "$POSTER_FORMAT" \
+            --headline "$POSTER_HEADLINE" \
+            --support "$POSTER_SUPPORT"
       - name: Upload poster
         uses: actions/upload-artifact@v4
         with:
