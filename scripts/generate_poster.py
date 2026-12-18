@@ -18,7 +18,7 @@ def font(size, bold=False):
 
 def wrap(draw, text, fnt, width):
     lines, current = [], ""
-    for word in re.sub(r"\\s+", " ", text).split():
+    for word in re.sub(r"\s+", " ", text).split():
         trial = f"{current} {word}".strip()
         if current and draw.textbbox((0, 0), trial, font=fnt)[2] > width:
             lines.append(current); current = word
@@ -59,7 +59,7 @@ def main():
     draw.text((margin,int(h*.17)), args.prompt[:90].upper(), font=font(max(10,int(w*.014))), fill="#ffad79")
     headline_font = font(max(24,int(w*.078)),True)
     lines=[]
-    for paragraph in args.headline.split("\\n"):
+    for paragraph in args.headline.splitlines():
         lines.extend(wrap(draw, paragraph, headline_font, int(w*.82)))
     while len(lines)>5 and headline_font.size>22:
         headline_font=font(headline_font.size-2,True); lines=[]
