@@ -42,3 +42,10 @@ The repository root contains `index.html`, `styles.css`, and `app.js`; no build 
 ## Capability boundary
 
 The included browser editor and GitHub Actions workflow are free graphic composition tools. A separate trained image-generation model would require a compatible hosted or locally running inference service; none is connected to this public Pages site at present.
+
+
+## Supplied Synvoraith templates
+
+The editor includes a template selector for the six supplied poster designs: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing layouts, and Offline Voice Translator. Template mode preserves the original poster artwork and embedded typography and exports at the source image's native dimensions. The original custom composition editor remains available under **Custom generated design**.
+
+Note: text already baked into a supplied image is not independently editable. Use Custom generated design for fully editable text and layout. Template assets are stored under `assets/templates/`.
