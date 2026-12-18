@@ -3,6 +3,16 @@ const canvas=$('poster'),ctx=canvas.getContext('2d');
 const sizes={portrait:[768,960],square:[900,900],landscape:[1200,628],story:[640,1136]};
 const defaults={aiTopic:'Intelligent automation for modern businesses',headline:'AI THAT WORKS\nFOR YOUR BUSINESS',support:'Turn repetitive work into intelligent workflows.',footer:'SYNVORAITH AI  ·  INTELLIGENT AUTOMATION',concept:'Abstract glowing neural network with geometric pathways'};
 let generated=false;
+const templateFiles={
+ cybersecurity:'assets/templates/AI-Powered_Cybersecurity_Infographic1.webp',
+ llm:'assets/templates/Build_Your_Own_LLM_Guide.webp',
+ edge:'assets/templates/Edge_AI__Intelligence_at_the_Edge.webp',
+ 'image-pixels':'assets/templates/Image_Processing__From_Pixels_to_Insights.webp',
+ 'image-insights':'assets/templates/Image_Processing__Turning_Visual_Data_into_Insights.webp',
+ translator:'assets/templates/Offline_Voice_Translator_Infographic.webp'
+};
+const templateImages={};
+Object.entries(templateFiles).forEach(([key,src])=>{const img=new Image();img.onload=()=>{templateImages[key]=img;if($('template').value===key)draw()};img.src=src;});
 function hashText(value){let h=2166136261;for(const ch of value)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
 function makeRng(seed){let x=seed;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
 function wrap(text,maxWidth,font){ctx.font=font;const words=text.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
@@ -52,9 +62,10 @@ function draw(){
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;draw()}));
+$('template').addEventListener('change',()=>{const custom=$('template').value==='custom';document.querySelectorAll('.panel label').forEach(label=>{if(label.querySelector('input,textarea')&&label.id!=='template')label.classList.toggle('template-disabled',!custom)});draw();});
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
 $('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([id,value])=>$(id).value=value);$('format').value='portrait';$('layout').value='bold';$('theme').value='midnight';$('accent').value='#ff7a24';generated=false;$('generationStatus').textContent='Reset complete. Enter a topic and select Generate poster.';draw()});
-$('export').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download='synvoraith-poster.png';a.href=canvas.toDataURL('image/png');a.click();$('generationStatus').textContent='PNG export started.'});
+$('export').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download=$('template').value==='custom'?'synvoraith-poster.png':'synvoraith-'+$('template').value+'-template.png';a.href=canvas.toDataURL('image/png');a.click();$('generationStatus').textContent='PNG export started.'});
 draw();
