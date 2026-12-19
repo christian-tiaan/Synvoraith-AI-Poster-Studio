@@ -14,6 +14,13 @@
 <aside class="panel">
 <h2>Poster content</h2>
 <label>Use supplied template<select id="template"><option value="custom">Custom generated design</option><option value="cybersecurity">AI-Powered Cybersecurity</option><option value="llm">Build Your Own LLM</option><option value="edge">Edge AI</option><option value="image-pixels">Image Processing — From Pixels to Insights</option><option value="image-insights">Image Processing — Turning Visual Data into Insights</option><option value="translator">Offline Voice Translator</option></select></label>\n<label>Poster prompt / topic<input id="aiTopic" value="Intelligent automation for modern businesses" placeholder="Describe the poster topic"></label>
+<div class="template-edit-tools">
+<p class="tool-title">Replace text inside the template</p>
+<p class="hint">Select the exact existing text area on the poster. This replaces that area instead of adding a bottom banner.</p>
+<button id="editTemplateArea" type="button" class="secondary">Select text area on poster</button>
+<div class="two"><label>Cover colour<input id="patchColor" type="color" value="#111111"></label><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label></div>
+<label>Replacement font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label>
+</div>
 <label>Headline<textarea id="headline" rows="3">AI THAT WORKS
 FOR YOUR BUSINESS</textarea></label>
 <label>Supporting message<textarea id="support" rows="3">Turn repetitive work into intelligent workflows.</textarea></label>
@@ -28,5 +35,5 @@ FOR YOUR BUSINESS</textarea></label>
 </aside>
 <section class="preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your poster</h2></div><span id="dimensions">768 × 960</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
 </section>
-</main><script src="app.js?v=20261219-7"></script>
+</main><script src="app.js?v=20261219-8"></script>
 </body></html>
