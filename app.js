@@ -40,10 +40,10 @@ function drawMotif(topic,w,h,accent,rand){
  ctx.restore();
 }
 function draw(){
- const selected=$('template').value;
+ let selected=$('template').value;
  if(selected!=='custom'){
   const img=templateImages[selected];
-  if(!img){$('generationStatus').textContent='Loading supplied template…';return;}
+  if(!img){selected='custom';$('generationStatus').textContent='The supplied image file is not published yet. Showing an editable generated design instead.';}
   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
   $('dimensions').textContent=canvas.width+' × '+canvas.height+' · supplied template';
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
