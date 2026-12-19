@@ -123,7 +123,7 @@ $('scanTemplate').addEventListener('click',async()=>{
    return {id:'ocr-'+i,text,confidence,words,rect:{x:x0,y:y0,w:x1-x0,h:y1-y0}};
   }).filter(section=>section&&section.text.length>1&&section.rect.w>8&&section.rect.h>5);
   const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,words:(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})),rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
-  detectedSections=(paragraphs.length?paragraphs:fallback).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
+  detectedSections=(fallback.length?fallback:paragraphs).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
   renderDetectedSections();
   $('scanStatus').textContent=detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.';
  }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
