@@ -51,5 +51,31 @@ class PosterGeneratorTests(unittest.TestCase):
                     self.assertIn("not a trained text-to-image model", metadata["generator"])
 
 
+    def test_live_editor_references_all_supplied_templates_and_required_libraries(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        required_templates = [
+            "AI-Powered Cybersecurity Infographic.png",
+            "Build Your Own LLM Guide.png",
+            "Edge AI_ Intelligence at the Edge.png",
+            "Image Processing_ From Pixels to Insights.png",
+            "Image Processing_ Turning Visual Data into Insights.png",
+            "Offline Voice Translator Infographic.webp",
+        ]
+        for asset in required_templates:
+            with self.subTest(asset=asset):
+                self.assertTrue((ROOT / asset).is_file(), f"Missing template asset: {asset}")
+                self.assertIn(asset, app)
+        self.assertIn('href="styles-20261220-36.css"', html)
+        self.assertTrue((ROOT / "styles-20261220-36.css").is_file())
+        self.assertIn('src="app.js?', html)
+        self.assertIn("tesseract.js", html)
+        self.assertIn("opencv.js", html)
+        self.assertIn("Tesseract.recognize", app)
+        self.assertIn("inpaintPosterSection", app)
+        self.assertIn("canvas.addEventListener('pointerdown'", app)
+        self.assertIn("$('export').addEventListener", app)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
