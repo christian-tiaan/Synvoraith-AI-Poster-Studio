@@ -3,7 +3,7 @@ const canvas=$('poster'),ctx=canvas.getContext('2d');
 const sizes={portrait:[768,960],square:[900,900],landscape:[1200,628],story:[640,1136]};
 const defaults={aiTopic:'Intelligent automation for modern businesses',headline:'AI THAT WORKS\nFOR YOUR BUSINESS',support:'Turn repetitive work into intelligent workflows.',footer:'SYNVORAITH AI  ·  INTELLIGENT AUTOMATION',concept:'Abstract glowing neural network with geometric pathways'};
 let generated=false;
-let templateEdit={rect:null,selecting:false,start:null,enabled:false};
+let templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null};
 const templateFiles={
  cybersecurity:'AI-Powered Cybersecurity Infographic.png',
  llm:'Build Your Own LLM Guide.png',
@@ -53,7 +53,7 @@ function draw(){
    const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
    if(templateEdit.rect){
     const r=templateEdit.rect;
-    ctx.save();ctx.fillStyle=$('patchColor').value||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);
+    ctx.save();if(templateEdit.cloneSource){const s=templateEdit.cloneSource;ctx.drawImage(img,s.x,s.y,s.w,s.h,r.x,r.y,r.w,r.h);}else{ctx.fillStyle=$('patchColor').value||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
     const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
     let fs=Math.max(12,Math.min(Number($('templateFontSize').value)||36,r.h*.42));
     const head=$('headline').value.trim().toUpperCase();
@@ -106,12 +106,13 @@ document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListen
 $('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false};draw();});
 $('editTemplateArea').addEventListener('click',()=>{templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
-$('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false};canvas.style.cursor='default';draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
+$('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
+$('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null};canvas.style.cursor='default';draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
 function canvasPoint(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*canvas.width/b.width,y:(e.clientY-b.top)*canvas.height/b.height};}
 canvas.addEventListener('pointerdown',e=>{if($('template').value==='custom')return;const p=canvasPoint(e);if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.round(p.y)));const pixel=ctx.getImageData(x,y,1,1).data;$('patchColor').value='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');templateEdit.pickColor=false;canvas.style.cursor='default';$('generationStatus').textContent='Cover colour sampled. Now select the text area you want to replace.';return;}if(!templateEdit.enabled)return;templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
 canvas.addEventListener('pointermove',e=>{if(!templateEdit.selecting)return;const p=canvasPoint(e),a=templateEdit.start;templateEdit.rect={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))};draw();});
-canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.enabled=false;canvas.style.cursor='default';draw();});
-canvas.addEventListener('pointercancel',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.enabled=false;canvas.style.cursor='default';draw();});
+canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: now drag over the original text area. The clean texture will be copied there.';}else{templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent=templateEdit.cloneSource?'Background texture copied. Edit the headline and supporting text, then export PNG.':'Replacement area selected. Edit the text and export PNG.';}draw();});
+canvas.addEventListener('pointercancel',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
 
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
