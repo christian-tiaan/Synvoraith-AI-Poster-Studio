@@ -46,17 +46,17 @@ The included browser editor and GitHub Actions workflow are free graphic composi
 
 ## Editing supplied templates
 
-The editor includes six supplied poster designs: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing layouts, and Offline Voice Translator. The image files are stored in the repository root and loaded directly by the live editor.
+The editor includes six supplied poster designs: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing layouts, and Offline Voice Translator. OCR is performed in the browser using the open-source Tesseract.js library; it does not send template images to a paid API. The image files are stored in the repository root and loaded directly by the live editor.
 
-To replace existing wording on a supplied template:
+To edit a supplied template:
 
-1. Choose a supplied template.
-2. Click **Select text area on poster** and drag around the wording to replace.
-3. Enter a replacement headline and supporting message.
-4. Adjust text size, alignment, horizontal/vertical position, and text colour.
-5. For a closer background match, use **Clone clean background texture**: first select a nearby clean patch, then select the wording area. Adjust edge feathering if needed.
-6. Export the result as PNG.
+1. Choose one of the supplied poster templates.
+2. Click **Scan template and detect text**. The browser uses Tesseract.js OCR to identify visible English text lines and their bounding boxes. The first scan may take a little time while the OCR language data loads.
+3. Click a detected text line in the poster preview or in the **Detected sections** list.
+4. The selected line becomes an editable replacement area. Change its headline and optional supporting copy, then adjust cover colour, text colour, size, alignment, position, and edge feathering.
+5. Repeat for other detected sections. Each selected section is stored as an independent editable layer.
+6. Review the live preview and click **Export PNG** to download the edited poster.
 
-You can save multiple replacement areas on one template and edit them independently. The original artwork outside the selected areas is retained.
+If OCR misses a line or combines text in an awkward way, use **Select text area on poster** to draw a precise manual selection. For textured backgrounds, **Clone clean background texture** can copy a nearby clean patch into the selected area.
 
 **Editing limitation:** typography is baked into the original template image. The editor covers the selected wording with a sampled colour or cloned rectangular background patch, then draws new editable text over it. It is not AI inpainting; complex patterns, gradients, shadows, and overlapping artwork may not be reconstructed perfectly. Use **Custom generated design** when you need a fully editable poster layout from scratch.
