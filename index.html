@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <meta name="description" content="Create and export editable Synvoraith AI posters for free.">
-<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles.css?v=20261219-4">
+<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles.css?v=20261219-5">
 </head>
 <body>
 <header><div class="brand"><span class="mark">S</span><div><b>SYNVORAITH AI</b><small>POSTER STUDIO</small></div></div><span class="local-pill">FREE POSTER EDITOR</span></header>
@@ -19,6 +19,8 @@
 <p class="tool-title">Replace text inside the template</p>
 <p class="hint">Select the exact existing text area on the poster. This replaces that area instead of adding a bottom banner.</p>
 <button id="editTemplateArea" type="button" class="secondary">Select text area on poster</button>
+<button id="samplePatchColor" type="button" class="secondary">Pick cover colour from poster</button>
+<p class="hint">Click a nearby clean background spot to sample its colour, then select the text area to cover.</p>
 <div class="two"><label>Cover colour<input id="patchColor" type="color" value="#111111"></label><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label></div>
 <label>Replacement font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label>
 </div>
@@ -36,5 +38,5 @@ FOR YOUR BUSINESS</textarea></label>
 </aside>
 <section class="preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your poster</h2></div><span id="dimensions">768 × 960</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
 </section>
-</main><script src="app.js?v=20261219-9"></script>
+</main><script src="app.js?v=20261219-10"></script>
 </body></html>
