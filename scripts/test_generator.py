@@ -76,6 +76,14 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("canvas.addEventListener('pointerdown'", app)
         self.assertIn("$('export').addEventListener", app)
 
+    def test_canvas_has_keyboard_navigation_for_detected_sections(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('tabindex="0"', html)
+        self.assertIn('aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter"', html)
+        self.assertIn("canvas.addEventListener('keydown'", app)
+        self.assertIn("activateDetectedSection(activeDetectedSection<0?0:activeDetectedSection)", app)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
