@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <meta name="description" content="Scan supplied poster templates, select detected text sections, edit and export your design for free.">
-<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles.css?v=20261219-8">
+<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles.css?v=20261220-28">
 </head>
 <body>
 <header><div class="brand"><span class="mark">S</span><div><b>SYNVORAITH AI</b><small>POSTER STUDIO</small></div></div><span class="local-pill">FREE POSTER EDITOR</span></header>
@@ -22,7 +22,7 @@
 <button id="scanTemplate" type="button"><span class="scan-icon">⌕</span> Scan template & extract sections</button>
 <p id="scanStatus" class="hint" role="status" aria-live="polite">OCR scan has not run yet.</p>
 <div class="extract-heading"><strong>Extracted text sections</strong><span id="sectionCount">0 found</span></div><div id="detectedSections" class="detected-sections" aria-label="Detected template text sections"><p class="hint">Your extracted text blocks will appear here after scanning.</p></div>
-<div class="section-divider"></div>
+<button id="restoreOriginalPoster" type="button" class="secondary">Restore original poster</button><p class="hint">Original text is removed from the image using background inpainting before replacement text is drawn at the same position.</p><div class="section-divider"></div>
 <p class="tool-title">STEP 03 — EDIT SELECTED SECTION</p>
 <button id="editTemplateArea" type="button" class="secondary">Select text area on poster</button>
 <button id="samplePatchColor" type="button" class="secondary">Pick cover colour from poster</button>
@@ -55,6 +55,6 @@ FOR YOUR BUSINESS</textarea></label>
 </aside>
 <section class="preview"><div class="preview-head"><div><p class="eyebrow">STEP 04 — PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
 </section>
-</main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<script src="app.js?v=20261220-25" defer></script>
+</main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
+<script src="app.js?v=20261220-28" defer></script>
 </body></html>
