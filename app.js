@@ -40,7 +40,7 @@ function drawMotif(topic,w,h,accent,rand){
  }
  ctx.restore();
 }
-function draw(){
+function draw(showGuides=true){
  let selected=$('template').value;
  let missingTemplate='';
  if(selected!=='custom'){
@@ -104,7 +104,7 @@ function draw(){
     ctx.restore();
    };
    templateEdit.regions.forEach(renderRegion);
-   if(showEditorGuides){
+   if(showGuides){
     templateEdit.regions.forEach((region,index)=>{
      const r=region.rect;if(!r)return;
      ctx.save();ctx.strokeStyle=index===templateEdit.activeRegion?accent:'#ffffff';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash(index===templateEdit.activeRegion?[]:[8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);
