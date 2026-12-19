@@ -3,7 +3,7 @@ const canvas=$('poster'),ctx=canvas.getContext('2d');
 const sizes={portrait:[768,960],square:[900,900],landscape:[1200,628],story:[640,1136]};
 const defaults={aiTopic:'Intelligent automation for modern businesses',headline:'AI THAT WORKS\nFOR YOUR BUSINESS',support:'Turn repetitive work into intelligent workflows.',footer:'SYNVORAITH AI  ·  INTELLIGENT AUTOMATION',concept:'Abstract glowing neural network with geometric pathways'};
 let generated=false;
-let templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null};
+let templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};
 const templateFiles={
  cybersecurity:'AI-Powered Cybersecurity Infographic.png',
  llm:'Build Your Own LLM Guide.png',
@@ -51,26 +51,27 @@ function draw(){
    $('dimensions').textContent=canvas.width+' × '+canvas.height+' · editable supplied template';
    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
    const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
-   if(templateEdit.rect){
-    const r=templateEdit.rect;
-    if(templateEdit.cloneMode!=='source'){
-    ctx.save();if(templateEdit.cloneSource){const s=templateEdit.cloneSource;ctx.drawImage(img,s.x,s.y,s.w,s.h,r.x,r.y,r.w,r.h);}else{ctx.fillStyle=$('patchColor').value||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
+   const renderRegion=region=>{
+    const r=region.rect;if(!r)return;
+    ctx.save();
+    if(region.cloneSource){const q=region.cloneSource;ctx.drawImage(img,q.x,q.y,q.w,q.h,r.x,r.y,r.w,r.h);}
+    else{ctx.fillStyle=region.patchColor||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
     const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
-    let fs=Math.max(12,Math.min(Number($('templateFontSize').value)||36,r.h*.42));
-    const head=$('headline').value.trim().toUpperCase();
-    let lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
-    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
-    ctx.fillStyle=$('templateTextColor').value||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
+    let fs=Math.max(12,Math.min(Number(region.fontSize)||36,r.h*.42));
+    const head=(region.headline||'').trim().toUpperCase();
+    let lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
+    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
+    ctx.fillStyle=region.textColor||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
     let y=r.y+pad;for(const line of lines.slice(0,4)){ctx.fillText(line,r.x+pad,y);y+=fs*1.08;}
-    const support=$('support').value.trim(),ss=Math.max(10,Math.min(fs*.42,r.h*.16));
+    const support=(region.support||'').trim(),ss=Math.max(10,Math.min(fs*.42,r.h*.16));
     ctx.font='400 '+ss+'px Arial';
     for(const line of wrap(support,maxW,'400 '+ss+'px Arial').slice(0,3)){if(y+ss>r.y+r.h-pad)break;ctx.fillText(line,r.x+pad,y+ss*.3);y+=ss*1.25;}
     ctx.restore();
-    }
-   }
-   if(templateEdit.selecting&&templateEdit.rect){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
+   };
+   templateEdit.regions.forEach(renderRegion);
+   if(templateEdit.rect&&templateEdit.selecting){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
    ctx.textBaseline='alphabetic';
-   $('generationStatus').textContent=templateEdit.rect?'Replacement area active: the selected original text area is covered and replaced in place. Drag another area to change it.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
+   $('generationStatus').textContent=templateEdit.regions.length?' '+templateEdit.regions.length+' replacement area(s) saved. Select another area or edit the latest one.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
    return;
   }
  }
@@ -104,16 +105,17 @@ function draw(){
  ctx.fillStyle=fg;ctx.font='700 '+Math.round(w*.019)+'px Arial';ctx.fillText($('footer').value.toUpperCase(),left,h*.91);
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
-document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;draw()}));
-$('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false};draw();});
+document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;const i=templateEdit.activeRegion;if(i>=0&&templateEdit.regions[i]){const r=templateEdit.regions[i];r.headline=$('headline').value;r.support=$('support').value;r.patchColor=$('patchColor').value;r.textColor=$('templateTextColor').value;r.fontSize=$('templateFontSize').value;}draw()}));
+$('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};draw();});
 $('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
 $('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
-$('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null};canvas.style.cursor='default';draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
+$('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};canvas.style.cursor='default';draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
+$('removeLastTemplateArea').addEventListener('click',()=>{templateEdit.regions.pop();templateEdit.activeRegion=templateEdit.regions.length-1;const r=templateEdit.regions[templateEdit.activeRegion];if(r){$('headline').value=r.headline;$('support').value=r.support;$('patchColor').value=r.patchColor;$('templateTextColor').value=r.textColor;$('templateFontSize').value=r.fontSize;}draw();$('generationStatus').textContent=templateEdit.regions.length?'Last replacement area removed. '+templateEdit.regions.length+' area(s) remain.':'All replacement areas removed.';});
 function canvasPoint(e){const b=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(e.clientX-b.left)*canvas.width/b.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-b.top)*canvas.height/b.height))};}
 canvas.addEventListener('pointerdown',e=>{if($('template').value==='custom')return;const p=canvasPoint(e);if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.round(p.y)));const pixel=ctx.getImageData(x,y,1,1).data;$('patchColor').value='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');templateEdit.pickColor=false;canvas.style.cursor='default';$('generationStatus').textContent='Cover colour sampled. Now select the text area you want to replace.';return;}if(!templateEdit.enabled)return;templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
 canvas.addEventListener('pointermove',e=>{if(!templateEdit.selecting)return;const p=canvasPoint(e),a=templateEdit.start;templateEdit.rect={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))};draw();});
-canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: now drag over the original text area. The clean texture will be copied there.';}else{templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent=templateEdit.cloneSource?'Background texture copied. Edit the headline and supporting text, then export PNG.':'Replacement area selected. Edit the text and export PNG.';}draw();});
+canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: drag over the text area to replace.';}else{const region={rect:{...templateEdit.rect},cloneSource:templateEdit.cloneSource?{...templateEdit.cloneSource}:null,headline:$('headline').value,support:$('support').value,patchColor:$('patchColor').value,textColor:$('templateTextColor').value,fontSize:$('templateFontSize').value};templateEdit.regions.push(region);templateEdit.activeRegion=templateEdit.regions.length-1;templateEdit.rect=null;templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent='Replacement area '+templateEdit.regions.length+' saved. Edit its text or add another area.';}draw();});
 canvas.addEventListener('pointercancel',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
 
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
