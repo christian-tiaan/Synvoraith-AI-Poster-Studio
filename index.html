@@ -10,19 +10,20 @@
 <header><div class="brand"><span class="mark">S</span><div><b>SYNVORAITH AI</b><small>POSTER STUDIO</small></div></div><span class="local-pill">FREE POSTER EDITOR</span></header>
 <main>
 <section class="intro"><p class="eyebrow">CREATIVE WORKSPACE</p><h1>Ideas deserve<br><em>better visuals.</em></h1><p>Choose a supplied template, scan its text, click any detected section to edit it, preview your changes, and export a crisp PNG. No paid API or account required.</p></section>
+<nav class="workflow-steps" aria-label="Poster editing workflow"><span class="workflow-step current"><b>01</b> Choose template</span><span class="workflow-step"><b>02</b> Scan & extract</span><span class="workflow-step"><b>03</b> Select & edit</span><span class="workflow-step"><b>04</b> Preview & download</span></nav>
 <section class="workspace">
 <aside class="panel">
-<h2>Poster content</h2>
+<div class="panel-heading"><div><p class="eyebrow">STEP 01 — START HERE</p><h2>Template workspace</h2></div><span class="panel-count">6 TEMPLATES</span></div>
 <label>Use supplied template<select id="template"><option value="custom">Custom generated design</option><option value="cybersecurity">AI-Powered Cybersecurity</option><option value="llm">Build Your Own LLM</option><option value="edge">Edge AI</option><option value="image-pixels">Image Processing — From Pixels to Insights</option><option value="image-insights">Image Processing — Turning Visual Data into Insights</option><option value="translator">Offline Voice Translator</option></select></label>
 <label>Poster prompt / topic<input id="aiTopic" value="Intelligent automation for modern businesses" placeholder="Describe the poster topic"></label>
 <div class="template-edit-tools">
-<p class="tool-title">SCAN · SELECT · EDIT</p>
-<p class="hint">Scan the selected template to detect text sections. Click a detected section in the preview or list to edit it, then review and export.</p>
-<button id="scanTemplate" type="button">Scan template and detect text</button>
+<p class="tool-title">STEP 02 — SCAN & EXTRACT</p>
+<p class="hint">Automatically find text in the selected poster. Each detected block becomes a selectable editing area.</p>
+<button id="scanTemplate" type="button"><span class="scan-icon">⌕</span> Scan template & extract sections</button>
 <p id="scanStatus" class="hint" role="status" aria-live="polite">OCR scan has not run yet.</p>
-<div id="detectedSections" class="detected-sections" aria-label="Detected template text sections"><p class="hint">Detected text sections will appear here after scanning.</p></div>
+<div class="extract-heading"><strong>Extracted text sections</strong><span id="sectionCount">0 found</span></div><div id="detectedSections" class="detected-sections" aria-label="Detected template text sections"><p class="hint">Your extracted text blocks will appear here after scanning.</p></div>
 <div class="section-divider"></div>
-<p class="tool-title">Manual fine-tuning</p>
+<p class="tool-title">STEP 03 — EDIT SELECTED SECTION</p>
 <button id="editTemplateArea" type="button" class="secondary">Select text area on poster</button>
 <button id="samplePatchColor" type="button" class="secondary">Pick cover colour from poster</button>
 <button id="cloneTemplateArea" type="button" class="secondary">Clone clean background texture</button>
@@ -49,10 +50,10 @@ FOR YOUR BUSINESS</textarea></label>
 <p id="generationStatus" class="hint" role="status" aria-live="polite">Ready. Enter a topic and select Generate poster. Your poster is composed in this browser.</p>
 <div class="two"><label>Format<select id="format"><option value="portrait">LinkedIn portrait · 4:5</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 1.91:1</option><option value="story">Story · 9:16</option></select></label><label>Layout<select id="layout"><option value="bold">Bold statement</option><option value="minimal">Minimal editorial</option><option value="split">Split composition</option></select></label></div>
 <div class="two"><label>Theme<select id="theme"><option value="midnight">Midnight</option><option value="warm">Warm white</option><option value="orange">Burnt orange</option></select></label><label>Accent<input id="accent" type="color" value="#ff7a24"></label></div>
-<div class="actions"><button id="reset" class="secondary">Reset</button><button id="export">Export PNG ↓</button></div>
+<div class="actions"><button id="reset" class="secondary">Reset</button><button id="export">Download poster PNG ↓</button></div>
 <p class="hint">Free browser-based poster composition. This version creates designed graphics, not photorealistic images from a trained text-to-image model.</p>
 </aside>
-<section class="preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your poster</h2></div><span id="dimensions">768 × 960</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
+<section class="preview"><div class="preview-head"><div><p class="eyebrow">STEP 04 — PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
 <script src="app.js?v=20261220-25" defer></script>
