@@ -303,6 +303,21 @@ canvas.addEventListener('pointermove',e=>{if(!templateEdit.selecting)return;cons
 canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: drag over the text area to replace.';}else{const region={rect:{...templateEdit.rect},cloneSource:templateEdit.cloneSource?{...templateEdit.cloneSource}:null,headline:$('headline').value,support:$('support').value,patchColor:$('patchColor').value,textColor:$('templateTextColor').value,fontSize:$('templateFontSize').value,featherPercent:$('templateFeather').value,textAlign:$('templateTextAlign').value,offsetX:$('templateOffsetX').value,offsetY:$('templateOffsetY').value};templateEdit.regions.push(region);templateEdit.activeRegion=templateEdit.regions.length-1;refreshRegionSelector();templateEdit.rect=null;templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent='Replacement area '+templateEdit.regions.length+' saved. Edit its text or add another area.';}draw();});
 canvas.addEventListener('pointercancel',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
 
+
+canvas.addEventListener('keydown',event=>{
+ if($('template').value==='custom'||!detectedSections.length)return;
+ if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Enter'].includes(event.key))event.preventDefault();
+ if(event.key==='ArrowDown'||event.key==='ArrowRight'){
+  activeDetectedSection=activeDetectedSection<0?0:(activeDetectedSection+1)%detectedSections.length;
+  renderDetectedSections();draw();
+ }else if(event.key==='ArrowUp'||event.key==='ArrowLeft'){
+  activeDetectedSection=activeDetectedSection<0?detectedSections.length-1:(activeDetectedSection-1+detectedSections.length)%detectedSections.length;
+  renderDetectedSections();draw();
+ }else if(event.key==='Enter'){
+  activateDetectedSection(activeDetectedSection<0?0:activeDetectedSection);
+ }
+});
+
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
