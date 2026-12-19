@@ -41,26 +41,38 @@ function drawMotif(topic,w,h,accent,rand){
 }
 function draw(){
  let selected=$('template').value;
+ let missingTemplate='';
  if(selected!=='custom'){
   const img=templateImages[selected];
-  if(!img){selected='custom';$('generationStatus').textContent='The supplied image file is not published yet. Showing an editable generated design instead.';}
-  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-  $('dimensions').textContent=canvas.width+' × '+canvas.height+' · supplied template';
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  $('generationStatus').textContent='Original supplied template preview. Its artwork and embedded text are preserved exactly; choose Custom generated design to edit all text fields.';
-  return;
+  if(!img){missingTemplate=selected;$('generationStatus').textContent='Editable style preview for this template is active. The original supplied artwork will appear after its image file is published.';}
+  else{
+   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   $('dimensions').textContent=canvas.width+' × '+canvas.height+' · supplied template';
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   $('generationStatus').textContent='Original supplied template preview. Its artwork and embedded text are preserved exactly; choose Custom generated design to edit all text fields.';
+   return;
+  }
  }
  const [w,h]=sizes[$('format').value];canvas.width=w;canvas.height=h;$('dimensions').textContent=w+' × '+h;
- const theme=$('theme').value,accent=$('accent').value,bg=theme==='warm'?'#f2e9dc':theme==='orange'?'#8e3516':'#101316';
+ const fallbackStyles={
+  cybersecurity:{bg:'#111315',accent:'#ff6b24',layout:'split',tag:'CYBERSECURITY / DEFEND THE DIGITAL FRONTIER'},
+  llm:{bg:'#17120f',accent:'#ff9a36',layout:'bold',tag:'BUILD YOUR OWN / LANGUAGE MODEL'},
+  edge:{bg:'#101416',accent:'#f3a12b',layout:'minimal',tag:'EDGE AI / INTELLIGENCE AT THE EDGE'},
+  'image-pixels':{bg:'#17120f',accent:'#ffc04d',layout:'split',tag:'IMAGE PROCESSING / FROM PIXELS TO INSIGHTS'},
+  'image-insights':{bg:'#1b1410',accent:'#ff7a24',layout:'bold',tag:'IMAGE PROCESSING / TURNING VISUAL DATA INTO INSIGHTS'},
+  translator:{bg:'#101416',accent:'#e8a23a',layout:'minimal',tag:'OFFLINE VOICE TRANSLATOR / SPEAK WITHOUT BORDERS'}
+ };
+ const fallback=fallbackStyles[missingTemplate];
+ const theme=fallback?'midnight':$('theme').value,accent=fallback?fallback.accent:$('accent').value,bg=fallback?fallback.bg:theme==='warm'?'#f2e9dc':theme==='orange'?'#8e3516':'#101316';
  const fg=theme==='warm'?'#191714':'#f8f4ee',muted=theme==='warm'?'#625b53':'#b7b7b7';
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- const topic=$('aiTopic').value.trim()||'Creative ideas',rand=makeRng(hashText(topic+'|'+$('layout').value+'|'+$('format').value));
+ const topic=(missingTemplate?missingTemplate+' ':'')+($('aiTopic').value.trim()||'Creative ideas'),activeLayout=fallback?fallback.layout:$('layout').value,rand=makeRng(hashText(topic+'|'+activeLayout+'|'+$('format').value));
  drawMotif(topic,w,h,accent,rand);
- const left=w*.075,max=w*.82,split=$('layout').value==='split';
+ const left=w*.075,max=w*.82,split=activeLayout==='split';
  ctx.fillStyle=accent;ctx.fillRect(left,h*.075,w*.12,Math.max(4,h*.006));
  ctx.fillStyle=muted;ctx.font='700 '+Math.round(w*.018)+'px Arial';ctx.fillText('SYNVORAITH  /  IDEAS INTO IMPACT',left,h*.12);
- const concept=$('concept').value.trim();ctx.fillStyle=accent;ctx.font='700 '+Math.round(w*.015)+'px Arial';ctx.fillText(concept.toUpperCase().slice(0,72),left,h*.19);
- let fs=Math.round(w*($('layout').value==='minimal'?.07:.08));
+ const concept=fallback?fallback.tag:$('concept').value.trim();ctx.fillStyle=accent;ctx.font='700 '+Math.round(w*.015)+'px Arial';ctx.fillText(concept.toUpperCase().slice(0,72),left,h*.19);
+ let fs=Math.round(w*(activeLayout==='minimal'?.07:.08));
  let headline=$('headline').value.toUpperCase().split('\n').flatMap(s=>wrap(s,max,'800 '+fs+'px Arial'));
  while(headline.length*fs*1.08>h*.36&&fs>20){fs-=2;headline=$('headline').value.toUpperCase().split('\n').flatMap(s=>wrap(s,max,'800 '+fs+'px Arial'))}
  ctx.fillStyle=fg;ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
