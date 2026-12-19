@@ -105,5 +105,28 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("@media (max-width:620px)", css)
 
 
+    def test_direct_edit_pointer_text_input_and_clean_png_export_are_wired(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="poster"', html)
+        self.assertIn('id="headline"', html)
+        self.assertIn("canvas.addEventListener('pointerdown'", app)
+        self.assertIn("activateDetectedSection(hit)", app)
+        self.assertIn("document.querySelectorAll('input,textarea,select').forEach", app)
+        self.assertIn("r.headline=$('headline').value", app)
+        self.assertIn("templateEdit.regions.forEach(renderRegion)", app)
+        self.assertIn("if(showGuides){", app)
+        self.assertIn("$('export').addEventListener('click'", app)
+        self.assertIn("draw(false)", app)
+        self.assertIn("canvas.toDataURL('image/png')", app)
+
+    def test_template_reset_clears_previous_editing_state(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("$('restoreOriginalPoster').addEventListener('click'", app)
+        self.assertIn("delete templateEditedImages[key]", app)
+        self.assertIn("templateEdit.regions=[]", app)
+        self.assertIn("templateEdit.activeRegion=-1", app)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
