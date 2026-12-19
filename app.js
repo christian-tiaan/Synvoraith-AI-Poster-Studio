@@ -13,6 +13,7 @@ const templateFiles={
  translator:'Offline Voice Translator Infographic.webp'
 };
 const templateImages={};
+const templateEditedImages={};
 let detectedSections=[];
 let activeDetectedSection=-1;
 Object.entries(templateFiles).forEach(([key,src])=>{const img=new Image();img.onload=()=>{templateImages[key]=img;if($('template').value===key)draw()};img.onerror=()=>{if($('template').value===key)$('generationStatus').textContent='Template image is not yet present in the published assets folder. The original custom generator remains available.'};img.src=src;});
@@ -22,6 +23,25 @@ function sectionColour(rect){
  const sums=[0,0,0];let count=0;
  for(const [x,y] of points){const px=Math.max(0,Math.min(canvas.width-1,Math.round(x))),py=Math.max(0,Math.min(canvas.height-1,Math.round(y)));const p=ctx.getImageData(px,py,1,1).data;if(p[3]>0){sums[0]+=p[0];sums[1]+=p[1];sums[2]+=p[2];count++;}}
  return '#'+(count?sums.map(v=>Math.round(v/count)): [17,17,17]).map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+async function waitForOpenCV(){
+ if(window.cv?.Mat)return window.cv;
+ await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(()=>{if(window.cv?.Mat){clearInterval(timer);resolve();}else if(++tries>150){clearInterval(timer);reject(new Error('OpenCV did not finish loading'));}},200);});
+ return window.cv;
+}
+async function inpaintPosterSection(templateKey,rect){
+ if(templateEditedImages[templateKey])return;
+ const cv=await waitForOpenCV(),source=templateImages[templateKey];
+ if(!source)throw new Error('Template image is unavailable');
+ const src=cv.imread(source),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
+ const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
+ const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h+3));
+ cv.rectangle(mask,new cv.Point(x0,y0),new cv.Point(x1,y1),new cv.Scalar(255),-1);
+ cv.inpaint(src,mask,dst,Math.max(3,Math.min(9,Math.round(Math.min(rect.w,rect.h)*.08))),cv.INPAINT_TELEA);
+ const temp=document.createElement('canvas');temp.width=src.cols;temp.height=src.rows;cv.imshow(temp,dst);
+ const clean=new Image();clean.src=temp.toDataURL('image/png');
+ await new Promise((resolve,reject)=>{clean.onload=resolve;clean.onerror=reject;});
+ templateEditedImages[templateKey]=clean;src.delete();mask.delete();dst.delete();draw();
 }
 function renderDetectedSections(){
  const host=$('detectedSections');if(!host)return;host.innerHTML='';const count=$('sectionCount');if(count)count.textContent=detectedSections.length+' found';
@@ -35,14 +55,16 @@ function renderDetectedSections(){
   copy.append(title,meta);button.append(number,copy);button.addEventListener('click',()=>activateDetectedSection(index));host.appendChild(button);
  });
 }
-function activateDetectedSection(index){
+async function activateDetectedSection(index){
  const section=detectedSections[index];if(!section)return;
  activeDetectedSection=index;
  let regionIndex=templateEdit.regions.findIndex(region=>region.detectedId===section.id);
  if(regionIndex<0){
   const rect={x:Math.max(0,section.rect.x-5),y:Math.max(0,section.rect.y-5),w:Math.min(canvas.width-section.rect.x+5,section.rect.w+10),h:Math.min(canvas.height-section.rect.y+5,section.rect.h+10)};
+  $('generationStatus').textContent='Removing original lettering and rebuilding the poster background…';
+  try{await inpaintPosterSection($('template').value,section.rect);}catch(error){$('generationStatus').textContent='Could not reconstruct this text background: '+(error?.message||'image inpainting unavailable')+'. Try another section or use manual background cloning.';return;}
   const color=sectionColour(rect);
-  templateEdit.regions.push({rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text});
+  templateEdit.regions.push({rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text,inpainted:true});
   regionIndex=templateEdit.regions.length-1;
  }else{
   const region=templateEdit.regions[regionIndex];
@@ -118,7 +140,8 @@ function draw(showGuides=true){
    const renderRegion=region=>{
     const r=region.rect;if(!r)return;
     ctx.save();
-    if(region.cloneSource){
+    if(region.inpainted){ /* Original lettering has been removed from the poster pixels. */ }
+    else if(region.cloneSource){
      const q=region.cloneSource,patch=document.createElement('canvas');
      patch.width=Math.max(1,Math.ceil(r.w));patch.height=Math.max(1,Math.ceil(r.h));
      const pctx=patch.getContext('2d');
