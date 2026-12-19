@@ -79,15 +79,27 @@ function draw(){
     const offsetX=Math.max(-20,Math.min(20,Number(region.offsetX)||0))*r.w/100;
     const offsetY=Math.max(-20,Math.min(20,Number(region.offsetY)||0))*r.h/100;
     const textX=anchorX+offsetX;
-    let fs=Math.max(12,Math.min(Number(region.fontSize)||36,r.h*.42));
     const head=(region.headline||'').trim().toUpperCase();
-    let lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
-    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
+    const support=(region.support||'').trim();
+    let fs=Math.max(8,Math.min(Number(region.fontSize)||36,r.h*.42));
+    let ss=Math.max(7,Math.min(fs*.42,r.h*.16));
+    let lines=[],supportLines=[];
+    const availableH=Math.max(12,r.h-pad*2);
+    const layout=()=>{
+     lines=head?head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial')):[];
+     supportLines=support?wrap(support,maxW,'400 '+ss+'px Arial'):[];
+     return lines.length*fs*1.08+(lines.length&&supportLines.length?ss*.55:0)+supportLines.length*ss*1.25;
+    };
+    let totalH=layout(),guard=0;
+    while((totalH>availableH||lines.length>8||supportLines.length>8)&&fs>8&&guard++<120){
+     fs=Math.max(8,fs-1);ss=Math.max(7,Math.min(fs*.42,r.h*.16));totalH=layout();
+    }
     ctx.fillStyle=region.textColor||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';ctx.textAlign=align;
-    let y=r.y+pad+offsetY;for(const line of lines.slice(0,4)){ctx.fillText(line,textX,y);y+=fs*1.08;}
-    const support=(region.support||'').trim(),ss=Math.max(10,Math.min(fs*.42,r.h*.16));
+    let y=r.y+pad+offsetY;
+    for(const line of lines){ctx.fillText(line,textX,y,maxW);y+=fs*1.08;}
+    if(lines.length&&supportLines.length)y+=ss*.55;
     ctx.font='400 '+ss+'px Arial';
-    for(const line of wrap(support,maxW,'400 '+ss+'px Arial').slice(0,3)){if(y+ss>r.y+r.h-pad+offsetY)break;ctx.fillText(line,textX,y+ss*.3);y+=ss*1.25;}
+    for(const line of supportLines){ctx.fillText(line,textX,y+ss*.1,maxW);y+=ss*1.25;}
     ctx.textAlign='left';
     ctx.restore();
    };
