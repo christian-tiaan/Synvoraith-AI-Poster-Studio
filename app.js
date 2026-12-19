@@ -59,8 +59,8 @@ function draw(){
     const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
     let fs=Math.max(12,Math.min(Number(region.fontSize)||36,r.h*.42));
     const head=(region.headline||'').trim().toUpperCase();
-    let lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
-    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
+    let lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
+    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
     ctx.fillStyle=region.textColor||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
     let y=r.y+pad;for(const line of lines.slice(0,4)){ctx.fillText(line,r.x+pad,y);y+=fs*1.08;}
     const support=(region.support||'').trim(),ss=Math.max(10,Math.min(fs*.42,r.h*.16));
