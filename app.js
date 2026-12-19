@@ -3,6 +3,7 @@ const canvas=$('poster'),ctx=canvas.getContext('2d');
 const sizes={portrait:[768,960],square:[900,900],landscape:[1200,628],story:[640,1136]};
 const defaults={aiTopic:'Intelligent automation for modern businesses',headline:'AI THAT WORKS\nFOR YOUR BUSINESS',support:'Turn repetitive work into intelligent workflows.',footer:'SYNVORAITH AI  ·  INTELLIGENT AUTOMATION',concept:'Abstract glowing neural network with geometric pathways'};
 let generated=false;
+let templateEdit={rect:null,selecting:false,start:null,enabled:false};
 const templateFiles={
  cybersecurity:'AI-Powered Cybersecurity Infographic.png',
  llm:'Build Your Own LLM Guide.png',
@@ -49,25 +50,24 @@ function draw(){
    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
    $('dimensions').textContent=canvas.width+' × '+canvas.height+' · editable supplied template';
    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   const w=canvas.width,h=canvas.height,left=w*.065,panelTop=h*.70,panelHeight=h-panelTop;
-   const accent=$('accent').value||'#ff7a24';
-   ctx.fillStyle='rgba(8,10,12,0.88)';ctx.fillRect(0,panelTop,w,panelHeight);
-   ctx.fillStyle=accent;ctx.fillRect(left,panelTop+h*.018,w*.13,Math.max(5,h*.006));
-   const head=$('headline').value.trim().toUpperCase();
-   let fs=Math.round(w*.052);
-   ctx.font='800 '+fs+'px Arial';
-   let lines=head.split('\\n').flatMap(line=>wrap(line,w*.87,'800 '+fs+'px Arial'));
-   while(lines.length*fs*1.08>panelHeight*.48&&fs>18){fs-=2;lines=head.split('\\n').flatMap(line=>wrap(line,w*.87,'800 '+fs+'px Arial'));}
-   ctx.fillStyle='#fff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
-   let y=panelTop+panelHeight*.12;
-   for(const line of lines.slice(0,3)){ctx.fillText(line,left,y);y+=fs*1.08;}
-   const support=$('support').value.trim(),ss=Math.round(w*.022);
-   ctx.font='400 '+ss+'px Arial';ctx.fillStyle='#dedede';
-   for(const line of wrap(support,w*.86,'400 '+ss+'px Arial').slice(0,2)){ctx.fillText(line,left,y+ss*.45);y+=ss*1.3;}
-   ctx.fillStyle=accent;ctx.font='700 '+Math.round(w*.017)+'px Arial';
-   ctx.fillText($('footer').value.toUpperCase(),left,h*.96);
+   const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
+   if(templateEdit.rect){
+    const r=templateEdit.rect;
+    ctx.save();ctx.fillStyle=$('patchColor').value||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);
+    const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
+    let fs=Math.max(12,Math.min(Number($('templateFontSize').value)||36,r.h*.42));
+    const head=$('headline').value.trim().toUpperCase();
+    let lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));
+    while(lines.length*fs*1.08>r.h*.58&&fs>10){fs-=1;lines=head.split('\\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial'));}
+    ctx.fillStyle=$('templateTextColor').value||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
+    let y=r.y+pad;for(const line of lines.slice(0,4)){ctx.fillText(line,r.x+pad,y);y+=fs*1.08;}
+    const support=$('support').value.trim(),ss=Math.max(10,Math.min(fs*.42,r.h*.16));
+    ctx.font='400 '+ss+'px Arial';
+    for(const line of wrap(support,maxW,'400 '+ss+'px Arial').slice(0,3)){if(y+ss>r.y+r.h-pad)break;ctx.fillText(line,r.x+pad,y+ss*.3);y+=ss*1.25;}
+    ctx.restore();
+   }
    ctx.textBaseline='alphabetic';
-   $('generationStatus').textContent='Template selected. Edit the headline, supporting message, brand footer, and accent colour; changes appear in the preview.';
+   $('generationStatus').textContent=templateEdit.rect?'Replacement area active: the selected original text area is covered and replaced in place. Drag another area to change it.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
    return;
   }
  }
@@ -102,7 +102,13 @@ function draw(){
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;draw()}));
-$('template').addEventListener('change',()=>{generated=false;draw();});
+$('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false};draw();});
+$('editTemplateArea').addEventListener('click',()=>{templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
+function canvasPoint(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*canvas.width/b.width,y:(e.clientY-b.top)*canvas.height/b.height};}
+canvas.addEventListener('pointerdown',e=>{if($('template').value==='custom'||!templateEdit.enabled)return;const p=canvasPoint(e);templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
+canvas.addEventListener('pointermove',e=>{if(!templateEdit.selecting)return;const p=canvasPoint(e),a=templateEdit.start;templateEdit.rect={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))};draw();});
+canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.enabled=false;canvas.style.cursor='default';draw();});
+
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
