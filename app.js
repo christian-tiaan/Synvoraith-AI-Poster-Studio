@@ -16,6 +16,7 @@ const templateImages={};
 const templateEditedImages={};
 let detectedSections=[];
 let activeDetectedSection=-1;
+let templateScanCompleted=false;
 Object.entries(templateFiles).forEach(([key,src])=>{const img=new Image();img.onload=()=>{templateImages[key]=img;if($('template').value===key)draw()};img.onerror=()=>{if($('template').value===key)$('generationStatus').textContent='Template image is not yet present in the published assets folder. The original custom generator remains available.'};img.src=src;});
 
 function sectionColour(rect){
@@ -73,7 +74,7 @@ async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
 }
 function renderDetectedSections(){
  const host=$('detectedSections');if(!host)return;host.innerHTML='';const count=$('sectionCount');if(count)count.textContent=detectedSections.length+' found';
- if(!detectedSections.length){host.innerHTML='<p class="hint">No text sections detected yet. Try scanning again or use manual selection below.</p>';return;}
+ if(!detectedSections.length){host.innerHTML='<p class="hint">'+(templateScanCompleted?'No readable text was found in this template. Try a clearer image or use manual selection below.':'No text sections detected yet. Scan the template to find editable text.')+'</p>';return;}
  detectedSections.forEach((section,index)=>{
   const button=document.createElement('button');button.type='button';button.className='detected-section'+(index===activeDetectedSection?' active':'');
   const number=document.createElement('span');number.className='section-number';number.textContent=String(index+1).padStart(2,'0');
@@ -109,7 +110,7 @@ $('scanTemplate').addEventListener('click',async()=>{
  if(key==='custom'){ $('scanStatus').textContent='Choose one of the supplied templates before scanning.';return;}
  if(!img){$('scanStatus').textContent='Template image is still loading. Please try again in a moment.';return;}
  if(!window.Tesseract){$('scanStatus').textContent='Text scanner library did not load. Check your internet connection and reload the page.';return;}
- const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning template…';detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
+ const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning template…';templateScanCompleted=false;detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
  try{
   $('scanStatus').textContent='Reading the template and locating text blocks…';
   const result=await Tesseract.recognize(img,'eng',{logger:m=>{if(m.status==='recognizing text')$('scanStatus').textContent='Scanning text: '+Math.round((m.progress||0)*100)+'%';}});
@@ -124,8 +125,9 @@ $('scanTemplate').addEventListener('click',async()=>{
   }).filter(section=>section&&section.text.length>1&&section.rect.w>8&&section.rect.h>5);
   const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,words:(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})),rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
   detectedSections=(fallback.length?fallback:paragraphs).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
+  templateScanCompleted=true;
   renderDetectedSections();
-  $('scanStatus').textContent=detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.';
+  $('scanStatus').textContent=detectedSections.length?detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.':'No readable text was detected. Try scanning again, check that the template is fully loaded, or use manual selection.';
  }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
  finally{button.disabled=false;button.textContent='Scan template & extract sections';}
 });
@@ -268,7 +270,7 @@ function draw(showGuides=true){
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;const i=templateEdit.activeRegion;if(i>=0&&templateEdit.regions[i]){const r=templateEdit.regions[i];r.headline=$('headline').value;r.support=$('support').value;r.patchColor=$('patchColor').value;r.textColor=$('templateTextColor').value;r.fontSize=$('templateFontSize').value;r.featherPercent=$('templateFeather').value;r.textAlign=$('templateTextAlign').value;r.offsetX=$('templateOffsetX').value;r.offsetY=$('templateOffsetY').value;}draw()}));
 $('restoreOriginalPoster').addEventListener('click',()=>{const key=$('template').value;delete templateEditedImages[key];templateEdit.regions=[];templateEdit.activeRegion=-1;refreshRegionSelector();draw();$('generationStatus').textContent='Original poster restored. Scan and select sections again to edit.';});
-$('template').addEventListener('change',()=>{generated=false;Object.keys(templateEditedImages).forEach(key=>delete templateEditedImages[key]);templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};detectedSections=[];activeDetectedSection=-1;renderDetectedSections();$('scanStatus').textContent='Template changed. Scan this template to detect its text sections.';refreshRegionSelector();draw();});
+$('template').addEventListener('change',()=>{generated=false;Object.keys(templateEditedImages).forEach(key=>delete templateEditedImages[key]);templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};detectedSections=[];activeDetectedSection=-1;templateScanCompleted=false;renderDetectedSections();$('scanStatus').textContent='Template changed. Scan this template to detect its text sections.';refreshRegionSelector();draw();});
 $('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
 $('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={...templateEdit,rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
