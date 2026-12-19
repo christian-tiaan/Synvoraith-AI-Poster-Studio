@@ -196,3 +196,18 @@ canvas{box-shadow:0 20px 70px #0009}
  .preview{padding:7px 9px}
  .canvas-legend{margin:2px 0}
 }
+
+
+/* Keep the same fixed-height two-column workspace on shorter desktop displays */
+@media (min-width:1100px) and (min-height:600px){
+ html,body{height:100%;overflow:hidden}
+ main{height:calc(100vh - 55px);display:flex;flex-direction:column;overflow:hidden}
+ .workspace{display:grid;grid-template-columns:minmax(570px,48%) minmax(0,1fr);flex:1;min-height:0;align-items:stretch}
+ .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;overflow:hidden;min-height:0}
+ .panel-heading,.template-edit-tools,.panel>.actions,.panel>#generationStatus{grid-column:1/-1}
+ .template-edit-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .template-edit-tools .tool-title,.template-edit-tools>.hint,.template-edit-tools #scanStatus,.template-edit-tools .extract-heading,.template-edit-tools .detected-sections,.template-edit-tools .section-divider{grid-column:1/-1}
+ .preview{display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative;top:auto}
+ .canvas-wrap{flex:1;min-height:0;overflow:hidden;align-items:center}
+ .canvas-wrap canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+}
