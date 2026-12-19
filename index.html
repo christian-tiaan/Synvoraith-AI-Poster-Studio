@@ -30,6 +30,9 @@
 <div class="two"><label>Cover colour<input id="patchColor" type="color" value="#111111"></label><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label></div>
 <label>Replacement font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label>
 <label>Texture edge feathering <span class="hint">0 = sharp · 25 = soft</span><input id="templateFeather" type="range" min="0" max="25" value="9"></label>
+<label>Text alignment<select id="templateTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+<label>Horizontal position <span class="hint">Shift text left or right inside its area</span><input id="templateOffsetX" type="range" min="-20" max="20" value="0"></label>
+<label>Vertical position <span class="hint">Shift text up or down inside its area</span><input id="templateOffsetY" type="range" min="-20" max="20" value="0"></label>
 </div>
 <label>Headline<textarea id="headline" rows="3">AI THAT WORKS
 FOR YOUR BUSINESS</textarea></label>
@@ -45,5 +48,5 @@ FOR YOUR BUSINESS</textarea></label>
 </aside>
 <section class="preview"><div class="preview-head"><div><p class="eyebrow">LIVE PREVIEW</p><h2>Your poster</h2></div><span id="dimensions">768 × 960</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" aria-label="Generated poster preview"></canvas></div></section>
 </section>
-</main><script src="app.js?v=20261219-20"></script>
+</main><script src="app.js?v=20261219-21"></script>
 </body></html>
