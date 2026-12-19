@@ -53,6 +53,7 @@ function draw(){
    const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
    if(templateEdit.rect){
     const r=templateEdit.rect;
+    if(templateEdit.cloneMode!=='source'){
     ctx.save();if(templateEdit.cloneSource){const s=templateEdit.cloneSource;ctx.drawImage(img,s.x,s.y,s.w,s.h,r.x,r.y,r.w,r.h);}else{ctx.fillStyle=$('patchColor').value||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
     const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
     let fs=Math.max(12,Math.min(Number($('templateFontSize').value)||36,r.h*.42));
@@ -65,6 +66,7 @@ function draw(){
     ctx.font='400 '+ss+'px Arial';
     for(const line of wrap(support,maxW,'400 '+ss+'px Arial').slice(0,3)){if(y+ss>r.y+r.h-pad)break;ctx.fillText(line,r.x+pad,y+ss*.3);y+=ss*1.25;}
     ctx.restore();
+    }
     if(templateEdit.selecting){ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore();}
    }
    ctx.textBaseline='alphabetic';
@@ -104,7 +106,7 @@ function draw(){
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;draw()}));
 $('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false};draw();});
-$('editTemplateArea').addEventListener('click',()=>{templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
+$('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
 $('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
 $('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null};canvas.style.cursor='default';draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
