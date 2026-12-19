@@ -91,5 +91,19 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("activateDetectedSection(activeDetectedSection<0?0:activeDetectedSection)", app)
 
 
+    def test_editor_is_poster_first_and_keeps_secondary_controls_collapsed(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        css = (ROOT / "styles-20261220-41.css").read_text(encoding="utf-8")
+        self.assertNotIn('<section class="intro"', html)
+        self.assertNotIn('<nav class="site-links"', html)
+        self.assertIn('<div class="direct-edit">', html)
+        self.assertIn('<details class="more-tools">', html)
+        self.assertIn('<summary>Text styling & advanced tools</summary>', html)
+        self.assertIn('id="scanTemplate"', html)
+        self.assertIn('id="export"', html)
+        self.assertIn("poster-first interface", css)
+        self.assertIn("@media (max-width:620px)", css)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
