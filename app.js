@@ -44,12 +44,30 @@ function draw(){
  let missingTemplate='';
  if(selected!=='custom'){
   const img=templateImages[selected];
-  if(!img){missingTemplate=selected;$('generationStatus').textContent='Editable style preview for this template is active. The original supplied artwork will appear after its image file is published.';}
+  if(!img){missingTemplate=selected;$('generationStatus').textContent='Template artwork is loading or unavailable. The editable design preview is shown for now.';}
   else{
    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-   $('dimensions').textContent=canvas.width+' × '+canvas.height+' · supplied template';
+   $('dimensions').textContent=canvas.width+' × '+canvas.height+' · editable supplied template';
    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   $('generationStatus').textContent='Original supplied template preview. Its artwork and embedded text are preserved exactly; choose Custom generated design to edit all text fields.';
+   const w=canvas.width,h=canvas.height,left=w*.065,panelTop=h*.70,panelHeight=h-panelTop;
+   const accent=$('accent').value||'#ff7a24';
+   ctx.fillStyle='rgba(8,10,12,0.88)';ctx.fillRect(0,panelTop,w,panelHeight);
+   ctx.fillStyle=accent;ctx.fillRect(left,panelTop+h*.018,w*.13,Math.max(5,h*.006));
+   const head=$('headline').value.trim().toUpperCase();
+   let fs=Math.round(w*.052);
+   ctx.font='800 '+fs+'px Arial';
+   let lines=head.split('\\n').flatMap(line=>wrap(line,w*.87,'800 '+fs+'px Arial'));
+   while(lines.length*fs*1.08>panelHeight*.48&&fs>18){fs-=2;lines=head.split('\\n').flatMap(line=>wrap(line,w*.87,'800 '+fs+'px Arial'));}
+   ctx.fillStyle='#fff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
+   let y=panelTop+panelHeight*.12;
+   for(const line of lines.slice(0,3)){ctx.fillText(line,left,y);y+=fs*1.08;}
+   const support=$('support').value.trim(),ss=Math.round(w*.022);
+   ctx.font='400 '+ss+'px Arial';ctx.fillStyle='#dedede';
+   for(const line of wrap(support,w*.86,'400 '+ss+'px Arial').slice(0,2)){ctx.fillText(line,left,y+ss*.45);y+=ss*1.3;}
+   ctx.fillStyle=accent;ctx.font='700 '+Math.round(w*.017)+'px Arial';
+   ctx.fillText($('footer').value.toUpperCase(),left,h*.96);
+   ctx.textBaseline='alphabetic';
+   $('generationStatus').textContent='Template selected. Edit the headline, supporting message, brand footer, and accent colour; changes appear in the preview.';
    return;
   }
  }
@@ -84,7 +102,7 @@ function draw(){
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;draw()}));
-$('template').addEventListener('change',()=>{const custom=$('template').value==='custom';document.querySelectorAll('.panel label').forEach(label=>{if(label.querySelector('input,textarea')&&label.id!=='template')label.classList.toggle('template-disabled',!custom)});draw();});
+$('template').addEventListener('change',()=>{generated=false;draw();});
 $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
