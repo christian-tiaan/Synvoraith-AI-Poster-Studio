@@ -43,4 +43,4 @@ The workflow validates the browser JavaScript and creates a branded graphic comp
 
 ## Deployment
 
-The site is a static GitHub Pages app. The root contains `index.html`, `styles.css`, `app.js`, and the supplied template images. No server-side backend is required.
+The site is a static GitHub Pages app. The root contains `index.html`, the versioned stylesheet referenced by the page, `app.js`, and the supplied template images. No server-side backend is required.
