@@ -69,6 +69,14 @@ function draw(){
     ctx.restore();
    };
    templateEdit.regions.forEach(renderRegion);
+   if(showEditorGuides){
+    templateEdit.regions.forEach((region,index)=>{
+     const r=region.rect;if(!r)return;
+     ctx.save();ctx.strokeStyle=index===templateEdit.activeRegion?accent:'#ffffff';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash(index===templateEdit.activeRegion?[]:[8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);
+     const tag='AREA '+(index+1);ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
+     ctx.setLineDash([]);ctx.fillStyle=index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
+    });
+   }
    if(templateEdit.rect&&templateEdit.selecting){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
    ctx.textBaseline='alphabetic';
    $('generationStatus').textContent=templateEdit.regions.length?' '+templateEdit.regions.length+' replacement area(s) saved. Select another area or edit the latest one.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
@@ -130,5 +138,5 @@ $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim(
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
 $('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([id,value])=>$(id).value=value);$('format').value='portrait';$('layout').value='bold';$('theme').value='midnight';$('accent').value='#ff7a24';generated=false;$('generationStatus').textContent='Reset complete. Enter a topic and select Generate poster.';draw()});
-$('export').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download=$('template').value==='custom'?'synvoraith-poster.png':'synvoraith-'+$('template').value+'-template.png';a.href=canvas.toDataURL('image/png');a.click();$('generationStatus').textContent='PNG export started.'});
+$('export').addEventListener('click',()=>{draw(false);const a=document.createElement('a');a.download=$('template').value==='custom'?'synvoraith-poster.png':'synvoraith-'+$('template').value+'-template.png';a.href=canvas.toDataURL('image/png');a.click();$('generationStatus').textContent='PNG export started.'});
 draw();
