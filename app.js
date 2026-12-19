@@ -29,18 +29,40 @@ async function waitForOpenCV(){
  await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(()=>{if(window.cv?.Mat){clearInterval(timer);resolve();}else if(++tries>150){clearInterval(timer);reject(new Error('OpenCV did not finish loading'));}},200);});
  return window.cv;
 }
-async function inpaintPosterSection(templateKey,rect){
+async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
  const cv=await waitForOpenCV(),source=templateEditedImages[templateKey]||templateImages[templateKey];
  if(!source)throw new Error('Template image is unavailable');
- const src=cv.imread(source),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
- const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
- const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h+3));
- cv.rectangle(mask,new cv.Point(x0,y0),new cv.Point(x1,y1),new cv.Scalar(255),-1);
- cv.inpaint(src,mask,dst,Math.max(3,Math.min(9,Math.round(Math.min(rect.w,rect.h)*.08))),cv.INPAINT_TELEA);
- const temp=document.createElement('canvas');temp.width=src.cols;temp.height=src.rows;cv.imshow(temp,dst);
- const clean=new Image();clean.src=temp.toDataURL('image/png');
- await new Promise((resolve,reject)=>{clean.onload=resolve;clean.onerror=reject;});
- templateEditedImages[templateKey]=clean;src.delete();mask.delete();dst.delete();draw();
+ const src=cv.imread(source),gray=new cv.Mat(),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
+ try{
+  cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+  let usable=0;
+  for(const box of wordBoxes){
+   const x0=Math.max(0,Math.floor(box.x-2)),y0=Math.max(0,Math.floor(box.y-2));
+   const x1=Math.min(src.cols,Math.ceil(box.x+box.w+2)),y1=Math.min(src.rows,Math.ceil(box.y+box.h+2));
+   if(x1-x0<3||y1-y0<3)continue;
+   const roi=gray.roi(new cv.Rect(x0,y0,x1-x0,y1-y0)),binary=new cv.Mat(),inverse=new cv.Mat(),target=mask.roi(new cv.Rect(x0,y0,x1-x0,y1-y0));
+   try{
+    cv.threshold(roi,binary,0,255,cv.THRESH_BINARY+cv.THRESH_OTSU);
+    cv.bitwise_not(binary,inverse);
+    const white=cv.countNonZero(binary),black=cv.countNonZero(inverse);
+    (white<black?binary:inverse).copyTo(target);
+    usable++;
+   }finally{roi.delete();binary.delete();inverse.delete();target.delete();}
+  }
+  if(!usable){
+   const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
+   const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h+3));
+   cv.rectangle(mask,new cv.Point(x0,y0),new cv.Point(x1,y1),new cv.Scalar(255),-1);
+  }else{
+   const kernel=cv.Mat.ones(3,3,cv.CV_8U);
+   try{cv.dilate(mask,mask,kernel,new cv.Point(-1,-1),2);}finally{kernel.delete();}
+  }
+  cv.inpaint(src,mask,dst,Math.max(3,Math.min(7,Math.round(Math.min(rect.w,rect.h)*.045))),cv.INPAINT_TELEA);
+  const temp=document.createElement('canvas');temp.width=src.cols;temp.height=src.rows;cv.imshow(temp,dst);
+  const clean=new Image();clean.src=temp.toDataURL('image/png');
+  await new Promise((resolve,reject)=>{clean.onload=resolve;clean.onerror=reject;});
+  templateEditedImages[templateKey]=clean;draw();
+ }finally{src.delete();gray.delete();mask.delete();dst.delete();}
 }
 function renderDetectedSections(){
  const host=$('detectedSections');if(!host)return;host.innerHTML='';const count=$('sectionCount');if(count)count.textContent=detectedSections.length+' found';
@@ -61,7 +83,7 @@ async function activateDetectedSection(index){
  if(regionIndex<0){
   const rect={x:Math.max(0,section.rect.x-5),y:Math.max(0,section.rect.y-5),w:Math.min(canvas.width-section.rect.x+5,section.rect.w+10),h:Math.min(canvas.height-section.rect.y+5,section.rect.h+10)};
   $('generationStatus').textContent='Removing original lettering and rebuilding the poster background…';
-  try{await inpaintPosterSection($('template').value,section.rect);}catch(error){$('generationStatus').textContent='Could not reconstruct this text background: '+(error?.message||'image inpainting unavailable')+'. Try another section or use manual background cloning.';return;}
+  try{await inpaintPosterSection($('template').value,section.rect,section.words||[]);}catch(error){$('generationStatus').textContent='Could not reconstruct this text background: '+(error?.message||'image inpainting unavailable')+'. Try another section or use manual background cloning.';return;}
   const color=sectionColour(rect);
   templateEdit.regions.push({rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text,inpainted:true});
   regionIndex=templateEdit.regions.length-1;
@@ -90,9 +112,10 @@ $('scanTemplate').addEventListener('click',async()=>{
    const boxes=lines.map(line=>line.bbox),x0=Math.min(...boxes.map(box=>box.x0)),y0=Math.min(...boxes.map(box=>box.y0)),x1=Math.max(...boxes.map(box=>box.x1)),y1=Math.max(...boxes.map(box=>box.y1));
    const text=lines.map(line=>(line.text||'').trim()).join('\n').trim();
    const confidence=lines.reduce((sum,line)=>sum+(Number(line.confidence)||0),0)/lines.length;
-   return {id:'ocr-'+i,text,confidence,rect:{x:x0,y:y0,w:x1-x0,h:y1-y0}};
+   const words=lines.flatMap(line=>(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})));
+   return {id:'ocr-'+i,text,confidence,words,rect:{x:x0,y:y0,w:x1-x0,h:y1-y0}};
   }).filter(section=>section&&section.text.length>1&&section.rect.w>8&&section.rect.h>5);
-  const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
+  const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,words:(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})),rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
   detectedSections=(paragraphs.length?paragraphs:fallback).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
   renderDetectedSections();
   $('scanStatus').textContent=detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.';
