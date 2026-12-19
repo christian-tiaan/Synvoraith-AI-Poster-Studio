@@ -4,12 +4,12 @@ const sizes={portrait:[768,960],square:[900,900],landscape:[1200,628],story:[640
 const defaults={aiTopic:'Intelligent automation for modern businesses',headline:'AI THAT WORKS\nFOR YOUR BUSINESS',support:'Turn repetitive work into intelligent workflows.',footer:'SYNVORAITH AI  ·  INTELLIGENT AUTOMATION',concept:'Abstract glowing neural network with geometric pathways'};
 let generated=false;
 const templateFiles={
- cybersecurity:'assets/templates/AI-Powered_Cybersecurity_Infographic1.webp',
- llm:'assets/templates/Build_Your_Own_LLM_Guide.webp',
- edge:'assets/templates/Edge_AI__Intelligence_at_the_Edge.webp',
- 'image-pixels':'assets/templates/Image_Processing__From_Pixels_to_Insights.webp',
- 'image-insights':'assets/templates/Image_Processing__Turning_Visual_Data_into_Insights.webp',
- translator:'assets/templates/Offline_Voice_Translator_Infographic.webp'
+ cybersecurity:'AI-Powered Cybersecurity Infographic.png',
+ llm:'Build Your Own LLM Guide.png',
+ edge:'Edge AI_ Intelligence at the Edge.png',
+ 'image-pixels':'Image Processing_ From Pixels to Insights.png',
+ 'image-insights':'Image Processing_ Turning Visual Data into Insights.png',
+ translator:'Offline Voice Translator Infographic.webp'
 };
 const templateImages={};
 Object.entries(templateFiles).forEach(([key,src])=>{const img=new Image();img.onload=()=>{templateImages[key]=img;if($('template').value===key)draw()};img.onerror=()=>{if($('template').value===key)$('generationStatus').textContent='Template image is not yet present in the published assets folder. The original custom generator remains available.'};img.src=src;});
