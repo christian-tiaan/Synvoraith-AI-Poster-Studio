@@ -66,8 +66,8 @@ class PosterGeneratorTests(unittest.TestCase):
             with self.subTest(asset=asset):
                 self.assertTrue((ROOT / asset).is_file(), f"Missing template asset: {asset}")
                 self.assertIn(asset, app)
-        self.assertIn('href="styles-20261220-40.css"', html)
-        self.assertTrue((ROOT / "styles-20261220-40.css").is_file())
+        self.assertIn('href="styles-20261220-41.css"', html)
+        self.assertTrue((ROOT / "styles-20261220-41.css").is_file())
         self.assertIn('src="app.js?', html)
         self.assertIn("tesseract.js", html)
         self.assertIn("Replace text", html)
