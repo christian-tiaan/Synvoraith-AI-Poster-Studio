@@ -17,3 +17,30 @@
 .canvas-wrap{position:relative}
 canvas{cursor:default}
 @media(max-width:850px){.preview{position:static}}
+
+
+/* Refined scan-to-edit workspace */
+.workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px;padding:10px;background:#171513;border:1px solid #39302a;border-radius:12px}
+.workflow-step{display:flex;align-items:center;gap:9px;padding:9px 10px;color:#a9a098;font-size:11px;border-radius:8px}
+.workflow-step b{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#302820;color:#d8a17b;font-size:10px}
+.workflow-step.current{background:#2a1d14;color:#fff1e7}
+.workflow-step.current b{background:#ff7a24;color:#1b1009}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-heading .eyebrow{margin:0 0 4px}
+.panel-heading h2{margin:0 0 15px}
+.panel-count{font-size:9px;letter-spacing:.1em;color:#ffb17b;border:1px solid #62432e;border-radius:30px;padding:5px 8px}
+.extract-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px;color:#eee;font-size:11px}
+.extract-heading span{font-size:10px;color:#ffb17b}
+.detected-sections{max-height:360px;gap:8px}
+.detected-section{min-height:56px}
+.detected-section .section-copy strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.detected-section.active{box-shadow:inset 3px 0 #ff7a24}
+#scanTemplate{min-height:44px}
+.scan-icon{font-size:19px;vertical-align:-2px;margin-right:5px}
+.preview-subtitle{margin:3px 0 0;color:#999;font-size:10px}
+.canvas-legend{display:flex;gap:16px;flex-wrap:wrap;margin:13px 0 0;color:#aaa;font-size:10px}
+.canvas-legend span{display:flex;align-items:center;gap:6px}
+.canvas-legend i{display:inline-block;width:13px;height:9px;border:1px dashed #ff9a55;border-radius:2px;background:#ff7a2418}
+.canvas-legend i.legend-active{border:2px solid #ff7a24;background:#ff7a2440}
+@media(max-width:850px){.workflow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.workflow-step{font-size:10px;padding:7px 5px;gap:6px}.workflow-step b{width:22px;height:22px;flex-basis:22px}}
