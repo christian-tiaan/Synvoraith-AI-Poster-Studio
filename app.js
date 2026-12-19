@@ -25,8 +25,15 @@ function sectionColour(rect){
  return '#'+(count?sums.map(v=>Math.round(v/count)): [17,17,17]).map(v=>v.toString(16).padStart(2,'0')).join('');
 }
 async function waitForOpenCV(){
+ if(window.cv?.then){
+  try{window.cv=await window.cv;}catch(error){throw new Error('OpenCV failed to initialise: '+(error?.message||'unknown error'));}
+ }
  if(window.cv?.Mat)return window.cv;
- await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(()=>{if(window.cv?.Mat){clearInterval(timer);resolve();}else if(++tries>150){clearInterval(timer);reject(new Error('OpenCV did not finish loading'));}},200);});
+ await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(async()=>{
+  if(window.cv?.then){try{window.cv=await window.cv;}catch(error){clearInterval(timer);reject(new Error('OpenCV failed to initialise'));return;}}
+  if(window.cv?.Mat){clearInterval(timer);resolve();}
+  else if(++tries>150){clearInterval(timer);reject(new Error('OpenCV did not finish loading'));}
+ },200);});
  return window.cv;
 }
 async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
@@ -120,7 +127,7 @@ $('scanTemplate').addEventListener('click',async()=>{
   renderDetectedSections();
   $('scanStatus').textContent=detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.';
  }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
- finally{button.disabled=false;button.textContent='Scan template and detect text';}
+ finally{button.disabled=false;button.textContent='Scan template & extract sections';}
 });
 function hashText(value){let h=2166136261;for(const ch of value)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
 function makeRng(seed){let x=seed;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
