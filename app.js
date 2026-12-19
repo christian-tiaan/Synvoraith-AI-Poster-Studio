@@ -65,6 +65,7 @@ function draw(){
     ctx.font='400 '+ss+'px Arial';
     for(const line of wrap(support,maxW,'400 '+ss+'px Arial').slice(0,3)){if(y+ss>r.y+r.h-pad)break;ctx.fillText(line,r.x+pad,y+ss*.3);y+=ss*1.25;}
     ctx.restore();
+    if(templateEdit.selecting){ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore();}
    }
    ctx.textBaseline='alphabetic';
    $('generationStatus').textContent=templateEdit.rect?'Replacement area active: the selected original text area is covered and replaced in place. Drag another area to change it.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
