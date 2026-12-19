@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060b16">
 <meta name="description" content="Scan supplied poster templates, select detected text sections, edit and export your design for free.">
-<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles-20261220-36.css">
+<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles-20261220-38.css">
 </head>
 <body>
 <div class="topline"></div>
@@ -17,49 +17,49 @@
 <section class="intro" id="templates"><p class="eyebrow">CREATIVE WORKSPACE</p><h1>Ideas deserve<br><em>better visuals.</em></h1><p>Choose a supplied template, scan its text, click any detected section to edit it, preview your changes, and export a crisp PNG. No paid API or account required.</p></section>
 <nav class="workflow-steps" aria-label="Poster editing workflow"><span class="workflow-step current"><b>01</b> Choose template</span><span class="workflow-step"><b>02</b> Scan & extract</span><span class="workflow-step"><b>03</b> Select & edit</span><span class="workflow-step"><b>04</b> Preview & download</span></nav>
 <section class="workspace" id="workspace">
-<aside class="panel">
-<div class="panel-heading"><div><p class="eyebrow">STEP 01 — START HERE</p><h2>Template workspace</h2></div><span class="panel-count">6 TEMPLATES</span></div>
-<label>Use supplied template<select id="template"><option value="custom">Custom generated design</option><option value="cybersecurity">AI-Powered Cybersecurity</option><option value="llm">Build Your Own LLM</option><option value="edge">Edge AI</option><option value="image-pixels">Image Processing — From Pixels to Insights</option><option value="image-insights">Image Processing — Turning Visual Data into Insights</option><option value="translator">Offline Voice Translator</option></select></label>
-<label>Poster prompt / topic<input id="aiTopic" value="Intelligent automation for modern businesses" placeholder="Describe the poster topic"></label>
-<div class="template-edit-tools">
-<p class="tool-title">STEP 02 — SCAN & EXTRACT</p>
-<p class="hint">Automatically find text in the selected poster. Each detected block becomes a selectable editing area.</p>
-<button id="scanTemplate" type="button"><span class="scan-icon">⌕</span> Scan template & extract sections</button>
-<p id="scanStatus" class="hint" role="status" aria-live="polite">OCR scan has not run yet.</p>
-<div class="extract-heading"><strong>Extracted text sections</strong><span id="sectionCount">0 found</span></div><div id="detectedSections" class="detected-sections" aria-label="Detected template text sections"><p class="hint">Your extracted text blocks will appear here after scanning.</p></div>
-<button id="restoreOriginalPoster" type="button" class="secondary">Restore original poster</button><p class="hint">The editor attempts to remove original lettering with background inpainting before drawing replacement text in the same position. Results are best on plain or gently textured backgrounds; intricate artwork may leave artifacts.</p><div class="section-divider"></div>
-<p class="tool-title">STEP 03 — EDIT SELECTED SECTION</p>
-<button id="editTemplateArea" type="button" class="secondary">Select text area on poster</button>
-<button id="samplePatchColor" type="button" class="secondary">Pick cover colour from poster</button>
-<button id="cloneTemplateArea" type="button" class="secondary">Clone clean background texture</button>
-<p class="hint">First drag over a nearby clean patch of background. Then drag over the text area to replace it with that copied texture.</p>
-<button id="clearTemplateEdit" type="button" class="secondary">Clear replacement area</button>
-<button id="removeLastTemplateArea" type="button" class="secondary">Remove last text area</button>
-<button id="removeSelectedTemplateArea" type="button" class="secondary">Remove selected text area</button>
-<label>Choose saved text area<select id="savedRegionSelect" disabled><option value="-1">No saved areas yet</option></select></label>
-<p class="hint">Detected sections become independent editable layers. Select any section again to continue editing it. Add manual areas for text the scan misses.</p>
-<p class="hint">Click a nearby clean background spot to sample its colour, then select the text area to cover.</p>
-<div class="two"><label>Cover colour<input id="patchColor" type="color" value="#111111"></label><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label></div>
-<label>Replacement font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label>
-<label>Texture edge feathering <span class="hint">0 = sharp · 25 = soft</span><input id="templateFeather" type="range" min="0" max="25" value="9"></label>
-<label>Text alignment<select id="templateTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
-<label>Horizontal position <span class="hint">Shift text left or right inside its area</span><input id="templateOffsetX" type="range" min="-20" max="20" value="0"></label>
-<label>Vertical position <span class="hint">Shift text up or down inside its area</span><input id="templateOffsetY" type="range" min="-20" max="20" value="0"></label>
+<aside class="panel compact-editor">
+<div class="panel-heading"><div><p class="eyebrow">POSTER EDITOR</p><h2>Make it yours</h2></div><span class="panel-count">FREE</span></div>
+<label class="template-picker">Template<select id="template"><option value="custom">Create a new poster</option><option value="cybersecurity">AI-Powered Cybersecurity</option><option value="llm">Build Your Own LLM</option><option value="edge">Edge AI</option><option value="image-pixels">Image Processing — From Pixels to Insights</option><option value="image-insights">Image Processing — Turning Visual Data into Insights</option><option value="translator">Offline Voice Translator</option></select></label>
+<div class="quick-actions"><button id="scanTemplate" type="button">Scan template text</button><button id="restoreOriginalPoster" type="button" class="secondary">Reset template</button></div>
+<p id="scanStatus" class="hint" role="status" aria-live="polite">Choose a template, scan it, then click any text directly on the poster.</p>
+<div class="direct-edit">
+<div class="edit-heading"><span class="edit-dot"></span><strong>Selected text</strong><span id="sectionCount">0 found</span></div>
+<p class="hint">Click a highlighted text area on the poster to select it.</p>
+<label>Replace text<textarea id="headline" rows="3" placeholder="Select text on the poster first"></textarea></label>
+<label>Smaller text (optional)<textarea id="support" rows="2" placeholder="Add supporting text"></textarea></label>
+<div class="two"><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label><label>Font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label></div>
+<p id="generationStatus" class="hint" role="status" aria-live="polite">Your changes appear on the poster as you type.</p>
 </div>
-<label>Headline<textarea id="headline" rows="3">AI THAT WORKS
-FOR YOUR BUSINESS</textarea></label>
-<label>Supporting message<textarea id="support" rows="3">Turn repetitive work into intelligent workflows.</textarea></label>
+<details class="more-tools"><summary>More editing tools</summary>
+<div id="detectedSections" class="detected-sections" aria-label="Detected text sections"><p class="hint">Detected text sections appear here after scanning.</p></div>
+<div class="template-edit-tools">
+<p class="tool-title">Manual selection & background</p>
+<button id="editTemplateArea" type="button" class="secondary">Draw text area on poster</button>
+<button id="samplePatchColor" type="button" class="secondary">Pick cover colour</button>
+<button id="cloneTemplateArea" type="button" class="secondary">Clone background texture</button>
+<p class="hint">For text the scan misses, draw over it or copy a nearby clean background patch.</p>
+<button id="clearTemplateEdit" type="button" class="secondary">Clear all edits</button>
+<button id="removeLastTemplateArea" type="button" class="secondary">Undo last area</button>
+<button id="removeSelectedTemplateArea" type="button" class="secondary">Remove selected area</button>
+<label>Saved text area<select id="savedRegionSelect" disabled><option value="-1">No saved areas yet</option></select></label>
+<div class="two"><label>Cover colour<input id="patchColor" type="color" value="#111111"></label><label>Text alignment<select id="templateTextAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>
+<label>Edge feathering<input id="templateFeather" type="range" min="0" max="25" value="9"></label>
+<label>Horizontal position<input id="templateOffsetX" type="range" min="-20" max="20" value="0"></label>
+<label>Vertical position<input id="templateOffsetY" type="range" min="-20" max="20" value="0"></label>
+</div>
+</details>
+<details class="more-tools create-tools"><summary>Create a poster from a topic</summary>
+<label>Topic<input id="aiTopic" value="Intelligent automation for modern businesses" placeholder="Describe your poster topic"></label>
 <label>Brand / footer<input id="footer" value="SYNVORAITH AI  ·  INTELLIGENT AUTOMATION"></label>
 <label>Visual concept<input id="concept" value="Abstract glowing neural network with geometric pathways"></label>
-<div class="actions"><button id="generate">Generate poster</button></div>
-<p id="generationStatus" class="hint" role="status" aria-live="polite">Ready. Enter a topic and select Generate poster. Your poster is composed in this browser.</p>
 <div class="two"><label>Format<select id="format"><option value="portrait">LinkedIn portrait · 4:5</option><option value="square">Square · 1:1</option><option value="landscape">Landscape · 1.91:1</option><option value="story">Story · 9:16</option></select></label><label>Layout<select id="layout"><option value="bold">Bold statement</option><option value="minimal">Minimal editorial</option><option value="split">Split composition</option></select></label></div>
 <div class="two"><label>Theme<select id="theme"><option value="midnight">Midnight</option><option value="warm">Warm white</option><option value="orange">Burnt orange</option></select></label><label>Accent<input id="accent" type="color" value="#ff7a24"></label></div>
-<div class="actions"><button id="reset" class="secondary">Reset</button><button id="export">Download poster PNG ↓</button></div>
-<p class="hint">Free browser-based poster composition. This version creates designed graphics, not photorealistic images from a trained text-to-image model.</p>
+<button id="generate" type="button">Generate new poster</button>
+</details>
+<div class="bottom-actions"><button id="reset" class="secondary" type="button">Reset</button><button id="export" type="button">Download PNG ↓</button></div>
 </aside>
 <section class="preview" id="preview"><div class="preview-head"><div><p class="eyebrow">STEP 04 — PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" tabindex="0" role="group" aria-label="Poster editor. Use the arrow keys to move between detected text sections and Enter to edit the selected section." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter" aria-describedby="scanStatus"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
-<script src="app.js?v=20261220-37" defer></script>
+<script src="app.js?v=20261220-38" defer></script>
 </body></html>
