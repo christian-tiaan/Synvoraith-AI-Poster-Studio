@@ -49,7 +49,7 @@ async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
     usable++;
    }finally{roi.delete();binary.delete();inverse.delete();target.delete();}
   }
-  if(!usable){
+  if(!usable||cv.countNonZero(mask)===0){
    const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
    const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h+3));
    cv.rectangle(mask,new cv.Point(x0,y0),new cv.Point(x1,y1),new cv.Scalar(255),-1);
