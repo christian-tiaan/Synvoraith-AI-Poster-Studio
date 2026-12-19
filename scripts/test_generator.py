@@ -128,5 +128,12 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("templateEdit.activeRegion=-1", app)
 
 
+    def test_brand_background_uses_warm_accents_without_blue_tint(self):
+        css = (ROOT / "styles-20261220-41.css").read_text(encoding="utf-8")
+        self.assertIn("rgba(255,122,24,.09)", css)
+        self.assertNotIn("rgba(22,61,120", css)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
