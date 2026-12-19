@@ -76,6 +76,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("opencv.js", html)
         self.assertIn("Tesseract.recognize", app)
         self.assertIn("detectedSections=(fallback.length?fallback:paragraphs)", app)
+        self.assertIn("Object.keys(templateEditedImages).forEach(key=>delete templateEditedImages[key])", app)
+        self.assertIn("canvas.style.cursor=hit?'pointer':'default'", app)
         self.assertIn("inpaintPosterSection", app)
         self.assertIn("canvas.addEventListener('pointerdown'", app)
         self.assertIn("$('export').addEventListener", app)
