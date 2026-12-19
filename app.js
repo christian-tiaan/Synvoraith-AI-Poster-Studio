@@ -54,7 +54,24 @@ function draw(){
    const renderRegion=region=>{
     const r=region.rect;if(!r)return;
     ctx.save();
-    if(region.cloneSource){const q=region.cloneSource;ctx.drawImage(img,q.x,q.y,q.w,q.h,r.x,r.y,r.w,r.h);}
+    if(region.cloneSource){
+     const q=region.cloneSource,patch=document.createElement('canvas');
+     patch.width=Math.max(1,Math.ceil(r.w));patch.height=Math.max(1,Math.ceil(r.h));
+     const pctx=patch.getContext('2d');
+     pctx.drawImage(img,q.x,q.y,q.w,q.h,0,0,patch.width,patch.height);
+     const feather=Math.max(2,Math.min(patch.width,patch.height)*.09);
+     pctx.globalCompositeOperation='destination-in';
+     const horizontal=pctx.createLinearGradient(0,0,patch.width,0);
+     horizontal.addColorStop(0,0);horizontal.addColorStop(Math.min(.45,feather/patch.width),1);
+     horizontal.addColorStop(Math.max(.55,1-feather/patch.width),1);horizontal.addColorStop(1,0);
+     pctx.fillStyle=horizontal;pctx.fillRect(0,0,patch.width,patch.height);
+     const vertical=pctx.createLinearGradient(0,0,0,patch.height);
+     vertical.addColorStop(0,0);vertical.addColorStop(Math.min(.45,feather/patch.height),1);
+     vertical.addColorStop(Math.max(.55,1-feather/patch.height),1);vertical.addColorStop(1,0);
+     pctx.fillStyle=vertical;pctx.fillRect(0,0,patch.width,patch.height);
+     pctx.globalCompositeOperation='source-over';
+     ctx.drawImage(patch,r.x,r.y,r.w,r.h);
+    }
     else{ctx.fillStyle=region.patchColor||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
     const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
     let fs=Math.max(12,Math.min(Number(region.fontSize)||36,r.h*.42));
