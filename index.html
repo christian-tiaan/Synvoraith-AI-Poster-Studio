@@ -4,17 +4,17 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060b16">
 <meta name="description" content="Scan supplied poster templates, select detected text sections, edit and export your design for free.">
-<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles-20261220-40.css">
+<title>Synvoraith AI Poster Studio</title><link rel="stylesheet" href="styles-20261220-41.css">
 </head>
 <body>
 <div class="topline"></div>
 <header class="site-header"><div class="site-nav">
 <a class="site-brand" href="https://christian-tiaan.github.io/Synvoraith-AI-Labs/" aria-label="Synvoraith AI Labs home"><img src="https://raw.githubusercontent.com/christian-tiaan/Synvoraith-AI-Labs/main/assets/synvoraith-symbol.png" alt="Synvoraith AI Labs logo"><span>Synvoraith<small>AI LABS</small></span></a>
-<nav class="site-links" aria-label="Poster Studio navigation"><a href="#templates">Templates</a><a href="#workspace">Editor</a><a href="#preview">Preview</a></nav>
+
 <a class="site-cta" href="#workspace">Start creating <span>↗</span></a>
 </div></header>
 <main>
-<section class="intro" id="templates"><p class="eyebrow">CREATIVE WORKSPACE</p><h1>Ideas deserve<br><em>better visuals.</em></h1><p>Choose a template, scan it once, then click text on the poster to replace it. Your edits appear instantly. Export a crisp PNG for free.</p></section>
+
 
 <section class="workspace" id="workspace">
 <aside class="panel compact-editor">
@@ -26,11 +26,12 @@
 <div class="edit-heading"><span class="edit-dot"></span><strong>Selected text</strong><span id="sectionCount">0 found</span></div>
 <p class="hint">Click a highlighted text area on the poster to select it.</p>
 <label>Replace text<textarea id="headline" rows="3" placeholder="Select text on the poster first"></textarea></label>
-<label>Smaller text (optional)<textarea id="support" rows="2" placeholder="Add supporting text"></textarea></label>
-<div class="two"><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label><label>Font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label></div>
+
 <p id="generationStatus" class="hint" role="status" aria-live="polite">Your changes appear on the poster as you type.</p>
 </div>
-<details class="more-tools"><summary>More editing tools</summary>
+<details class="more-tools"><summary>Text styling & advanced tools</summary>
+<div class="two"><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label><label>Font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label></div>
+<label>Smaller text (optional)<textarea id="support" rows="2" placeholder="Add supporting text"></textarea></label>
 <div id="detectedSections" class="detected-sections" aria-label="Detected text sections"><p class="hint">Detected text sections appear here after scanning.</p></div>
 <div class="template-edit-tools">
 <p class="tool-title">Manual selection & background</p>
@@ -61,5 +62,5 @@
 <section class="preview" id="preview"><div class="preview-head"><div><p class="eyebrow">STEP 04 — PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" tabindex="0" role="group" aria-label="Poster editor. Use the arrow keys to move between detected text sections and Enter to edit the selected section." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter" aria-describedby="scanStatus"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
-<script src="app.js?v=20261220-40" defer></script>
+<script src="app.js?v=20261220-41" defer></script>
 </body></html>
