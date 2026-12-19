@@ -128,6 +128,14 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("templateEdit.activeRegion=-1", app)
 
 
+    def test_empty_ocr_scan_has_clear_recovery_guidance(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("let templateScanCompleted=false", app)
+        self.assertIn("No readable text was found in this template.", app)
+        self.assertIn("No readable text was detected. Try scanning again", app)
+        self.assertIn("templateScanCompleted=true", app)
+        self.assertIn("templateScanCompleted=false;renderDetectedSections()", app)
+
     def test_brand_background_uses_warm_accents_without_blue_tint(self):
         css = (ROOT / "styles-20261220-41.css").read_text(encoding="utf-8")
         self.assertIn("rgba(255,122,24,.09)", css)
