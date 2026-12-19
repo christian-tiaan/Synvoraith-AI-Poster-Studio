@@ -164,3 +164,35 @@ canvas{box-shadow:0 20px 70px #0009}
  .template-edit-tools{padding:5px}
  .preview{padding:7px 9px}
 }
+
+
+/* Preserve room for every control on common laptop-height displays */
+@media (min-width:1100px) and (min-height:600px){
+ .site-header{height:52px;min-height:52px}
+ .site-brand img{width:30px;height:30px}
+ .site-cta{padding:6px 12px}
+ main{height:calc(100vh - 55px);padding:6px 16px 8px}
+ .intro{margin-bottom:5px;grid-template-columns:auto 1fr;column-gap:16px}
+ .intro h1{font-size:clamp(22px,2vw,29px);margin:1px 0}
+ .intro>p:last-child{font-size:10px;line-height:1.2}
+ .workflow-steps{margin-bottom:5px;padding:3px 6px;gap:3px}
+ .workflow-step{padding:3px 6px;font-size:8px}
+ .workflow-step b{width:18px;height:18px;flex-basis:18px}
+ .workspace{gap:8px}
+ .panel{padding:7px 9px;gap:2px 7px}
+ .panel>label{margin:2px 0;font-size:8px}
+ .panel input,.panel textarea,.panel select{padding:4px 6px;font-size:9px}
+ .panel textarea{height:29px;min-height:29px}
+ .template-edit-tools{padding:5px;margin:2px 0;gap:2px 6px}
+ .template-edit-tools .hint{font-size:7px}
+ .template-edit-tools #scanTemplate,.template-edit-tools button{min-height:22px;padding:3px 5px;font-size:7px}
+ .detected-sections{max-height:34px}
+ .detected-section{min-height:19px;padding:2px 4px}
+ .detected-section .section-number{width:14px;height:14px;flex-basis:14px;font-size:7px}
+ .template-edit-tools label{font-size:7px}
+ .panel>.actions{margin:2px 0}
+ .panel>.actions button{padding:4px 7px;font-size:8px}
+ .panel>#generationStatus,.panel>.hint{font-size:7px;line-height:1.15}
+ .preview{padding:7px 9px}
+ .canvas-legend{margin:2px 0}
+}
