@@ -155,6 +155,21 @@ $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;
 $('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={...templateEdit,rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
 $('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};canvas.style.cursor='default';refreshRegionSelector();draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
 $('removeLastTemplateArea').addEventListener('click',()=>{templateEdit.regions.pop();templateEdit.activeRegion=templateEdit.regions.length-1;refreshRegionSelector();const r=templateEdit.regions[templateEdit.activeRegion];if(r){$('headline').value=r.headline;$('support').value=r.support;$('patchColor').value=r.patchColor;$('templateTextColor').value=r.textColor;$('templateFontSize').value=r.fontSize;$('templateFeather').value=r.featherPercent??9;$('templateTextAlign').value=r.textAlign??'left';$('templateOffsetX').value=r.offsetX??0;$('templateOffsetY').value=r.offsetY??0;}draw();$('generationStatus').textContent=templateEdit.regions.length?'Last replacement area removed. '+templateEdit.regions.length+' area(s) remain.':'All replacement areas removed.';});
+$('removeSelectedTemplateArea').addEventListener('click',()=>{
+ const index=templateEdit.activeRegion;
+ if(index<0||index>=templateEdit.regions.length){$('generationStatus').textContent='Select a saved text area before removing it.';return;}
+ templateEdit.regions.splice(index,1);
+ templateEdit.activeRegion=Math.min(index,templateEdit.regions.length-1);
+ const region=templateEdit.regions[templateEdit.activeRegion];
+ if(region){
+  $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;
+  $('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;
+  $('templateFeather').value=region.featherPercent??9;$('templateTextAlign').value=region.textAlign??'left';
+  $('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
+ }
+ refreshRegionSelector();draw();
+ $('generationStatus').textContent=region?'Selected text area removed. Now editing text area '+(templateEdit.activeRegion+1)+'.': 'Selected text area removed. No saved areas remain.';
+});
 function refreshRegionSelector(){
  const select=$('savedRegionSelect');if(!select)return;
  select.innerHTML='';
