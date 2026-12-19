@@ -22,7 +22,7 @@ Six supplied poster templates are available: Cybersecurity, Build Your Own LLM, 
 
 1. Choose a supplied template.
 2. Select **Scan template & extract sections**. Tesseract.js runs OCR in the browser and finds text blocks and word bounding boxes.
-3. Select a detected block from the list or click its highlighted area on the poster.
+3. Select a detected block from the list or click its highlighted area on the poster. You can also focus the poster preview and use the arrow keys to move between detected sections, then press Enter to edit the selected section.
 4. The editor uses OpenCV.js in the browser to identify lettering pixels and apply Telea inpainting to reconstruct the background.
 5. Replace the extracted wording, adjust font size, colour, alignment, position, and edge feathering.
 6. Repeat for other sections, preview the poster, and download the PNG.
