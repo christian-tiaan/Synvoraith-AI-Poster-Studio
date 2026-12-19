@@ -30,8 +30,7 @@ async function waitForOpenCV(){
  return window.cv;
 }
 async function inpaintPosterSection(templateKey,rect){
- if(templateEditedImages[templateKey])return;
- const cv=await waitForOpenCV(),source=templateImages[templateKey];
+ const cv=await waitForOpenCV(),source=templateEditedImages[templateKey]||templateImages[templateKey];
  if(!source)throw new Error('Template image is unavailable');
  const src=cv.imread(source),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
  const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
@@ -130,7 +129,8 @@ function draw(showGuides=true){
  let selected=$('template').value;
  let missingTemplate='';
  if(selected!=='custom'){
-  const img=templateImages[selected];
+  const originalImg=templateImages[selected];
+  const img=templateEditedImages[selected]||originalImg;
   if(!img){missingTemplate=selected;$('generationStatus').textContent='Template artwork is loading or unavailable. The editable design preview is shown for now.';}
   else{
    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
@@ -237,6 +237,7 @@ function draw(showGuides=true){
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;const i=templateEdit.activeRegion;if(i>=0&&templateEdit.regions[i]){const r=templateEdit.regions[i];r.headline=$('headline').value;r.support=$('support').value;r.patchColor=$('patchColor').value;r.textColor=$('templateTextColor').value;r.fontSize=$('templateFontSize').value;r.featherPercent=$('templateFeather').value;r.textAlign=$('templateTextAlign').value;r.offsetX=$('templateOffsetX').value;r.offsetY=$('templateOffsetY').value;}draw()}));
+$('restoreOriginalPoster').addEventListener('click',()=>{const key=$('template').value;delete templateEditedImages[key];templateEdit.regions=[];templateEdit.activeRegion=-1;refreshRegionSelector();draw();$('generationStatus').textContent='Original poster restored. Scan and select sections again to edit.';});
 $('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};detectedSections=[];activeDetectedSection=-1;renderDetectedSections();$('scanStatus').textContent='Template changed. Scan this template to detect its text sections.';refreshRegionSelector();draw();});
 $('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
