@@ -44,8 +44,19 @@ The repository root contains `index.html`, `styles.css`, and `app.js`; no build 
 The included browser editor and GitHub Actions workflow are free graphic composition tools. A separate trained image-generation model would require a compatible hosted or locally running inference service; none is connected to this public Pages site at present.
 
 
-## Supplied Synvoraith templates
+## Editing supplied templates
 
-The editor includes a template selector for the six supplied poster designs: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing layouts, and Offline Voice Translator. Template mode preserves the original poster artwork and embedded typography and exports at the source image's native dimensions. The original custom composition editor remains available under **Custom generated design**.
+The editor includes six supplied poster designs: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing layouts, and Offline Voice Translator. The image files are stored in the repository root and loaded directly by the live editor.
 
-Note: text already baked into a supplied image is not independently editable. Use Custom generated design for fully editable text and layout. Template assets are stored under `assets/templates/`.
+To replace existing wording on a supplied template:
+
+1. Choose a supplied template.
+2. Click **Select text area on poster** and drag around the wording to replace.
+3. Enter a replacement headline and supporting message.
+4. Adjust text size, alignment, horizontal/vertical position, and text colour.
+5. For a closer background match, use **Clone clean background texture**: first select a nearby clean patch, then select the wording area. Adjust edge feathering if needed.
+6. Export the result as PNG.
+
+You can save multiple replacement areas on one template and edit them independently. The original artwork outside the selected areas is retained.
+
+**Editing limitation:** typography is baked into the original template image. The editor covers the selected wording with a sampled colour or cloned rectangular background patch, then draws new editable text over it. It is not AI inpainting; complex patterns, gradients, shadows, and overlapping artwork may not be reconstructed perfectly. Use **Custom generated design** when you need a fully editable poster layout from scratch.
