@@ -13,7 +13,63 @@ const templateFiles={
  translator:'Offline Voice Translator Infographic.webp'
 };
 const templateImages={};
+let detectedSections=[];
+let activeDetectedSection=-1;
 Object.entries(templateFiles).forEach(([key,src])=>{const img=new Image();img.onload=()=>{templateImages[key]=img;if($('template').value===key)draw()};img.onerror=()=>{if($('template').value===key)$('generationStatus').textContent='Template image is not yet present in the published assets folder. The original custom generator remains available.'};img.src=src;});
+
+function sectionColour(rect){
+ const points=[[rect.x+3,rect.y+3],[rect.x+rect.w-3,rect.y+3],[rect.x+3,rect.y+rect.h-3],[rect.x+rect.w-3,rect.y+rect.h-3]];
+ const sums=[0,0,0];let count=0;
+ for(const [x,y] of points){const px=Math.max(0,Math.min(canvas.width-1,Math.round(x))),py=Math.max(0,Math.min(canvas.height-1,Math.round(y)));const p=ctx.getImageData(px,py,1,1).data;if(p[3]>0){sums[0]+=p[0];sums[1]+=p[1];sums[2]+=p[2];count++;}}
+ return '#'+(count?sums.map(v=>Math.round(v/count)): [17,17,17]).map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function renderDetectedSections(){
+ const host=$('detectedSections');if(!host)return;host.innerHTML='';
+ if(!detectedSections.length){host.innerHTML='<p class="hint">No text sections detected yet. Try scanning again or use manual selection below.</p>';return;}
+ detectedSections.forEach((section,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='detected-section'+(index===activeDetectedSection?' active':'');
+  const number=document.createElement('span');number.className='section-number';number.textContent=String(index+1).padStart(2,'0');
+  const copy=document.createElement('span');copy.className='section-copy';
+  const title=document.createElement('strong');title.textContent=section.text;
+  const meta=document.createElement('small');meta.textContent=Math.round(section.confidence)+'% OCR confidence · click to edit';
+  copy.append(title,meta);button.append(number,copy);button.addEventListener('click',()=>activateDetectedSection(index));host.appendChild(button);
+ });
+}
+function activateDetectedSection(index){
+ const section=detectedSections[index];if(!section)return;
+ activeDetectedSection=index;
+ let regionIndex=templateEdit.regions.findIndex(region=>region.detectedId===section.id);
+ if(regionIndex<0){
+  const rect={x:Math.max(0,section.rect.x-5),y:Math.max(0,section.rect.y-5),w:Math.min(canvas.width-section.rect.x+5,section.rect.w+10),h:Math.min(canvas.height-section.rect.y+5,section.rect.h+10)};
+  const color=sectionColour(rect);
+  templateEdit.regions.push({rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text});
+  regionIndex=templateEdit.regions.length-1;
+ }else{
+  const region=templateEdit.regions[regionIndex];
+  $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??7;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
+ }
+ templateEdit.activeRegion=regionIndex;
+ const region=templateEdit.regions[regionIndex];
+ $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??7;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
+ refreshRegionSelector();renderDetectedSections();draw();
+ $('generationStatus').textContent='Editing detected section '+(index+1)+'. Replace its text, adjust styling, and preview the result.';
+}
+$('scanTemplate').addEventListener('click',async()=>{
+ const key=$('template').value,img=templateImages[key];
+ if(key==='custom'){ $('scanStatus').textContent='Choose one of the supplied templates before scanning.';return;}
+ if(!img){$('scanStatus').textContent='Template image is still loading. Please try again in a moment.';return;}
+ if(!window.Tesseract){$('scanStatus').textContent='Text scanner library did not load. Check your internet connection and reload the page.';return;}
+ const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning template…';detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
+ try{
+  $('scanStatus').textContent='Reading the template and locating text blocks…';
+  const result=await Tesseract.recognize(img,'eng',{logger:m=>{if(m.status==='recognizing text')$('scanStatus').textContent='Scanning text: '+Math.round((m.progress||0)*100)+'%';}});
+  const lines=(result.data.lines||[]).map((line,i)=>({id:'ocr-'+i,text:(line.text||'').replace(/\\s+/g,' ').trim(),confidence:Number(line.confidence)||0,rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
+  detectedSections=lines.sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
+  renderDetectedSections();
+  $('scanStatus').textContent=detectedSections.length+' editable text section(s) detected. Click a section in the poster or list to edit it.';
+ }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
+ finally{button.disabled=false;button.textContent='Scan template and detect text';}
+});
 function hashText(value){let h=2166136261;for(const ch of value)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
 function makeRng(seed){let x=seed;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
 function wrap(text,maxWidth,font){ctx.font=font;const words=text.split(/\s+/),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines}
@@ -149,7 +205,7 @@ function draw(showGuides=true){
  ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
 }
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;const i=templateEdit.activeRegion;if(i>=0&&templateEdit.regions[i]){const r=templateEdit.regions[i];r.headline=$('headline').value;r.support=$('support').value;r.patchColor=$('patchColor').value;r.textColor=$('templateTextColor').value;r.fontSize=$('templateFontSize').value;r.featherPercent=$('templateFeather').value;r.textAlign=$('templateTextAlign').value;r.offsetX=$('templateOffsetX').value;r.offsetY=$('templateOffsetY').value;}draw()}));
-$('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};refreshRegionSelector();draw();});
+$('template').addEventListener('change',()=>{generated=false;templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};detectedSections=[];activeDetectedSection=-1;renderDetectedSections();$('scanStatus').textContent='Template changed. Scan this template to detect its text sections.';refreshRegionSelector();draw();});
 $('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
 $('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
 $('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={...templateEdit,rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
@@ -179,7 +235,7 @@ function refreshRegionSelector(){
 }
 $('savedRegionSelect').addEventListener('change',()=>{const index=Number($('savedRegionSelect').value),region=templateEdit.regions[index];if(!region)return;templateEdit.activeRegion=index;$('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??9;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;draw();$('generationStatus').textContent='Editing saved text area '+(index+1)+'. Changes will apply to this area only.';});
 function canvasPoint(e){const b=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(e.clientX-b.left)*canvas.width/b.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-b.top)*canvas.height/b.height))};}
-canvas.addEventListener('pointerdown',e=>{if($('template').value==='custom')return;const p=canvasPoint(e);if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.round(p.y)));const pixel=ctx.getImageData(x,y,1,1).data;$('patchColor').value='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');templateEdit.pickColor=false;canvas.style.cursor='default';$('generationStatus').textContent='Cover colour sampled. Now select the text area you want to replace.';return;}if(!templateEdit.enabled)return;templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
+canvas.addEventListener('pointerdown',e=>{if($('template').value==='custom')return;const p=canvasPoint(e);if(!templateEdit.enabled&&!templateEdit.pickColor&&detectedSections.length){const hit=detectedSections.findIndex(section=>p.x>=section.rect.x&&p.x<=section.rect.x+section.rect.w&&p.y>=section.rect.y&&p.y<=section.rect.y+section.rect.h);if(hit>=0){activateDetectedSection(hit);return;}}if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.round(p.y)));const pixel=ctx.getImageData(x,y,1,1).data;$('patchColor').value='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');templateEdit.pickColor=false;canvas.style.cursor='default';$('generationStatus').textContent='Cover colour sampled. Now select the text area you want to replace.';return;}if(!templateEdit.enabled)return;templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
 canvas.addEventListener('pointermove',e=>{if(!templateEdit.selecting)return;const p=canvasPoint(e),a=templateEdit.start;templateEdit.rect={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))};draw();});
 canvas.addEventListener('pointerup',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: drag over the text area to replace.';}else{const region={rect:{...templateEdit.rect},cloneSource:templateEdit.cloneSource?{...templateEdit.cloneSource}:null,headline:$('headline').value,support:$('support').value,patchColor:$('patchColor').value,textColor:$('templateTextColor').value,fontSize:$('templateFontSize').value,featherPercent:$('templateFeather').value,textAlign:$('templateTextAlign').value,offsetX:$('templateOffsetX').value,offsetY:$('templateOffsetY').value};templateEdit.regions.push(region);templateEdit.activeRegion=templateEdit.regions.length-1;refreshRegionSelector();templateEdit.rect=null;templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent='Replacement area '+templateEdit.regions.length+' saved. Edit its text or add another area.';}draw();});
 canvas.addEventListener('pointercancel',()=>{if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
