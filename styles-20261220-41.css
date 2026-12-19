@@ -49,7 +49,7 @@ canvas{cursor:default}
 /* Synvoraith AI Labs brand system — shared with the official Labs website */
 :root{color-scheme:dark;--bg:#060b16;--panel:#0b1527;--line:rgba(255,177,38,.22);--muted:#a9b5c7;--orange:#ff7a18;--gold:#ffc928;--red:#ff3b32}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
-body{background:radial-gradient(ellipse at 76% 0%,rgba(255,122,24,.14),transparent 34%),radial-gradient(ellipse at 8% 20%,rgba(22,61,120,.20),transparent 38%),#060b16;color:#f4f7fb}
+body{background:radial-gradient(ellipse at 76% 0%,rgba(255,122,24,.14),transparent 34%),radial-gradient(ellipse at 8% 20%,rgba(255,122,24,.09),transparent 38%),#060b16;color:#f4f7fb}
 .topline{height:3px;background:linear-gradient(90deg,#ffd72d,#ff7a18,#ff3838,#ffd72d)}
 .site-header{height:78px;position:sticky;top:0;z-index:20;padding:0 max(5vw,22px);background:rgba(6,11,22,.90);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
 .site-nav{height:100%;max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
