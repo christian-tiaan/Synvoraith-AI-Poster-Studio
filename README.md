@@ -50,3 +50,7 @@ The workflow validates the browser JavaScript and creates a branded graphic comp
 ## Deployment
 
 The site is a static GitHub Pages app. The root contains `index.html`, the versioned stylesheet referenced by the page, `app.js`, and the supplied template images. No server-side backend is required.
+
+## Freeform lasso extraction
+
+Choose **Freeform lasso extraction**, then trace around a logo, product, person, icon, or illustration on the selected supplied or uploaded poster. The editor smooths the traced outline with quadratic curves and clips the original pixels into a transparent independent layer. The result can be moved, resized, rotated, flipped, trimmed, and exported. This is user-guided cropping, not automatic object recognition or semantic segmentation; trace close to the object boundary for the cleanest result. Press Escape to cancel.
