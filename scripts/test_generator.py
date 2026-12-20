@@ -164,6 +164,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="imageLayerUpload"', html)
         self.assertIn('id="removeImageLayer"', html)
         self.assertIn("imageLayers.push({img,x:", app)
+        self.assertIn("image\\\\/(png|jpeg|webp)", app)
         self.assertIn("imageLayerGesture={index:layerHit.index", app)
         self.assertIn("if(g.resize)", app)
         self.assertIn("imageLayers.splice(activeImageLayer,1)", app)
