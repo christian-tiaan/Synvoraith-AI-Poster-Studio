@@ -27,6 +27,7 @@ let foregroundAssistMode='';
 let foregroundAssistDrawing=false;
 let foregroundAssistLastPoint=null;
 let foregroundAssistMarks=[];
+let foregroundSampleCanvas=null;
 function detectVisualRegionCandidates(source){
  const sample=document.createElement('canvas'),maxSide=240,scale=Math.min(1,maxSide/Math.max(source.naturalWidth,source.naturalHeight));
  sample.width=Math.max(24,Math.round(source.naturalWidth*scale));sample.height=Math.max(24,Math.round(source.naturalHeight*scale));
@@ -109,7 +110,8 @@ function addForegroundAssistMark(point){
  if(lx<0||ly<0||lx>layer.w||ly>layer.h)return;
  if(layer.flipX)lx=layer.w-lx;if(layer.flipY)ly=layer.h-ly;
  const sx=Math.max(0,Math.min(sw-1,Math.floor(lx/layer.w*sw))),sy=Math.max(0,Math.min(sh-1,Math.floor(ly/layer.h*sh)));
- const sample=document.createElement('canvas');sample.width=1;sample.height=1;const sampleCtx=sample.getContext('2d',{willReadFrequently:true});sampleCtx.drawImage(source,sx,sy,1,1,0,0,1,1);
+ if(!foregroundSampleCanvas){foregroundSampleCanvas=document.createElement('canvas');foregroundSampleCanvas.width=1;foregroundSampleCanvas.height=1;}
+ const sampleCtx=foregroundSampleCanvas.getContext('2d',{willReadFrequently:true});sampleCtx.drawImage(source,sx,sy,1,1,0,0,1,1);
  const rgba=sampleCtx.getImageData(0,0,1,1).data;
  foregroundAssistMarks.push({kind:foregroundAssistMode,layerIndex:activeImageLayer,x:point.x,y:point.y,r:rgba[0],g:rgba[1],b:rgba[2]});
  if(foregroundAssistMarks.length>320)foregroundAssistMarks.splice(0,foregroundAssistMarks.length-320);
