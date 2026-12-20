@@ -61,6 +61,35 @@ $('centerImageLayer').addEventListener('click',()=>{const layer=imageLayers[acti
 $('fitImageLayer').addEventListener('click',()=>{const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before changing its size.';return;}const angle=(Number(layer.rotation)||0)*Math.PI/180,cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle)),boundW=canvas.width/(cos+(layer.h/layer.w)*sin),boundH=canvas.height/(sin+(layer.w/layer.h)*cos),scale=Math.min(boundW/layer.w,boundH/layer.h);layer.w*=scale;layer.h*=scale;layer.x=(canvas.width-layer.w)/2;layer.y=(canvas.height-layer.h)/2;$('imageLayerStatus').textContent='Selected image fitted inside the poster while preserving its proportions.';draw();});
 $('flipImageLayerHorizontal').addEventListener('click',()=>{const layer=imageLayers[activeImageLayer];if(!layer)return;if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before flipping it.';return;}layer.flipX=!layer.flipX;$('imageLayerStatus').textContent='Horizontal flip '+(layer.flipX?'enabled':'disabled')+'.';draw();});
 $('flipImageLayerVertical').addEventListener('click',()=>{const layer=imageLayers[activeImageLayer];if(!layer)return;if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before flipping it.';return;}layer.flipY=!layer.flipY;$('imageLayerStatus').textContent='Vertical flip '+(layer.flipY?'enabled':'disabled')+'.';draw();});
+function removeFlatLayerBackground(layer,tolerance){
+ if(!layer||layer.locked)return false;
+ const source=layer.backgroundRemovalOriginal||layer.img,w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+ if(!w||!h)return false;
+ const work=document.createElement('canvas');work.width=w;work.height=h;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,w,h);
+ const frame=workCtx.getImageData(0,0,w,h),data=frame.data,seen=new Uint8Array(w*h),queue=new Uint32Array(w*h),limit=tolerance*tolerance;
+ const seeds=[0,w-1,(h-1)*w,h*w-1];let removed=0;
+ for(const seed of seeds){const si=seed*4;if(seen[seed]||data[si+3]===0)continue;const r=data[si],g=data[si+1],b=data[si+2];let head=0,tail=0;queue[tail++]=seed;seen[seed]=1;
+  while(head<tail){const pos=queue[head++],p=pos*4,dr=data[p]-r,dg=data[p+1]-g,db=data[p+2]-b;if(dr*dr+dg*dg+db*db>limit)continue;
+   if(data[p+3]){data[p+3]=0;removed++;}
+   const x=pos%w,y=Math.floor(pos/w),neighbors=[];if(x>0)neighbors.push(pos-1);if(x+1<w)neighbors.push(pos+1);if(y>0)neighbors.push(pos-w);if(y+1<h)neighbors.push(pos+w);
+   for(const next of neighbors){if(!seen[next]){seen[next]=1;queue[tail++]=next;}}
+  }
+ }
+ if(!removed)return false;
+ workCtx.putImageData(frame,0,0);const result=new Image();result.onload=()=>{layer.backgroundRemovalOriginal=source;layer.img=result;$('imageLayerStatus').textContent='Removed '+removed.toLocaleString()+' background pixels connected to the image edges. Inspect fine details; restore the original layer if needed.';draw();};result.onerror=()=>{$('imageLayerStatus').textContent='Could not apply background removal to this layer.';};result.src=work.toDataURL('image/png');return true;
+}
+$('removeFlatBackground').addEventListener('click',()=>{
+ const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}
+ if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before removing its background.';return;}
+ const tolerance=Number($('backgroundTolerance').value)||42;
+ if(!removeFlatLayerBackground(layer,tolerance))$('imageLayerStatus').textContent='No connected flat-colour background was removed. Try increasing tolerance or choose a layer with a plain background.';
+});
+$('restoreLayerOriginal').addEventListener('click',()=>{
+ const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}
+ if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before restoring it.';return;}
+ if(!layer.backgroundRemovalOriginal){$('imageLayerStatus').textContent='This layer has no saved pre-removal original.';return;}
+ layer.img=layer.backgroundRemovalOriginal;delete layer.backgroundRemovalOriginal;$('imageLayerStatus').textContent='Original image layer restored.';draw();
+});
 $('replaceImageLayer').addEventListener('click',()=>{if(activeImageLayer<0||!imageLayers[activeImageLayer]){$('imageLayerStatus').textContent='Select an image layer on the poster first.';return;}replaceSelectedImageLayer=true;$('imageLayerUpload').click();});
 $('removeImageLayer').addEventListener('click',()=>{if(activeImageLayer<0||!imageLayers[activeImageLayer]){$('imageLayerStatus').textContent='Select an image layer on the poster first.';return;}imageLayers.splice(activeImageLayer,1);activeImageLayer=-1;$('imageLayerStatus').textContent='Selected image layer removed.';draw();});
 $('imageLayerForward').addEventListener('click',()=>{if(activeImageLayer<0||activeImageLayer>=imageLayers.length-1)return;if(imageLayers[activeImageLayer].locked){$('imageLayerStatus').textContent='Unlock this image layer before changing its stacking order.';return;}[imageLayers[activeImageLayer],imageLayers[activeImageLayer+1]]=[imageLayers[activeImageLayer+1],imageLayers[activeImageLayer]];activeImageLayer++;$('imageLayerStatus').textContent='Selected image layer moved forward.';draw();});
