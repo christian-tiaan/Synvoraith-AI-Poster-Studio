@@ -54,3 +54,5 @@ The site is a static GitHub Pages app. The root contains `index.html`, the versi
 ## Freeform lasso extraction
 
 Choose **Freeform lasso extraction**, then trace around a logo, product, person, icon, or illustration on the selected supplied or uploaded poster. The editor smooths the traced outline with quadratic curves and clips the original pixels into a transparent independent layer. The result can be moved, resized, rotated, flipped, trimmed, and exported. This is user-guided cropping, not automatic object recognition or semantic segmentation; trace close to the object boundary for the cleanest result. Press Escape to cancel.
+
+The lasso supports outline correction: click **Undo last lasso point** or press Backspace/Delete while tracing to remove the most recent point. The live preview uses the same smoothed quadratic-curve path as the exported cutout.
