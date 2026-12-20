@@ -190,6 +190,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="replaceImageLayer"', html)
         self.assertIn("$('replaceImageLayer').addEventListener('click'", app)
         self.assertIn("replaceSelectedImageLayer=true", app)
+        self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
         self.assertIn("app.js?v=20261220-49", html)
