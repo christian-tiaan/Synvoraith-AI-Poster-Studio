@@ -193,7 +193,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-49", html)
+        self.assertIn("app.js?v=20261220-50", html)
 
 
 if __name__ == "__main__":
