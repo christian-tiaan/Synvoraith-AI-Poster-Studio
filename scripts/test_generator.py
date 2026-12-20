@@ -136,7 +136,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Tesseract.recognize(img,'eng'", app)
         self.assertIn("Main sampled colours:", app)
         self.assertIn("Scan template text to extract editable text blocks", app)
-        self.assertIn("logo and pictures remain in the original artwork", app)
+        self.assertIn("logos and pictures remain in the original artwork", app)
 
     def test_synvoraith_logo_is_used_as_browser_favicon(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
