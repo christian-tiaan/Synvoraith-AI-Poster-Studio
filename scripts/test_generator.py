@@ -195,7 +195,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('imageLayerSelect').addEventListener('change'", app)
         self.assertIn("activeImageLayer=index", app)
         self.assertIn("renderImageLayerOptions();", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -206,7 +206,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
@@ -233,7 +233,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('flipImageLayerHorizontal').addEventListener", app)
         self.assertIn("$('flipImageLayerVertical').addEventListener", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_image_layers_can_be_renamed_from_the_editor(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -244,7 +244,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("layer.name=name", app)
         self.assertIn("$('imageLayerName').value=layer.name||''", app)
         self.assertIn("$('imageLayerName').value=file.name", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_image_layers_support_visibility_and_lock_controls(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -257,7 +257,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(layer.visible===false)return", app)
         self.assertIn("item.layer.visible!==false", app)
         self.assertIn("if(l.locked){draw();", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_selected_image_layer_can_be_duplicated_independently(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -268,14 +268,14 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("imageLayers.splice(activeImageLayer+1,0,copy)", app)
         self.assertIn("visible:true,locked:false", app)
         self.assertIn("Image layer duplicated. Move the copy independently.", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_locked_image_layers_block_keyboard_move_and_delete(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("if(layer.locked){$('imageLayerStatus').textContent='This image layer is locked. Unlock it before moving or deleting it.';return;}", app)
         self.assertIn("event.key==='Delete'||event.key==='Backspace'", app)
-        self.assertIn("app.js?v=20261220-77", (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("app.js?v=20261220-78", (ROOT / "index.html").read_text(encoding="utf-8"))
 
 
 
@@ -286,7 +286,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("const paletteHost=$('extractedPalette')", app)
         self.assertIn("chip.setAttribute('aria-label','Apply extracted colour '+hex)", app)
         self.assertIn("$('accent').value=hex;$('patchColor').value=hex", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_locked_image_layers_block_flip_and_reorder_actions(self):
@@ -294,7 +294,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Unlock this image layer before flipping it.", app)
         self.assertIn("Unlock this image layer before changing its stacking order.", app)
         self.assertIn("if(imageLayers[activeImageLayer].locked)", app)
-        self.assertIn("app.js?v=20261220-77", (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("app.js?v=20261220-78", (ROOT / "index.html").read_text(encoding="utf-8"))
 
 
     def test_selected_visual_area_can_be_extracted_as_independent_image_layer(self):
@@ -308,13 +308,13 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("crop.getContext('2d').drawImage(source", app)
         self.assertIn("name:'Extracted component '+(imageLayers.length+1)", app)
         self.assertIn("Selected area extracted as an independent image layer.", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_uploaded_poster_images_are_supported_by_component_extraction(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("templateImages.uploaded=img", app)
         self.assertIn("!templateImages[$('template').value]", app)
-        self.assertIn("app.js?v=20261220-77", (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("app.js?v=20261220-78", (ROOT / "index.html").read_text(encoding="utf-8"))
 
     def test_designer_grade_prompt_builder_has_30_visual_grammar_styles(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -330,8 +330,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("minimalStyles.includes(style)?'minimal'", app)
         self.assertIn("splitStyles.includes(style)?'split'", app)
         self.assertIn("using '+style+' visual direction", app)
-        self.assertIn("app.js?v=20261220-77", html)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_designer_prompt_can_be_copied_with_clipboard_fallback(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -342,7 +342,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("navigator.clipboard.writeText(prompt)", app)
         self.assertIn("document.execCommand('copy')", app)
         self.assertIn("The prompt is selected; press Ctrl+C to copy it.", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_selected_image_layer_can_export_transparent_png(self):
@@ -354,7 +354,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("out.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1", app)
         self.assertIn("out.rotate(angle)", app)
         self.assertIn("out.scale(layer.flipX?-1:1,layer.flipY?-1:1)", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_flat_background_removal_and_original_restore_are_available(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -367,7 +367,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("data[p+3]=0", app)
         self.assertIn("layer.backgroundRemovalOriginal=source", app)
         self.assertIn("Original image layer restored.", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
     def test_visual_region_suggestions_are_available_for_uploaded_posters(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -381,7 +381,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('Preview of suggested visual region', app)
         self.assertIn("preview.toDataURL('image/jpeg',.78)", app)
         self.assertIn('thumbnail.width=96;thumbnail.height=72', app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
 
@@ -395,7 +395,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("removeFlatLayerBackground(l,tolerance,{x:sx,y:sy})", app)
         self.assertIn("const seeds=seedPoint?", app)
         self.assertIn("Click the background area inside the selected image", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_sampled_background_removal_softens_cut_edges_and_can_be_cancelled(self):
@@ -407,7 +407,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("data[p+3]=Math.round(data[p+3]*(dist-limit)/(featherLimit-limit))", app)
         self.assertIn("event.key==='Escape'&&sampleBackgroundMode", app)
         self.assertIn("Background sampling cancelled.", app)
-        self.assertIn("app.js?v=20261220-77", (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("app.js?v=20261220-78", (ROOT / "index.html").read_text(encoding="utf-8"))
 
 
 
@@ -422,22 +422,27 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("layer.x+=dx*Math.cos(angle)-dy*Math.sin(angle)", app)
         self.assertIn("layer.w*=cropW/w;layer.h*=cropH/h", app)
         self.assertIn("$('restoreLayerTrim').addEventListener", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 
     def test_freeform_lasso_extraction_creates_transparent_image_layer(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="lassoExtractArea"', html)
+        self.assertIn('id="undoLassoPoint"', html)
+        self.assertIn("undoLassoPoint').addEventListener", app)
+        self.assertIn("lassoPoints.pop()", app)
+        self.assertIn("event.key==='Backspace'", app)
         self.assertIn("let lassoExtractMode=false", app)
         self.assertIn("let lassoPoints=[]", app)
         self.assertIn("lassoExtractMode&&templateEdit.selecting", app)
         self.assertIn("cropCtx.quadraticCurveTo", app)
+        self.assertIn("const next=lassoPoints[(index+1)%lassoPoints.length]", app)
         self.assertIn("cropCtx.clip()", app)
         self.assertIn("cropCtx.drawImage(source,-left,-top)", app)
         self.assertIn("Freeform lasso extracted as a transparent image layer.", app)
         self.assertIn("event.key==='Escape'&&lassoExtractMode", app)
-        self.assertIn("app.js?v=20261220-77", html)
+        self.assertIn("app.js?v=20261220-78", html)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
