@@ -77,6 +77,17 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
   }
  }
  if(!removed)return false;
+ // Feather only the cut boundary to soften jagged edges without blurring the whole subject.
+ const featherLimit=limit*2.25;
+ for(let pos=0;pos<seen.length;pos++){
+  if(!seen[pos])continue;
+  const p=pos*4;if(data[p+3]===0)continue;
+  const x=pos%w,y=Math.floor(pos/w);
+  const edge=(x>0&&data[p-4+3]===0)||(x+1<w&&data[p+4+3]===0)||(y>0&&data[p-w*4+3]===0)||(y+1<h&&data[p+w*4+3]===0);
+  if(!edge)continue;
+  const dr=data[p]-r,dg=data[p+1]-g,db=data[p+2]-b,dist=dr*dr+dg*dg+db*db;
+  if(dist>limit&&dist<featherLimit)data[p+3]=Math.round(data[p+3]*(dist-limit)/(featherLimit-limit));
+ }
  workCtx.putImageData(frame,0,0);const result=new Image();result.onload=()=>{layer.backgroundRemovalOriginal=source;layer.img=result;$('imageLayerStatus').textContent='Removed '+removed.toLocaleString()+' background pixels connected to the image edges. Inspect fine details; restore the original layer if needed.';draw();};result.onerror=()=>{$('imageLayerStatus').textContent='Could not apply background removal to this layer.';};result.src=work.toDataURL('image/png');return true;
 }
 $('backgroundTolerance').addEventListener('input',event=>{$('backgroundToleranceValue').textContent=event.target.value;});
@@ -435,6 +446,7 @@ canvas.addEventListener('pointerup',()=>{if(imageLayerGesture){imageLayerGesture
 canvas.addEventListener('pointercancel',()=>{if(extractImageMode){extractImageMode=false;templateEdit.selecting=false;templateEdit.rect=null;canvas.style.cursor='default';draw();$('imageLayerStatus').textContent='Component extraction cancelled.';return;}if(imageLayerGesture){imageLayerGesture=null;draw();return;}if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
 
 
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&sampleBackgroundMode){sampleBackgroundMode=false;canvas.style.cursor='default';$('imageLayerStatus').textContent='Background sampling cancelled.';}});
 canvas.addEventListener('keydown',event=>{
  if(activeImageLayer>=0&&imageLayers[activeImageLayer]){
   const layer=imageLayers[activeImageLayer],step=event.shiftKey?10:1;
