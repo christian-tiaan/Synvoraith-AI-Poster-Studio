@@ -101,6 +101,7 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
 }
 $('backgroundTolerance').addEventListener('input',event=>{$('backgroundToleranceValue').textContent=event.target.value;});
 $('foregroundSpatialWeight').addEventListener('input',event=>{$('foregroundSpatialWeightValue').textContent=event.target.value;});
+$('foregroundEdgeSoftness').addEventListener('input',event=>{$('foregroundEdgeSoftnessValue').textContent=event.target.value;});
 function addForegroundAssistMark(point){
  const layer=imageLayers[activeImageLayer];
  if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before marking subject or background.';return;}
@@ -127,7 +128,7 @@ function applyForegroundAssist(){
  const work=document.createElement('canvas');work.width=sw;work.height=sh;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,sw,sh);
  const frame=workCtx.getImageData(0,0,sw,sh),data=frame.data;
  const compact=marks=>marks.filter((mark,index)=>index%Math.max(1,Math.ceil(marks.length/18))===0).slice(0,18);
- const fg=compact(foreground),bg=compact(background),feather=Math.max(4,Number($('backgroundTolerance').value)||24),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0),spatialScale=spatialWeight*spatialWeight;
+ const fg=compact(foreground),bg=compact(background),colourRange=Math.max(1,Number($('backgroundTolerance').value)||24),edgeSoftness=Math.max(0,Math.min(100,Number($('foregroundEdgeSoftness').value)||0)),feather=colourRange*(.25+edgeSoftness/100*1.75),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0),spatialScale=spatialWeight*spatialWeight;
  for(let p=0;p<data.length;p+=4){
   if(data[p+3]===0)continue;
   const pixelIndex=p/4,px=(pixelIndex%sw)/Math.max(1,sw-1),py=Math.floor(pixelIndex/sw)/Math.max(1,sh-1);
