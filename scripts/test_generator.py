@@ -184,5 +184,16 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if($('template').value==='custom')return", app)
 
 
+    def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="replaceImageLayer"', html)
+        self.assertIn("$('replaceImageLayer').addEventListener('click'", app)
+        self.assertIn("replaceSelectedImageLayer=true", app)
+        self.assertIn("layer.img=img;layer.name=file.name", app)
+        self.assertIn("Selected image replaced. Its position and size were preserved.", app)
+        self.assertIn("app.js?v=20261220-49", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
