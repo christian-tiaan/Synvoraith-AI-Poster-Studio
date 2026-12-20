@@ -384,8 +384,6 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("app.js?v=20261220-74", html)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
 
 
     def test_background_removal_can_sample_a_clicked_point_inside_an_image_layer(self):
@@ -408,3 +406,6 @@ if __name__ == "__main__":
         self.assertIn("event.key==='Escape'&&sampleBackgroundMode", app)
         self.assertIn("Background sampling cancelled.", app)
         self.assertIn("app.js?v=20261220-74", (ROOT / "index.html").read_text(encoding="utf-8"))
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
