@@ -363,7 +363,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="restoreLayerOriginal"', html)
         self.assertIn('id="backgroundTolerance"', html)
         self.assertIn("function removeFlatLayerBackground(layer,tolerance,seedPoint=null)", app)
-        self.assertIn("const seeds=[0,w-1,(h-1)*w,h*w-1]", app)
+        self.assertIn("const seeds=seedPoint?", app)
         self.assertIn("data[p+3]=0", app)
         self.assertIn("layer.backgroundRemovalOriginal=source", app)
         self.assertIn("Original image layer restored.", app)
