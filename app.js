@@ -127,10 +127,10 @@ function applyForegroundAssist(){
  const work=document.createElement('canvas');work.width=sw;work.height=sh;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,sw,sh);
  const frame=workCtx.getImageData(0,0,sw,sh),data=frame.data;
  const compact=marks=>marks.filter((mark,index)=>index%Math.max(1,Math.ceil(marks.length/18))===0).slice(0,18);
- const fg=compact(foreground),bg=compact(background),feather=Math.max(4,Number($('backgroundTolerance').value)||24),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0);
+ const fg=compact(foreground),bg=compact(background),feather=Math.max(4,Number($('backgroundTolerance').value)||24),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0),spatialScale=spatialWeight*spatialWeight;
  for(let p=0;p<data.length;p+=4){
   if(data[p+3]===0)continue;
-  const pixelIndex=p/4,px=(pixelIndex%sw)/Math.max(1,sw-1),py=Math.floor(pixelIndex/sw)/Math.max(1,sh-1),spatialScale=spatialWeight*spatialWeight;
+  const pixelIndex=p/4,px=(pixelIndex%sw)/Math.max(1,sw-1),py=Math.floor(pixelIndex/sw)/Math.max(1,sh-1);
   let fd=Infinity,bd=Infinity;
   for(const mark of fg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,dx=px-mark.sx,dy=py-mark.sy,d=dr*dr+dg*dg+db*db+(dx*dx+dy*dy)*spatialScale;if(d<fd)fd=d;}
   for(const mark of bg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,dx=px-mark.sx,dy=py-mark.sy,d=dr*dr+dg*dg+db*db+(dx*dx+dy*dy)*spatialScale;if(d<bd)bd=d;}
