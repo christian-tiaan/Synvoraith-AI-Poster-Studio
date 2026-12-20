@@ -169,6 +169,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("imageLayerGesture={index:layerHit.index", app)
         self.assertIn("if(g.resize)", app)
         self.assertIn("const ratioX=(g.original.w+dx)/g.original.w", app)
+        self.assertIn("angle=-(g.original.rotation||0)*Math.PI/180", app)
+        self.assertIn("original:{x:l.x,y:l.y,w:l.w,h:l.h,rotation:Number(l.rotation)||0}", app)
         self.assertIn("$('imageLayerForward').addEventListener", app)
         self.assertIn("$('imageLayerBackward').addEventListener", app)
         self.assertIn("canvas.focus({preventScroll:true})", app)
