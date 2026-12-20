@@ -156,6 +156,41 @@ function removeSmallAlphaFragments(data,width,height,minPixels){
  }
  return {removed,components};
 }
+async function applyGrabCutAssist(){
+ const layer=imageLayers[activeImageLayer];
+ if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before running GrabCut.';return;}
+ const marks=foregroundAssistMarks.filter(mark=>mark.layerIndex===activeImageLayer);
+ const foreground=marks.filter(mark=>mark.kind==='foreground'),background=marks.filter(mark=>mark.kind==='background');
+ if(!foreground.length||!background.length){$('imageLayerStatus').textContent='Mark both the subject and background first, then run GrabCut.';return;}
+ $('applyGrabCutAssist').disabled=true;$('imageLayerStatus').textContent='Loading local OpenCV and refining the guided cutout…';
+ let src=null,rgb=null,mask=null,bgdModel=null,fgdModel=null;
+ try{
+  const cv=await waitForOpenCV();
+  if(typeof cv.grabCut!=='function')throw new Error('This OpenCV build does not include GrabCut.');
+  const source=layer.img,sw=source.naturalWidth||source.width,sh=source.naturalHeight||source.height;
+  if(sw<3||sh<3)throw new Error('The selected image is too small for GrabCut.');
+  src=cv.imread(source);rgb=new cv.Mat();mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1);bgdModel=new cv.Mat();fgdModel=new cv.Mat();
+  cv.cvtColor(src,rgb,cv.COLOR_RGBA2RGB);
+  const rect=new cv.Rect(1,1,Math.max(1,src.cols-2),Math.max(1,src.rows-2));
+  cv.grabCut(rgb,mask,rect,bgdModel,fgdModel,2,cv.GC_INIT_WITH_RECT);
+  const radius=Math.max(3,Math.min(24,Math.round(12*sw/layer.w)));
+  for(const mark of foreground){const x=Math.max(0,Math.min(sw-1,Math.round(mark.sx*(sw-1)))),y=Math.max(0,Math.min(sh-1,Math.round(mark.sy*(sh-1))));cv.circle(mask,new cv.Point(x,y),radius,new cv.Scalar(cv.GC_FGD),-1);}
+  for(const mark of background){const x=Math.max(0,Math.min(sw-1,Math.round(mark.sx*(sw-1)))),y=Math.max(0,Math.min(sh-1,Math.round(mark.sy*(sh-1))));cv.circle(mask,new cv.Point(x,y),radius,new cv.Scalar(cv.GC_BGD),-1);}
+  cv.grabCut(rgb,mask,new cv.Rect(),bgdModel,fgdModel,3,cv.GC_INIT_WITH_MASK);
+  const output=document.createElement('canvas');output.width=sw;output.height=sh;
+  const out=output.getContext('2d',{willReadFrequently:true});out.drawImage(source,0,0,sw,sh);
+  const frame=out.getImageData(0,0,sw,sh),alpha=mask.data;let kept=0;
+  for(let i=0;i<alpha.length;i++){const keep=alpha[i]===cv.GC_FGD||alpha[i]===cv.GC_PR_FGD;if(keep)kept++;else frame.data[i*4+3]=0;}
+  if(!kept)throw new Error('GrabCut did not identify a foreground region. Add more subject/background marks and retry.');
+  out.putImageData(frame,0,0);
+  const result=new Image();
+  result.onload=()=>{layer.foregroundAssistOriginal=source;layer.img=result;foregroundAssistMarks=foregroundAssistMarks.filter(mark=>mark.layerIndex!==activeImageLayer);foregroundAssistMode='';foregroundAssistDrawing=false;$('markForeground').classList.remove('active');$('markBackground').classList.remove('active');$('imageLayerStatus').textContent='GrabCut cutout applied locally with '+foreground.length+' subject and '+background.length+' background marks. Inspect fine edges; Undo assisted cutout restores the original.';draw();};
+  result.onerror=()=>{$('imageLayerStatus').textContent='Could not create the GrabCut transparent image.';};
+  result.src=output.toDataURL('image/png');
+ }catch(error){$('imageLayerStatus').textContent='GrabCut could not run: '+(error?.message||'unknown error')+'. The existing colour-assisted tool is still available.';}
+ finally{[src,rgb,mask,bgdModel,fgdModel].forEach(mat=>{if(mat)mat.delete();});$('applyGrabCutAssist').disabled=false;}
+}
+$('applyGrabCutAssist').addEventListener('click',applyGrabCutAssist);
 function applyForegroundAssist(){
  const layer=imageLayers[activeImageLayer];
  if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before applying assisted separation.';return;}
