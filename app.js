@@ -13,6 +13,32 @@ const templateFiles={
  translator:'Offline Voice Translator Infographic.webp'
 };
 const templateImages={};
+let uploadedObjectUrl=null;
+$('imageUpload').addEventListener('change',event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){ $('imageAnalysisStatus').textContent='Please upload a PNG, JPG, or WebP image.';return; }
+ if(uploadedObjectUrl)URL.revokeObjectURL(uploadedObjectUrl);
+ uploadedObjectUrl=URL.createObjectURL(file);
+ const img=new Image();
+ img.onload=()=>{
+  templateImages.uploaded=img;templateEditedImages.uploaded=null;
+  let option=$('template').querySelector('option[value="uploaded"]');
+  if(!option){option=document.createElement('option');option.value='uploaded';option.textContent='Uploaded image';$('template').appendChild(option);}
+  $('template').value='uploaded';templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};
+  detectedSections=[];activeDetectedSection=-1;templateScanCompleted=false;renderDetectedSections();draw();
+  const sample=document.createElement('canvas'),sampleCtx=sample.getContext('2d',{willReadFrequently:true});
+  sample.width=img.naturalWidth;sample.height=img.naturalHeight;sampleCtx.drawImage(img,0,0);
+  const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data,counts=new Map();
+  const step=Math.max(1,Math.floor(Math.sqrt(sample.width*sample.height/18000)));
+  for(let y=0;y<sample.height;y+=step)for(let x=0;x<sample.width;x+=step){const i=(y*sample.width+x)*4;if(pixels[i+3]<180)continue;const hex='#'+[pixels[i],pixels[i+1],pixels[i+2]].map(v=>(Math.round(v/24)*24).toString(16).padStart(2,'0')).join('');counts.set(hex,(counts.get(hex)||0)+1);}
+  const palette=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(', ');
+  $('imageAnalysisStatus').textContent='Image loaded ('+img.naturalWidth+' × '+img.naturalHeight+'). Main sampled colours: '+palette+'. Scan template text to extract editable text blocks; logos and pictures remain in the original artwork.';
+  $('scanStatus').textContent='Uploaded image ready. Scan to detect text, then click a detected area to replace it.';
+ };
+ img.onerror=()=>{$('imageAnalysisStatus').textContent='Could not open that image. Try another PNG, JPG, or WebP file.';};
+ img.src=uploadedObjectUrl;
+});
+
 const templateEditedImages={};
 let detectedSections=[];
 let activeDetectedSection=-1;
@@ -107,7 +133,7 @@ async function activateDetectedSection(index){
 }
 $('scanTemplate').addEventListener('click',async()=>{
  const key=$('template').value,img=templateImages[key];
- if(key==='custom'){ $('scanStatus').textContent='Choose one of the supplied templates before scanning.';return;}
+ if(key==='custom'){ $('scanStatus').textContent='Upload an image or choose a supplied template before scanning.';return;}
  if(!img){$('scanStatus').textContent='Template image is still loading. Please try again in a moment.';return;}
  if(!window.Tesseract){$('scanStatus').textContent='Text scanner library did not load. Check your internet connection and reload the page.';return;}
  const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning template…';templateScanCompleted=false;detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
