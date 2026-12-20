@@ -20,6 +20,36 @@ let imageLayerGesture=null;
 let layerObjectUrls=[];
 let replaceSelectedImageLayer=false;
 let extractImageMode=false;
+function detectVisualRegionCandidates(source){
+ const sample=document.createElement('canvas'),maxSide=240,scale=Math.min(1,maxSide/Math.max(source.naturalWidth,source.naturalHeight));
+ sample.width=Math.max(24,Math.round(source.naturalWidth*scale));sample.height=Math.max(24,Math.round(source.naturalHeight*scale));
+ const sampleCtx=sample.getContext('2d',{willReadFrequently:true});sampleCtx.drawImage(source,0,0,sample.width,sample.height);
+ const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data,w=sample.width,h=sample.height,gray=new Float32Array(w*h);
+ for(let i=0;i<w*h;i++){const p=i*4;gray[i]=.299*pixels[p]+.587*pixels[p+1]+.114*pixels[p+2];}
+ const cols=16,rows=20,cellW=w/cols,cellH=h/rows,scores=new Float32Array(cols*rows);
+ for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){let sum=0,count=0;const x0=Math.floor(gx*cellW),x1=Math.min(w-1,Math.ceil((gx+1)*cellW)),y0=Math.floor(gy*cellH),y1=Math.min(h-1,Math.ceil((gy+1)*cellH));for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const i=y*w+x;if(x+1<w)sum+=Math.abs(gray[i]-gray[i+1]);if(y+1<h)sum+=Math.abs(gray[i]-gray[i+w]);count+=2;}scores[gy*cols+gx]=count?sum/count:0;}
+ const sorted=[...scores].sort((x,y)=>x-y),threshold=Math.max(9,sorted[Math.floor(sorted.length*.68)]),active=new Uint8Array(scores.length);
+ scores.forEach((score,i)=>{if(score>=threshold)active[i]=1;});
+ const visited=new Uint8Array(active.length),regions=[];
+ for(let start=0;start<active.length;start++){if(!active[start]||visited[start])continue;const queue=[start];visited[start]=1;let minX=cols,minY=rows,maxX=0,maxY=0,total=0,n=0;while(queue.length){const i=queue.pop(),x=i%cols,y=Math.floor(i/cols);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);total+=scores[i];n++;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,ni=ny*cols+nx;if(nx<0||nx>=cols||ny<0||ny>=rows||!active[ni]||visited[ni])continue;visited[ni]=1;queue.push(ni);}}
+  const bx=Math.max(0,minX-1),by=Math.max(0,minY-1),ex=Math.min(cols,maxX+2),ey=Math.min(rows,maxY+2),rw=(ex-bx)/cols,rh=(ey-by)/rows,area=rw*rh;if(area<.018||area>.48||rw/rh<.18||rw/rh>5)continue;regions.push({x:bx/cols*canvas.width,y:by/rows*canvas.height,w:rw*canvas.width,h:rh*canvas.height,score:total/n});}
+ return regions.sort((x,y)=>y.score-x.score).slice(0,8);
+}
+function addVisualRegionLayer(source,rect,label){
+ const crop=document.createElement('canvas');crop.width=Math.max(1,Math.round(rect.w));crop.height=Math.max(1,Math.round(rect.h));crop.getContext('2d').drawImage(source,rect.x,rect.y,rect.w,rect.h,0,0,crop.width,crop.height);
+ const extracted=new Image();extracted.onload=()=>{const name='Suggested visual '+(imageLayers.length+1);imageLayers.push({img:extracted,x:rect.x,y:rect.y,w:rect.w,h:rect.h,name,opacity:1,rotation:0,flipX:false,flipY:false,visible:true,locked:false});activeImageLayer=imageLayers.length-1;$('imageLayerName').value=name;$('imageLayerStatus').textContent=label+' added as an independent image layer. Inspect its edges and adjust the crop if needed.';draw();};extracted.onerror=()=>{$('imageLayerStatus').textContent='Could not create that suggested visual layer.';};extracted.src=crop.toDataURL('image/png');
+}
+$('suggestVisualRegions').addEventListener('click',()=>{
+ const source=templateEditedImages[$('template').value]||templateImages[$('template').value],host=$('visualRegionSuggestions');
+ host.innerHTML='';
+ if(!source){$('imageLayerStatus').textContent='Upload or choose a poster image before finding visual regions.';return;}
+ $('suggestVisualRegions').disabled=true;$('imageLayerStatus').textContent='Analysing edges and local contrast to suggest visual regions…';
+ try{const regions=detectVisualRegionCandidates(source);if(!regions.length){host.textContent='No clear visual regions found. Use manual rectangular extraction instead.';$('imageLayerStatus').textContent='No strong visual regions found in this image.';return;}
+  regions.forEach((region,index)=>{const button=document.createElement('button');button.type='button';button.className='secondary';button.style.cssText='display:block;width:100%;margin:5px 0;text-align:left';button.textContent='Suggested region '+(index+1)+' · '+Math.round(region.w)+' × '+Math.round(region.h)+' px';button.addEventListener('click',()=>addVisualRegionLayer(source,region,'Suggested region '+(index+1)));host.appendChild(button);});
+  $('imageLayerStatus').textContent=regions.length+' candidate visual regions found using edge and contrast analysis. Choose a suggestion to add it as a layer; inspect the crop before exporting.';
+ }catch(error){host.textContent='Region analysis failed. Use manual extraction instead.';$('imageLayerStatus').textContent='Visual-region analysis failed: '+(error?.message||'unknown error');}
+ finally{$('suggestVisualRegions').disabled=false;}
+});
 $('extractImageArea').addEventListener('click',()=>{if($('template').value==='custom'||!templateImages[$('template').value]){$('imageLayerStatus').textContent='Choose a supplied or uploaded poster image before extracting a component.';return;}extractImageMode=true;templateEdit.enabled=false;templateEdit.rect=null;$('imageLayerStatus').textContent='Drag a rectangle around the picture, logo, or visual component to extract it as a separate image layer.';canvas.style.cursor='crosshair';});
 $('imageLayerUpload').addEventListener('click',event=>{if(event.isTrusted)replaceSelectedImageLayer=false;});
 $('imageLayerUpload').addEventListener('change',event=>{const file=event.target.files?.[0];if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ $('imageLayerStatus').textContent='Choose a PNG, JPG, or WebP image.';return;}const url=URL.createObjectURL(file);layerObjectUrls.push(url);const img=new Image();img.onload=()=>{if(replaceSelectedImageLayer&&activeImageLayer>=0&&imageLayers[activeImageLayer]){const layer=imageLayers[activeImageLayer];layer.img=img;layer.name=file.name;$('imageLayerName').value=file.name;replaceSelectedImageLayer=false;$('imageLayerStatus').textContent='Selected image replaced. Its position and size were preserved.';}else{const maxW=canvas.width*.34,maxH=canvas.height*.34,scale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight,1);imageLayers.push({img,x:(canvas.width-img.naturalWidth*scale)/2,y:(canvas.height-img.naturalHeight*scale)/2,w:img.naturalWidth*scale,h:img.naturalHeight*scale,name:file.name,opacity:1,rotation:0,flipX:false,flipY:false,visible:true,locked:false});activeImageLayer=imageLayers.length-1;$('imageLayerName').value=file.name;$('imageLayerStatus').textContent='Image layer added. Drag it on the poster; drag its bottom-right handle to resize.';}draw();};img.onerror=()=>{replaceSelectedImageLayer=false;$('imageLayerStatus').textContent='Could not load that image.';};img.src=url;});
