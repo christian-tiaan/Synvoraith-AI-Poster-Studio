@@ -158,6 +158,17 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertNotIn("rgba(22,61,120", css)
 
 
+    def test_independent_image_layers_can_be_added_moved_resized_and_removed(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerUpload"', html)
+        self.assertIn('id="removeImageLayer"', html)
+        self.assertIn("imageLayers.push({img,x:", app)
+        self.assertIn("imageLayerGesture={index:layerHit.index", app)
+        self.assertIn("if(g.resize)", app)
+        self.assertIn("imageLayers.splice(activeImageLayer,1)", app)
+        self.assertIn("imageLayers.forEach((layer,index)=>{ctx.drawImage", app)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
