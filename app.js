@@ -47,8 +47,15 @@ $('imageUpload').addEventListener('change',event=>{
   const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data,counts=new Map();
   const step=Math.max(1,Math.floor(Math.sqrt(sample.width*sample.height/18000)));
   for(let y=0;y<sample.height;y+=step)for(let x=0;x<sample.width;x+=step){const i=(y*sample.width+x)*4;if(pixels[i+3]<180)continue;const hex='#'+[pixels[i],pixels[i+1],pixels[i+2]].map(v=>(Math.round(v/24)*24).toString(16).padStart(2,'0')).join('');counts.set(hex,(counts.get(hex)||0)+1);}
-  const palette=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(', ');
-  $('imageAnalysisStatus').textContent='Image loaded ('+img.naturalWidth+' × '+img.naturalHeight+'). Main sampled colours: '+palette+'. Scan template text to extract editable text blocks; logos and pictures remain in the original artwork.';
+  const palette=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+  const paletteHost=$('extractedPalette');paletteHost.innerHTML='';
+  palette.forEach(hex=>{const chip=document.createElement('button');chip.type='button';chip.className='palette-chip';chip.title='Apply '+hex;chip.setAttribute('aria-label','Apply extracted colour '+hex);chip.style.cssText='display:inline-flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid rgba(255,255,255,.22);border-radius:7px;background:#171411;color:#f8f4ee;font:600 12px Arial;cursor:pointer';
+   const swatch=document.createElement('span');swatch.style.cssText='display:inline-block;width:18px;height:18px;border-radius:4px;background:'+hex+';border:1px solid rgba(255,255,255,.35)';
+   const label=document.createElement('span');label.textContent=hex;chip.append(swatch,label);
+   chip.addEventListener('click',()=>{$('accent').value=hex;$('patchColor').value=hex;$('imageAnalysisStatus').textContent='Applied '+hex+' to the poster accent and text-cover colour controls.';draw();});
+   paletteHost.appendChild(chip);
+  });
+  $('imageAnalysisStatus').textContent='Image loaded ('+img.naturalWidth+' × '+img.naturalHeight+'). '+palette.length+' dominant colours extracted. Select a swatch to apply it, then scan for editable text blocks; logos and pictures remain in the original artwork.';
   $('scanStatus').textContent='Uploaded image ready. Scan to detect text, then click a detected area to replace it.';
  };
  img.onerror=()=>{$('imageAnalysisStatus').textContent='Could not open that image. Try another PNG, JPG, or WebP file.';};
