@@ -206,7 +206,6 @@ function draw(showGuides=true){
    canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
    $('dimensions').textContent=canvas.width+' × '+canvas.height+' · editable supplied template';
    ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-   renderImageLayers(showGuides);
    const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
    const renderRegion=region=>{
     const r=region.rect;if(!r)return;
@@ -262,6 +261,7 @@ function draw(showGuides=true){
     ctx.restore();
    };
    templateEdit.regions.forEach(renderRegion);
+   renderImageLayers(showGuides);
    if(showGuides){
     templateEdit.regions.forEach((region,index)=>{
      const r=region.rect;if(!r)return;
