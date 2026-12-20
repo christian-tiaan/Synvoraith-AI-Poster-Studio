@@ -135,6 +135,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("templateImages.uploaded=img", app)
         self.assertIn("Tesseract.recognize(img,'eng'", app)
         self.assertIn("Main sampled colours:", app)
+        self.assertIn("const sampleScale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight))", app)
         self.assertIn("Scan template text to extract editable text blocks", app)
         self.assertIn("logos and pictures remain in the original artwork", app)
 
