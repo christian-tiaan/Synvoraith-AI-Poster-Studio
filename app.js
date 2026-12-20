@@ -475,6 +475,40 @@ $('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim(
  if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
  const style=$('designStyle')?.value||'dark-brush-impact';const minimalStyles=['quiet-window-luxury','ink-wash-editorial','narrative-scroll-paint','botanical-stamp-pun','envelope-card-suite','luxury-editorial','japanese-ma-minimal','watercolor-field-notes'];const splitStyles=['editorial-hero-photo','magazine-type-layer','cinematic-contrast','surreal-macro-scale','liquid-mineral-tech','object-map-route','cutout-layer-reveal','masked-letter-window','torn-horizon-travel','glassmorphism-ui','retro-futurism'];$('layout').value=minimalStyles.includes(style)?'minimal':splitStyles.includes(style)?'split':'bold';generated=true;draw();$('generationStatus').textContent='Poster composition generated using '+style+' visual direction. For the full designer-grade image prompt, use Build designer-grade image prompt; then edit and export this local composition.'});
 $('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([id,value])=>$(id).value=value);$('format').value='portrait';$('layout').value='bold';$('theme').value='midnight';$('accent').value='#ff7a24';generated=false;$('generationStatus').textContent='Reset complete. Enter a topic and select Generate poster.';draw()});
+function trimTransparentImageLayer(layer){
+ if(!layer||layer.locked)return false;
+ const source=layer.img,w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+ if(!w||!h)return false;
+ const sample=document.createElement('canvas');sample.width=w;sample.height=h;
+ const sampleCtx=sample.getContext('2d',{willReadFrequently:true});sampleCtx.drawImage(source,0,0,w,h);
+ const pixels=sampleCtx.getImageData(0,0,w,h).data;let left=w,top=h,right=-1,bottom=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>8){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);}
+ if(right<left||bottom<top||left===0&&top===0&&right===w-1&&bottom===h-1)return false;
+ const cropW=right-left+1,cropH=bottom-top+1,crop=document.createElement('canvas');crop.width=cropW;crop.height=cropH;
+ crop.getContext('2d').drawImage(source,left,top,cropW,cropH,0,0,cropW,cropH);
+ const trimmed=new Image();
+ trimmed.onload=()=>{
+  if(!layer.trimOriginal)layer.trimOriginal={img:layer.img,x:layer.x,y:layer.y,w:layer.w,h:layer.h};
+  const dx=(layer.flipX?(w-right-1):left)/w*layer.w,dy=(layer.flipY?(h-bottom-1):top)/h*layer.h,angle=(Number(layer.rotation)||0)*Math.PI/180;
+  layer.x+=dx*Math.cos(angle)-dy*Math.sin(angle);layer.y+=dx*Math.sin(angle)+dy*Math.cos(angle);
+  layer.w*=cropW/w;layer.h*=cropH/h;layer.img=trimmed;
+  $('imageLayerStatus').textContent='Trimmed transparent margins. The visible artwork keeps its position, rotation and scale. Use Restore trim to undo.';draw();
+ };
+ trimmed.onerror=()=>{$('imageLayerStatus').textContent='Could not trim transparent margins from this image.';};
+ trimmed.src=crop.toDataURL('image/png');return true;
+}
+$('trimTransparentLayer').addEventListener('click',()=>{
+ const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}
+ if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before trimming it.';return;}
+ if(!trimTransparentImageLayer(layer))$('imageLayerStatus').textContent='No transparent outer margins were found. Remove the background first, then trim.';
+});
+$('restoreLayerTrim').addEventListener('click',()=>{
+ const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}
+ if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before restoring its trim.';return;}
+ if(!layer.trimOriginal){$('imageLayerStatus').textContent='This layer has no saved pre-trim version.';return;}
+ const original=layer.trimOriginal;layer.img=original.img;layer.x=original.x;layer.y=original.y;layer.w=original.w;layer.h=original.h;delete layer.trimOriginal;
+ $('imageLayerStatus').textContent='Original image bounds restored.';draw();
+});
 $('exportImageLayer').addEventListener('click',()=>{
  const layer=imageLayers[activeImageLayer];
  if(!layer){$('imageLayerStatus').textContent='Select an image layer before exporting it.';return;}
