@@ -16,7 +16,7 @@ const templateImages={};
 let uploadedObjectUrl=null;
 $('imageUpload').addEventListener('change',event=>{
  const file=event.target.files?.[0];if(!file)return;
- if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){ $('imageAnalysisStatus').textContent='Please upload a PNG, JPG, or WebP image.';return; }
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ $('imageAnalysisStatus').textContent='Please upload a PNG, JPG, or WebP image.';return; }
  if(uploadedObjectUrl)URL.revokeObjectURL(uploadedObjectUrl);
  uploadedObjectUrl=URL.createObjectURL(file);
  const img=new Image();
