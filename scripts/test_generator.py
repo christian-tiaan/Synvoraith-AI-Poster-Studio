@@ -128,6 +128,16 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("templateEdit.activeRegion=-1", app)
 
 
+    def test_user_image_upload_and_palette_extraction_are_available(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"', html)
+        self.assertIn("templateImages.uploaded=img", app)
+        self.assertIn("Tesseract.recognize(img,'eng'", app)
+        self.assertIn("Main sampled colours:", app)
+        self.assertIn("Scan template text to extract editable text blocks", app)
+        self.assertIn("logo and pictures remain in the original artwork", app)
+
     def test_synvoraith_logo_is_used_as_browser_favicon(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         logo = "https://raw.githubusercontent.com/christian-tiaan/Synvoraith-AI-Labs/main/assets/synvoraith-symbol.png"
