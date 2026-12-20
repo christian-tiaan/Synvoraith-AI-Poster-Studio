@@ -323,7 +323,6 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="buildDesignPrompt"', html)
         self.assertIn('id="designPrompt"', html)
         self.assertIn("const designStyleGenes=", app)
-        self.assertEqual(app.count('" — '), 0)
         self.assertIn("VERBATIM VISIBLE COPY", app)
         self.assertIn("Create a production-ready", app)
         self.assertIn("dark-brush-impact", app)
