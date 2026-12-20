@@ -186,6 +186,17 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if($('template').value==='custom')return", app)
 
 
+    def test_image_layers_can_be_selected_from_a_named_layer_list(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerSelect"', html)
+        self.assertIn("function renderImageLayerOptions()", app)
+        self.assertIn("option.textContent=(index+1)+'. '+(layer.name||'Image layer '+(index+1))", app)
+        self.assertIn("$('imageLayerSelect').addEventListener('change'", app)
+        self.assertIn("activeImageLayer=index", app)
+        self.assertIn("renderImageLayerOptions();", app)
+        self.assertIn("app.js?v=20261220-54", html)
+
     def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -195,7 +206,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-53", html)
+        self.assertIn("app.js?v=20261220-54", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
@@ -213,7 +224,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("layer.rotation=0", app)
         self.assertIn("ctx.rotate(angle)", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
-        self.assertIn("app.js?v=20261220-53", html)
+        self.assertIn("app.js?v=20261220-54", html)
 
 
 if __name__ == "__main__":
