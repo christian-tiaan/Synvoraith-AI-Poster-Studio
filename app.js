@@ -100,6 +100,7 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
  workCtx.putImageData(frame,0,0);const result=new Image();result.onload=()=>{layer.backgroundRemovalOriginal=source;layer.img=result;$('imageLayerStatus').textContent='Removed '+removed.toLocaleString()+' background pixels connected to the image edges. Inspect fine details; restore the original layer if needed.';draw();};result.onerror=()=>{$('imageLayerStatus').textContent='Could not apply background removal to this layer.';};result.src=work.toDataURL('image/png');return true;
 }
 $('backgroundTolerance').addEventListener('input',event=>{$('backgroundToleranceValue').textContent=event.target.value;});
+$('foregroundSpatialWeight').addEventListener('input',event=>{$('foregroundSpatialWeightValue').textContent=event.target.value;});
 function addForegroundAssistMark(point){
  const layer=imageLayers[activeImageLayer];
  if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before marking subject or background.';return;}
@@ -113,7 +114,7 @@ function addForegroundAssistMark(point){
  if(!foregroundSampleCanvas){foregroundSampleCanvas=document.createElement('canvas');foregroundSampleCanvas.width=1;foregroundSampleCanvas.height=1;}
  const sampleCtx=foregroundSampleCanvas.getContext('2d',{willReadFrequently:true});sampleCtx.drawImage(source,sx,sy,1,1,0,0,1,1);
  const rgba=sampleCtx.getImageData(0,0,1,1).data;
- foregroundAssistMarks.push({kind:foregroundAssistMode,layerIndex:activeImageLayer,x:point.x,y:point.y,r:rgba[0],g:rgba[1],b:rgba[2]});
+ foregroundAssistMarks.push({kind:foregroundAssistMode,layerIndex:activeImageLayer,x:point.x,y:point.y,sx:sx/sw,sy:sy/sh,r:rgba[0],g:rgba[1],b:rgba[2]});
  if(foregroundAssistMarks.length>320)foregroundAssistMarks.splice(0,foregroundAssistMarks.length-320);
  draw();
 }
@@ -126,12 +127,13 @@ function applyForegroundAssist(){
  const work=document.createElement('canvas');work.width=sw;work.height=sh;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,sw,sh);
  const frame=workCtx.getImageData(0,0,sw,sh),data=frame.data;
  const compact=marks=>marks.filter((mark,index)=>index%Math.max(1,Math.ceil(marks.length/18))===0).slice(0,18);
- const fg=compact(foreground),bg=compact(background),feather=Math.max(4,Number($('backgroundTolerance').value)||24);
+ const fg=compact(foreground),bg=compact(background),feather=Math.max(4,Number($('backgroundTolerance').value)||24),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0);
  for(let p=0;p<data.length;p+=4){
   if(data[p+3]===0)continue;
+  const pixelIndex=p/4,px=(pixelIndex%sw)/Math.max(1,sw-1),py=Math.floor(pixelIndex/sw)/Math.max(1,sh-1),spatialScale=spatialWeight*spatialWeight;
   let fd=Infinity,bd=Infinity;
-  for(const mark of fg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,d=dr*dr+dg*dg+db*db;if(d<fd)fd=d;}
-  for(const mark of bg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,d=dr*dr+dg*dg+db*db;if(d<bd)bd=d;}
+  for(const mark of fg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,dx=px-mark.sx,dy=py-mark.sy,d=dr*dr+dg*dg+db*db+(dx*dx+dy*dy)*spatialScale;if(d<fd)fd=d;}
+  for(const mark of bg){const dr=data[p]-mark.r,dg=data[p+1]-mark.g,db=data[p+2]-mark.b,dx=px-mark.sx,dy=py-mark.sy,d=dr*dr+dg*dg+db*db+(dx*dx+dy*dy)*spatialScale;if(d<bd)bd=d;}
   const confidence=Math.sqrt(bd)-Math.sqrt(fd),t=Math.max(0,Math.min(1,(confidence+feather)/(2*feather))),smooth=t*t*(3-2*t);
   data[p+3]=Math.round(data[p+3]*smooth);
  }
