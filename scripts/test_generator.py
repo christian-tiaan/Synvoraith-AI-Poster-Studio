@@ -195,7 +195,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('imageLayerSelect').addEventListener('change'", app)
         self.assertIn("activeImageLayer=index", app)
         self.assertIn("renderImageLayerOptions();", app)
-        self.assertIn("app.js?v=20261220-54", html)
+        self.assertIn("app.js?v=20261220-55", html)
 
     def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -206,7 +206,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-54", html)
+        self.assertIn("app.js?v=20261220-55", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
@@ -224,7 +224,18 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("layer.rotation=0", app)
         self.assertIn("ctx.rotate(angle)", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
-        self.assertIn("app.js?v=20261220-54", html)
+        self.assertIn("app.js?v=20261220-55", html)
+
+    def test_image_layers_can_be_renamed_from_the_editor(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerName"', html)
+        self.assertIn('id="renameImageLayer"', html)
+        self.assertIn("$('renameImageLayer').addEventListener('click'", app)
+        self.assertIn("layer.name=name", app)
+        self.assertIn("$('imageLayerName').value=layer.name||''", app)
+        self.assertIn("$('imageLayerName').value=file.name", app)
+        self.assertIn("app.js?v=20261220-55", html)
 
 
 if __name__ == "__main__":
