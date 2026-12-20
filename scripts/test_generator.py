@@ -448,7 +448,8 @@ class PosterGeneratorTests(unittest.TestCase):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(lassoExtractMode&&(event.key==='Backspace'||event.key==='Delete')){event.preventDefault();return;}", app)
-        self.assertIn("document.addEventListener('keydown',event=>{if(lassoExtractMode", app)
+        self.assertIn("document.addEventListener('keydown',event=>{if(event.key==='Escape'&&edgeRepairMode)", app)
+        self.assertIn("if(lassoExtractMode&&(event.key==='Backspace'||event.key==='Delete'))", app)
         self.assertIn("app.js?v=20261220-88", html)
 
     def test_assisted_foreground_separation_uses_subject_and_background_colour_strokes(self):
