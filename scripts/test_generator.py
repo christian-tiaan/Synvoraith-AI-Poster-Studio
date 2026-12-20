@@ -270,5 +270,15 @@ class PosterGeneratorTests(unittest.TestCase):
 
 
 
+    def test_uploaded_image_palette_renders_clickable_colour_swatches(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="extractedPalette"', html)
+        self.assertIn("const paletteHost=$('extractedPalette')", app)
+        self.assertIn("chip.setAttribute('aria-label','Apply extracted colour '+hex)", app)
+        self.assertIn("$('accent').value=hex;$('patchColor').value=hex", app)
+        self.assertIn("app.js?v=20261220-59", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
