@@ -68,8 +68,8 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
  if(!w||!h)return false;
  const work=document.createElement('canvas');work.width=w;work.height=h;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,w,h);
  const frame=workCtx.getImageData(0,0,w,h),data=frame.data,seen=new Uint8Array(w*h),queue=new Uint32Array(w*h),limit=tolerance*tolerance;
- const seeds=seedPoint?[Math.max(0,Math.min(h-1,Math.round(seedPoint.y)))*w+Math.max(0,Math.min(w-1,Math.round(seedPoint.x)))]:[0,w-1,(h-1)*w,h*w-1];let removed=0;
- for(const seed of seeds){const si=seed*4;if(seen[seed]||data[si+3]===0)continue;const r=data[si],g=data[si+1],b=data[si+2];let head=0,tail=0;queue[tail++]=seed;seen[seed]=1;
+ const seeds=seedPoint?[Math.max(0,Math.min(h-1,Math.round(seedPoint.y)))*w+Math.max(0,Math.min(w-1,Math.round(seedPoint.x)))]:[0,w-1,(h-1)*w,h*w-1];const featherColors=[];let removed=0;
+ for(const seed of seeds){const si=seed*4;if(seen[seed]||data[si+3]===0)continue;const r=data[si],g=data[si+1],b=data[si+2];featherColors.push([r,g,b]);let head=0,tail=0;queue[tail++]=seed;seen[seed]=1;
   while(head<tail){const pos=queue[head++],p=pos*4,dr=data[p]-r,dg=data[p+1]-g,db=data[p+2]-b;if(dr*dr+dg*dg+db*db>limit)continue;
    if(data[p+3]){data[p+3]=0;removed++;}
    const x=pos%w,y=Math.floor(pos/w),neighbors=[];if(x>0)neighbors.push(pos-1);if(x+1<w)neighbors.push(pos+1);if(y>0)neighbors.push(pos-w);if(y+1<h)neighbors.push(pos+w);
@@ -85,7 +85,7 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
   const x=pos%w,y=Math.floor(pos/w);
   const edge=(x>0&&data[p-4+3]===0)||(x+1<w&&data[p+4+3]===0)||(y>0&&data[p-w*4+3]===0)||(y+1<h&&data[p+w*4+3]===0);
   if(!edge)continue;
-  const dr=data[p]-r,dg=data[p+1]-g,db=data[p+2]-b,dist=dr*dr+dg*dg+db*db;
+  let dist=Infinity;for(const color of featherColors){const dr=data[p]-color[0],dg=data[p+1]-color[1],db=data[p+2]-color[2];dist=Math.min(dist,dr*dr+dg*dg+db*db);}
   if(dist>limit&&dist<featherLimit)data[p+3]=Math.round(data[p+3]*(dist-limit)/(featherLimit-limit));
  }
  workCtx.putImageData(frame,0,0);const result=new Image();result.onload=()=>{layer.backgroundRemovalOriginal=source;layer.img=result;$('imageLayerStatus').textContent='Removed '+removed.toLocaleString()+' background pixels connected to the image edges. Inspect fine details; restore the original layer if needed.';draw();};result.onerror=()=>{$('imageLayerStatus').textContent='Could not apply background removal to this layer.';};result.src=work.toDataURL('image/png');return true;
