@@ -453,6 +453,7 @@ canvas.addEventListener('pointercancel',()=>{if(lassoExtractMode){lassoExtractMo
 
 document.addEventListener('keydown',event=>{if(lassoExtractMode&&(event.key==='Backspace'||event.key==='Delete')){event.preventDefault();if(lassoPoints.length>1){lassoPoints.pop();draw();$('imageLayerStatus').textContent='Last lasso point removed. '+lassoPoints.length+' outline points remain.';}return;}if(event.key==='Escape'&&lassoExtractMode){lassoExtractMode=false;lassoPoints=[];templateEdit.selecting=false;$('undoLassoPoint').disabled=true;canvas.style.cursor='default';draw();$('imageLayerStatus').textContent='Freeform extraction cancelled.';}if(event.key==='Escape'&&sampleBackgroundMode){sampleBackgroundMode=false;canvas.style.cursor='default';$('imageLayerStatus').textContent='Background sampling cancelled.';}});
 canvas.addEventListener('keydown',event=>{
+ if(lassoExtractMode&&(event.key==='Backspace'||event.key==='Delete')){event.preventDefault();return;}
  if(activeImageLayer>=0&&imageLayers[activeImageLayer]){
   const layer=imageLayers[activeImageLayer],step=event.shiftKey?10:1;
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Delete','Backspace'].includes(event.key)){
