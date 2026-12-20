@@ -51,6 +51,10 @@ The workflow validates the browser JavaScript and creates a branded graphic comp
 
 The site is a static GitHub Pages app. The root contains `index.html`, the versioned stylesheet referenced by the page, `app.js`, and the supplied template images. No server-side backend is required.
 
+## Guided GrabCut extraction
+
+For more difficult backgrounds, select an image layer, mark several points on the subject with **Mark subject**, and several points on the background with **Mark background**. Choose **Run guided GrabCut** to run OpenCV's classical GrabCut segmentation locally in the browser. The tool starts with a full-image rectangle, applies the marks as definite foreground/background hints, and creates a transparent cutout. Use **Undo assisted cutout** to restore the source and refine the marks. GrabCut is a traditional graph-based computer-vision method, not a neural segmentation model; it can still miss fine hair, transparent materials, low-contrast edges, or subjects touching the image border. The OpenCV.js library must load from its public CDN. See the [OpenCV.js GrabCut API](https://docs.opencv.org/3.4.13/dd/dfc/tutorial_js_grabcut.html) for its image, mask, model, rectangle, iteration and mode parameters.
+
 ## Freeform lasso extraction
 
 Choose **Freeform lasso extraction**, then trace around a logo, product, person, icon, or illustration on the selected supplied or uploaded poster. The editor smooths the traced outline with quadratic curves and clips the original pixels into a transparent independent layer. The result can be moved, resized, rotated, flipped, trimmed, and exported. This is user-guided cropping, not automatic object recognition or semantic segmentation; trace close to the object boundary for the cleanest result. Press Escape to cancel.
