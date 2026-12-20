@@ -169,6 +169,9 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(g.resize)", app)
         self.assertIn("imageLayers.splice(activeImageLayer,1)", app)
         self.assertIn("imageLayers.forEach((layer,index)=>{ctx.drawImage", app)
+        self.assertIn("function renderImageLayers(showGuides=true)", app)
+        self.assertIn("renderImageLayers(showGuides);", app)
+        self.assertIn("if($('template').value==='custom')return", app)
 
 
 if __name__ == "__main__":
