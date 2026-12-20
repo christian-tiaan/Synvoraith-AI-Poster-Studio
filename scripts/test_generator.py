@@ -401,6 +401,8 @@ class PosterGeneratorTests(unittest.TestCase):
     def test_sampled_background_removal_softens_cut_edges_and_can_be_cancelled(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("const featherLimit=limit*2.25", app)
+        self.assertIn("const featherColors=[]", app)
+        self.assertIn("for(const color of featherColors)", app)
         self.assertIn("if(dist>limit&&dist<featherLimit)", app)
         self.assertIn("data[p+3]=Math.round(data[p+3]*(dist-limit)/(featherLimit-limit))", app)
         self.assertIn("event.key==='Escape'&&sampleBackgroundMode", app)
