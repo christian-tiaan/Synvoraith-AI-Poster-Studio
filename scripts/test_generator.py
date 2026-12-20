@@ -486,5 +486,19 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Paint short strokes over the background", app)
         self.assertIn("app.js?v=20261220-86", html)
 
+
+    def test_selected_image_layer_has_recoverable_local_restore_and_erase_brushes(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        for control in ("edgeRepairRestore", "edgeRepairErase", "edgeRepairStop", "undoEdgeRepair", "edgeRepairBrushSize"):
+            self.assertIn('id="'+control+'"', html)
+        self.assertIn("function edgeRepairLocalPoint(p,layer)", app)
+        self.assertIn("function paintEdgeRepair(layer,from,to)", app)
+        self.assertIn("layer.edgeRepairOriginal=backup", app)
+        self.assertIn("c.globalCompositeOperation='destination-out'", app)
+        self.assertIn("c.drawImage(layer.edgeRepairOriginal,0,0)", app)
+        self.assertIn("edgeRepairDrawing", app)
+        self.assertIn("app.js?v=20261220-87", html)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
