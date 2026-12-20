@@ -33,7 +33,8 @@ $('imageUpload').addEventListener('change',event=>{
   $('template').value='uploaded';templateEdit={rect:null,selecting:false,start:null,enabled:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};
   detectedSections=[];activeDetectedSection=-1;templateScanCompleted=false;renderDetectedSections();draw();
   const sample=document.createElement('canvas'),sampleCtx=sample.getContext('2d',{willReadFrequently:true});
-  sample.width=img.naturalWidth;sample.height=img.naturalHeight;sampleCtx.drawImage(img,0,0);
+  const sampleScale=Math.min(1,256/Math.max(img.naturalWidth,img.naturalHeight));
+  sample.width=Math.max(1,Math.round(img.naturalWidth*sampleScale));sample.height=Math.max(1,Math.round(img.naturalHeight*sampleScale));sampleCtx.drawImage(img,0,0,sample.width,sample.height);
   const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data,counts=new Map();
   const step=Math.max(1,Math.floor(Math.sqrt(sample.width*sample.height/18000)));
   for(let y=0;y<sample.height;y+=step)for(let x=0;x<sample.width;x+=step){const i=(y*sample.width+x)*4;if(pixels[i+3]<180)continue;const hex='#'+[pixels[i],pixels[i+1],pixels[i+2]].map(v=>(Math.round(v/24)*24).toString(16).padStart(2,'0')).join('');counts.set(hex,(counts.get(hex)||0)+1);}
