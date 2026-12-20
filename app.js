@@ -102,6 +102,7 @@ function removeFlatLayerBackground(layer,tolerance,seedPoint=null){
 $('backgroundTolerance').addEventListener('input',event=>{$('backgroundToleranceValue').textContent=event.target.value;});
 $('foregroundSpatialWeight').addEventListener('input',event=>{$('foregroundSpatialWeightValue').textContent=event.target.value;});
 $('foregroundEdgeSoftness').addEventListener('input',event=>{$('foregroundEdgeSoftnessValue').textContent=event.target.value;});
+$('foregroundFragmentThreshold').addEventListener('input',event=>{$('foregroundFragmentThresholdValue').textContent=event.target.value;});
 function addForegroundAssistMark(point){
  const layer=imageLayers[activeImageLayer];
  if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before marking subject or background.';return;}
@@ -119,6 +120,32 @@ function addForegroundAssistMark(point){
  if(foregroundAssistMarks.length>320)foregroundAssistMarks.splice(0,foregroundAssistMarks.length-320);
  draw();
 }
+function removeSmallAlphaFragments(data,width,height,minPixels){
+ if(minPixels<=1)return {removed:0,components:0};
+ const pixelCount=width*height,visited=new Uint8Array(pixelCount),queue=new Uint32Array(pixelCount);
+ let removed=0,components=0;
+ for(let start=0;start<pixelCount;start++){
+  const alphaIndex=start*4+3;
+  if(visited[start]||data[alphaIndex]<=16)continue;
+  components++;
+  let head=0,tail=0;
+  queue[tail++]=start;visited[start]=1;
+  while(head<tail){
+   const pos=queue[head++],x=pos%width,y=Math.floor(pos/width);
+   const y0=Math.max(0,y-1),y1=Math.min(height-1,y+1),x0=Math.max(0,x-1),x1=Math.min(width-1,x+1);
+   for(let ny=y0;ny<=y1;ny++)for(let nx=x0;nx<=x1;nx++){
+    const next=ny*width+nx;
+    if(visited[next]||data[next*4+3]<=16)continue;
+    visited[next]=1;queue[tail++]=next;
+   }
+  }
+  if(tail<minPixels){
+   for(let i=0;i<tail;i++)data[queue[i]*4+3]=0;
+   removed+=tail;
+  }
+ }
+ return {removed,components};
+}
 function applyForegroundAssist(){
  const layer=imageLayers[activeImageLayer];
  if(!layer||layer.locked){$('imageLayerStatus').textContent='Select an unlocked image layer before applying assisted separation.';return;}
@@ -128,7 +155,7 @@ function applyForegroundAssist(){
  const work=document.createElement('canvas');work.width=sw;work.height=sh;const workCtx=work.getContext('2d',{willReadFrequently:true});workCtx.drawImage(source,0,0,sw,sh);
  const frame=workCtx.getImageData(0,0,sw,sh),data=frame.data;
  const compact=marks=>marks.filter((mark,index)=>index%Math.max(1,Math.ceil(marks.length/18))===0).slice(0,18);
- const fg=compact(foreground),bg=compact(background),colourRange=Math.max(1,Number($('backgroundTolerance').value)||24),edgeSoftness=Math.max(0,Math.min(100,Number($('foregroundEdgeSoftness').value)||0)),feather=colourRange*(.25+edgeSoftness/100*1.75),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0),spatialScale=spatialWeight*spatialWeight;
+ const fg=compact(foreground),bg=compact(background),colourRange=Math.max(1,Number($('backgroundTolerance').value)||24),edgeSoftness=Math.max(0,Math.min(100,Number($('foregroundEdgeSoftness').value)||0)),feather=colourRange*(.25+edgeSoftness/100*1.75),spatialWeight=Math.max(0,Number($('foregroundSpatialWeight').value)||0),spatialScale=spatialWeight*spatialWeight,fragmentRate=Math.max(0,Number($('foregroundFragmentThreshold').value)||0),minFragmentPixels=Math.round(sw*sh*fragmentRate/1000000);
  for(let p=0;p<data.length;p+=4){
   if(data[p+3]===0)continue;
   const pixelIndex=p/4,px=(pixelIndex%sw)/Math.max(1,sw-1),py=Math.floor(pixelIndex/sw)/Math.max(1,sh-1);
@@ -138,9 +165,10 @@ function applyForegroundAssist(){
   const confidence=Math.sqrt(bd)-Math.sqrt(fd),t=Math.max(0,Math.min(1,(confidence+feather)/(2*feather))),smooth=t*t*(3-2*t);
   data[p+3]=Math.round(data[p+3]*smooth);
  }
+ const cleanup=removeSmallAlphaFragments(data,sw,sh,minFragmentPixels);
  workCtx.putImageData(frame,0,0);
  const result=new Image();
- result.onload=()=>{layer.foregroundAssistOriginal=source;layer.img=result;foregroundAssistMarks=foregroundAssistMarks.filter(mark=>mark.layerIndex!==activeImageLayer);foregroundAssistMode='';foregroundAssistDrawing=false;$('markForeground').classList.remove('active');$('markBackground').classList.remove('active');canvas.style.cursor='default';$('imageLayerStatus').textContent='Applied colour-sample-assisted separation. Review the cutout: similar colours may be grouped together; add more representative marks and retry after undo if needed.';draw();};
+ result.onload=()=>{layer.foregroundAssistOriginal=source;layer.img=result;foregroundAssistMarks=foregroundAssistMarks.filter(mark=>mark.layerIndex!==activeImageLayer);foregroundAssistMode='';foregroundAssistDrawing=false;$('markForeground').classList.remove('active');$('markBackground').classList.remove('active');canvas.style.cursor='default';$('imageLayerStatus').textContent='Applied colour-sample-assisted separation. Removed '+cleanup.removed.toLocaleString()+' pixels from '+cleanup.components.toLocaleString()+' connected regions below the fragment threshold. Review the cutout: similar colours may be grouped together; add more representative marks and retry after undo if needed.';draw();};
  result.onerror=()=>{$('imageLayerStatus').textContent='Could not create the assisted cutout.';};
  result.src=work.toDataURL('image/png');
 }
