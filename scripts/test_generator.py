@@ -327,6 +327,10 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Create a production-ready", app)
         self.assertIn("dark-brush-impact", app)
         self.assertIn("kinetic-action-type", app)
+        self.assertIn("minimalStyles.includes(style)?'minimal'", app)
+        self.assertIn("splitStyles.includes(style)?'split'", app)
+        self.assertIn("using '+style+' visual direction", app)
+        self.assertIn("app.js?v=20261220-67", html)
         self.assertIn("app.js?v=20261220-66", html)
 
 
