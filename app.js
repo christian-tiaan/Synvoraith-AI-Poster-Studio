@@ -199,10 +199,13 @@ function drawMotif(topic,w,h,accent,rand){
  }
  ctx.restore();
 }
+function renderImageLayerOptions(){const select=$('imageLayerSelect'),previous=activeImageLayer;select.innerHTML='';imageLayers.forEach((layer,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(index+1)+'. '+(layer.name||'Image layer '+(index+1));select.appendChild(option);});select.disabled=imageLayers.length===0;if(previous>=0&&previous<imageLayers.length){activeImageLayer=previous;select.value=String(previous);}else{activeImageLayer=-1;select.value='';}}
+$('imageLayerSelect').addEventListener('change',event=>{const index=Number(event.target.value);if(!Number.isInteger(index)||!imageLayers[index])return;activeImageLayer=index;const layer=imageLayers[index];$('imageLayerOpacity').value=Math.round((layer.opacity??1)*100);$('imageLayerOpacityValue').textContent=$('imageLayerOpacity').value+'%';$('imageLayerRotation').value=Number(layer.rotation)||0;$('imageLayerRotationValue').textContent=$('imageLayerRotation').value+'°';$('imageLayerStatus').textContent='Selected '+(layer.name||'image layer')+'. Drag it on the poster to reposition.';draw();});
 function renderImageLayers(showGuides=true){
  imageLayers.forEach((layer,index)=>{const cx=layer.x+layer.w/2,cy=layer.y+layer.h/2,angle=(Number(layer.rotation)||0)*Math.PI/180;ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1;ctx.drawImage(layer.img,-layer.w/2,-layer.h/2,layer.w,layer.h);if(showGuides&&index===activeImageLayer){ctx.strokeStyle='#ff7a24';ctx.lineWidth=Math.max(2,Math.min(canvas.width,canvas.height)*.003);ctx.setLineDash([7,4]);ctx.strokeRect(-layer.w/2,-layer.h/2,layer.w,layer.h);ctx.setLineDash([]);ctx.fillStyle='#ff7a24';ctx.fillRect(layer.w/2-13,layer.h/2-13,13,13);}ctx.restore();});
 }
 function draw(showGuides=true){
+ renderImageLayerOptions();
  let selected=$('template').value;
  let missingTemplate='';
  if(selected!=='custom'){
