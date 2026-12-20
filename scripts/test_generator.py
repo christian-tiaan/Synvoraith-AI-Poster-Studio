@@ -193,7 +193,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-52", html)
+        self.assertIn("app.js?v=20261220-53", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
@@ -206,9 +206,12 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("ctx.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1", app)
         self.assertIn('id="imageLayerRotation"', html)
         self.assertIn("layer.rotation=Number(event.target.value)||0", app)
+        self.assertIn('id="resetImageLayerRotation"', html)
+        self.assertIn("$('resetImageLayerRotation').addEventListener", app)
+        self.assertIn("layer.rotation=0", app)
         self.assertIn("ctx.rotate(angle)", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
-        self.assertIn("app.js?v=20261220-52", html)
+        self.assertIn("app.js?v=20261220-53", html)
 
 
 if __name__ == "__main__":
