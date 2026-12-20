@@ -200,7 +200,195 @@ function drawMotif(topic,w,h,accent,rand){
  ctx.restore();
 }
 function renderImageLayerOptions(){const select=$('imageLayerSelect'),previous=activeImageLayer;select.innerHTML='';imageLayers.forEach((layer,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=(index+1)+'. '+(layer.name||'Image layer '+(index+1))+(layer.visible===false?' · hidden':'')+(layer.locked?' · locked':'');select.appendChild(option);});select.disabled=imageLayers.length===0;if(previous>=0&&previous<imageLayers.length){activeImageLayer=previous;select.value=String(previous);}else{activeImageLayer=-1;select.value='';}}
+$('duplicateImageLayer').addEventListener('click',()=>{const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer before duplicating it.';return;}const copy={...layer,x:Math.min(canvas.width-layer.w,Math.max(0,layer.x+18)),y:Math.min(canvas.height-layer.h,Math.max(0,layer.y+18)),name:(layer.name||'Image layer')+' copy',visible:true,locked:false};imageLayers.splice(activeImageLayer+1,0,copy);activeImageLayer++;$('imageLayerName').value=copy.name;$('imageLayerVisible').checked=true;$('imageLayerLocked').checked=false;$('imageLayerOpacity').value=Math.round((copy.opacity??1)*100);$('imageLayerOpacityValue').textContent=$('imageLayerOpacity').value+'%';$('imageLayerRotation').value=Number(copy.rotation)||0;$('imageLayerRotationValue').textContent=$('imageLayerRotation').value+'°';$('imageLayerStatus').textContent='Image layer duplicated. Move the copy independently.';draw();});
 $('renameImageLayer').addEventListener('click',()=>{const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer before renaming it.';return;}const name=$('imageLayerName').value.trim();if(!name){$('imageLayerStatus').textContent='Enter a name for the selected image layer.';return;}layer.name=name;$('imageLayerStatus').textContent='Image layer renamed to '+name+'.';draw();});
+$('imageLayerVisible').addEventListener('change',event=>{const layer=imageLayers[activeImageLayer];if(!layer)return;layer.visible=event.target.checked;$('imageLayerStatus').textContent=layer.visible?'Selected layer is visible.':'Selected layer is hidden from the poster and PNG export.';draw();});
+$('imageLayerLocked').addEventListener('change',event=>{const layer=imageLayers[activeImageLayer];if(!layer)return;layer.locked=event.target.checked;$('imageLayerStatus').textContent=layer.locked?'Selected layer is locked against canvas movement and resizing.':'Selected layer is unlocked.';draw();});
+$('imageLayerSelect').addEventListener('change',event=>{const index=Number(event.target.value);if(!Number.isInteger(index)||!imageLayers[index])return;activeImageLayer=index;const layer=imageLayers[index];$('imageLayerName').value=layer.name||'';$('imageLayerVisible').checked=layer.visible!==false;$('imageLayerLocked').checked=!!layer.locked;$('imageLayerVisible').checked=layer.visible!==false;$('imageLayerLocked').checked=!!layer.locked;$('imageLayerOpacity').value=Math.round((layer.opacity??1)*100);$('imageLayerOpacityValue').textContent=$('imageLayerOpacity').value+'%';$('imageLayerRotation').value=Number(layer.rotation)||0;$('imageLayerRotationValue').textContent=$('imageLayerRotation').value+'°';$('imageLayerStatus').textContent='Selected '+(layer.name||'image layer')+'. Drag it on the poster to reposition.';draw();});
+function renderImageLayers(showGuides=true){
+ imageLayers.forEach((layer,index)=>{if(layer.visible===false)return;const cx=layer.x+layer.w/2,cy=layer.y+layer.h/2,angle=(Number(layer.rotation)||0)*Math.PI/180;ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);ctx.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1;ctx.drawImage(layer.img,-layer.w/2,-layer.h/2,layer.w,layer.h);if(showGuides&&index===activeImageLayer){ctx.strokeStyle='#ff7a24';ctx.lineWidth=Math.max(2,Math.min(canvas.width,canvas.height)*.003);ctx.setLineDash([7,4]);ctx.strokeRect(-layer.w/2,-layer.h/2,layer.w,layer.h);ctx.setLineDash([]);ctx.fillStyle='#ff7a24';ctx.fillRect(layer.w/2-13,layer.h/2-13,13,13);}ctx.restore();});
+}
+function draw(showGuides=true){
+ renderImageLayerOptions();
+ let selected=$('template').value;
+ let missingTemplate='';
+ if(selected!=='custom'){
+  const originalImg=templateImages[selected];
+  const img=templateEditedImages[selected]||originalImg;
+  if(!img){missingTemplate=selected;$('generationStatus').textContent='Template artwork is loading or unavailable. The editable design preview is shown for now.';}
+  else{
+   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   $('dimensions').textContent=canvas.width+' × '+canvas.height+' · editable supplied template';
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const w=canvas.width,h=canvas.height,accent=$('accent').value||'#ff7a24';
+   const renderRegion=region=>{
+    const r=region.rect;if(!r)return;
+    ctx.save();
+    if(region.inpainted){ /* Original lettering has been removed from the poster pixels. */ }
+    else if(region.cloneSource){
+     const q=region.cloneSource,patch=document.createElement('canvas');
+     patch.width=Math.max(1,Math.ceil(r.w));patch.height=Math.max(1,Math.ceil(r.h));
+     const pctx=patch.getContext('2d');
+     pctx.drawImage(img,q.x,q.y,q.w,q.h,0,0,patch.width,patch.height);
+     const feather=Math.max(0,Math.min(patch.width,patch.height)*(Math.max(0,Math.min(25,Number(region.featherPercent??9)))/100));
+     pctx.globalCompositeOperation='destination-in';
+     const horizontal=pctx.createLinearGradient(0,0,patch.width,0);
+     horizontal.addColorStop(0,0);horizontal.addColorStop(Math.min(.45,feather/patch.width),1);
+     horizontal.addColorStop(Math.max(.55,1-feather/patch.width),1);horizontal.addColorStop(1,0);
+     pctx.fillStyle=horizontal;pctx.fillRect(0,0,patch.width,patch.height);
+     const vertical=pctx.createLinearGradient(0,0,0,patch.height);
+     vertical.addColorStop(0,0);vertical.addColorStop(Math.min(.45,feather/patch.height),1);
+     vertical.addColorStop(Math.max(.55,1-feather/patch.height),1);vertical.addColorStop(1,0);
+     pctx.fillStyle=vertical;pctx.fillRect(0,0,patch.width,patch.height);
+     pctx.globalCompositeOperation='source-over';
+     ctx.drawImage(patch,r.x,r.y,r.w,r.h);
+    }
+    else{ctx.fillStyle=region.patchColor||'#111111';ctx.fillRect(r.x,r.y,r.w,r.h);}
+    const pad=Math.max(8,Math.min(r.w,r.h)*.07),maxW=Math.max(20,r.w-pad*2);
+    const align=['left','center','right'].includes(region.textAlign)?region.textAlign:'left';
+    const anchorX=align==='left'?r.x+pad:align==='right'?r.x+r.w-pad:r.x+r.w/2;
+    const offsetX=Math.max(-20,Math.min(20,Number(region.offsetX)||0))*r.w/100;
+    const offsetY=Math.max(-20,Math.min(20,Number(region.offsetY)||0))*r.h/100;
+    const textX=anchorX+offsetX;
+    const head=(region.headline||'').trim().toUpperCase();
+    const support=(region.support||'').trim();
+    let fs=Math.max(8,Math.min(Number(region.fontSize)||36,r.h*.42));
+    let ss=Math.max(7,Math.min(fs*.42,r.h*.16));
+    let lines=[],supportLines=[];
+    const availableH=Math.max(12,r.h-pad*2);
+    const layout=()=>{
+     lines=head?head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial')):[];
+     supportLines=support?wrap(support,maxW,'400 '+ss+'px Arial'):[];
+     return lines.length*fs*1.08+(lines.length&&supportLines.length?ss*.55:0)+supportLines.length*ss*1.25;
+    };
+    let totalH=layout(),guard=0;
+    while((totalH>availableH||lines.length>8||supportLines.length>8)&&fs>8&&guard++<120){
+     fs=Math.max(8,fs-1);ss=Math.max(7,Math.min(fs*.42,r.h*.16));totalH=layout();
+    }
+    ctx.fillStyle=region.textColor||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';ctx.textAlign=align;
+    let y=r.y+pad+offsetY;
+    for(const line of lines){ctx.fillText(line,textX,y,maxW);y+=fs*1.08;}
+    if(lines.length&&supportLines.length)y+=ss*.55;
+    ctx.font='400 '+ss+'px Arial';
+    for(const line of supportLines){ctx.fillText(line,textX,y+ss*.1,maxW);y+=ss*1.25;}
+    ctx.textAlign='left';
+    ctx.restore();
+   };
+   templateEdit.regions.forEach(renderRegion);
+   renderImageLayers(showGuides);
+   if(showGuides){
+    templateEdit.regions.forEach((region,index)=>{
+     const r=region.rect;if(!r)return;
+     ctx.save();ctx.strokeStyle=index===templateEdit.activeRegion?accent:'#ffffff';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash(index===templateEdit.activeRegion?[]:[8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);
+     const tag='AREA '+(index+1);ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
+     ctx.setLineDash([]);ctx.fillStyle=index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
+    });
+   }
+   if(templateEdit.rect&&templateEdit.selecting){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
+   if(showGuides&&detectedSections.length){detectedSections.forEach((section,index)=>{const r=section.rect,active=index===activeDetectedSection,already=templateEdit.regions.some(region=>region.detectedId===section.id);if(already&&!active)return;ctx.save();ctx.fillStyle=active?'rgba(255,122,36,.14)':'rgba(255,160,90,.055)';ctx.strokeStyle=active?'#ff7a24':'rgba(255,164,105,.88)';ctx.lineWidth=active?Math.max(3,w*.004):Math.max(1.5,w*.002);ctx.setLineDash(active?[]:[Math.max(5,w*.009),Math.max(3,w*.005)]);ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);const tag=String(index+1).padStart(2,'0');ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+12,th=Math.max(21,w*.027),ty=Math.max(0,r.y-th);ctx.fillStyle=active?'#ff7a24':'#70452e';ctx.fillRect(r.x,ty,tw,th);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+6,ty+th/2);ctx.restore();});}
+  ctx.textBaseline='alphabetic';
+   $('generationStatus').textContent=templateEdit.regions.length?' '+templateEdit.regions.length+' replacement area(s) saved. Select another area or edit the latest one.':'Template loaded unchanged. Click “Select text area”, then drag over the exact text you want to replace.';
+   return;
+  }
+ }
+ const [w,h]=sizes[$('format').value];canvas.width=w;canvas.height=h;$('dimensions').textContent=w+' × '+h;
+ const fallbackStyles={
+  cybersecurity:{bg:'#111315',accent:'#ff6b24',layout:'split',tag:'CYBERSECURITY / DEFEND THE DIGITAL FRONTIER'},
+  llm:{bg:'#17120f',accent:'#ff9a36',layout:'bold',tag:'BUILD YOUR OWN / LANGUAGE MODEL'},
+  edge:{bg:'#101416',accent:'#f3a12b',layout:'minimal',tag:'EDGE AI / INTELLIGENCE AT THE EDGE'},
+  'image-pixels':{bg:'#17120f',accent:'#ffc04d',layout:'split',tag:'IMAGE PROCESSING / FROM PIXELS TO INSIGHTS'},
+  'image-insights':{bg:'#1b1410',accent:'#ff7a24',layout:'bold',tag:'IMAGE PROCESSING / TURNING VISUAL DATA INTO INSIGHTS'},
+  translator:{bg:'#101416',accent:'#e8a23a',layout:'minimal',tag:'OFFLINE VOICE TRANSLATOR / SPEAK WITHOUT BORDERS'}
+ };
+ const fallback=fallbackStyles[missingTemplate];
+ const theme=fallback?'midnight':$('theme').value,accent=fallback?fallback.accent:$('accent').value,bg=fallback?fallback.bg:theme==='warm'?'#f2e9dc':theme==='orange'?'#8e3516':'#101316';
+ const fg=theme==='warm'?'#191714':'#f8f4ee',muted=theme==='warm'?'#625b53':'#b7b7b7';
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const topic=(missingTemplate?missingTemplate+' ':'')+($('aiTopic').value.trim()||'Creative ideas'),activeLayout=fallback?fallback.layout:$('layout').value,rand=makeRng(hashText(topic+'|'+activeLayout+'|'+$('format').value));
+ drawMotif(topic,w,h,accent,rand);
+ const left=w*.075,max=w*.82,split=activeLayout==='split';
+ ctx.fillStyle=accent;ctx.fillRect(left,h*.075,w*.12,Math.max(4,h*.006));
+ ctx.fillStyle=muted;ctx.font='700 '+Math.round(w*.018)+'px Arial';ctx.fillText('SYNVORAITH  /  IDEAS INTO IMPACT',left,h*.12);
+ const concept=fallback?fallback.tag:$('concept').value.trim();ctx.fillStyle=accent;ctx.font='700 '+Math.round(w*.015)+'px Arial';ctx.fillText(concept.toUpperCase().slice(0,72),left,h*.19);
+ let fs=Math.round(w*(activeLayout==='minimal'?.07:.08));
+ let headline=$('headline').value.toUpperCase().split('\n').flatMap(s=>wrap(s,max,'800 '+fs+'px Arial'));
+ while(headline.length*fs*1.08>h*.36&&fs>20){fs-=2;headline=$('headline').value.toUpperCase().split('\n').flatMap(s=>wrap(s,max,'800 '+fs+'px Arial'))}
+ ctx.fillStyle=fg;ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';
+ let y=split?h*.56:h*.35;for(const line of headline){ctx.fillText(line,left,y);y+=fs*1.08}
+ ctx.fillStyle=muted;const supportSize=Math.round(w*.027);ctx.font='400 '+supportSize+'px Arial';y+=h*.035;
+ for(const line of wrap($('support').value,max,'400 '+supportSize+'px Arial').slice(0,4)){ctx.fillText(line,left,y);y+=Math.round(w*.04)}
+ ctx.strokeStyle=accent;ctx.globalAlpha=.85;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,h*.88);ctx.lineTo(w*.92,h*.88);ctx.stroke();ctx.globalAlpha=1;
+ ctx.fillStyle=fg;ctx.font='700 '+Math.round(w*.019)+'px Arial';ctx.fillText($('footer').value.toUpperCase(),left,h*.91);
+ ctx.fillStyle=muted;ctx.font='400 '+Math.round(w*.015)+'px Arial';ctx.fillText('CREATED WITH SYNVORAITH AI POSTER STUDIO',left,h*.95);ctx.textBaseline='alphabetic';
+ renderImageLayers(showGuides);
+}
+document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>{generated=false;const i=templateEdit.activeRegion;if(i>=0&&templateEdit.regions[i]){const r=templateEdit.regions[i];r.headline=$('headline').value;r.support=$('support').value;r.patchColor=$('patchColor').value;r.textColor=$('templateTextColor').value;r.fontSize=$('templateFontSize').value;r.featherPercent=$('templateFeather').value;r.textAlign=$('templateTextAlign').value;r.offsetX=$('templateOffsetX').value;r.offsetY=$('templateOffsetY').value;}draw()}));
+$('restoreOriginalPoster').addEventListener('click',()=>{const key=$('template').value;delete templateEditedImages[key];templateEdit.regions=[];templateEdit.activeRegion=-1;refreshRegionSelector();draw();$('generationStatus').textContent='Original poster restored. Scan and select sections again to edit.';});
+$('template').addEventListener('change',()=>{generated=false;Object.keys(templateEditedImages).forEach(key=>delete templateEditedImages[key]);templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};detectedSections=[];activeDetectedSection=-1;templateScanCompleted=false;renderDetectedSections();$('scanStatus').textContent='Template changed. Scan this template to detect its text sections.';refreshRegionSelector();draw();});
+$('editTemplateArea').addEventListener('click',()=>{templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=true;$('generationStatus').textContent='Drag across the exact text area on the poster that you want to replace. The original artwork outside the selection stays untouched.';canvas.style.cursor='crosshair';});
+$('samplePatchColor').addEventListener('click',()=>{templateEdit.pickColor=true;templateEdit.enabled=false;canvas.style.cursor='crosshair';$('generationStatus').textContent='Click a clean background spot on the poster to sample its colour for the replacement cover.';});
+$('cloneTemplateArea').addEventListener('click',()=>{if($('template').value==='custom'){ $('generationStatus').textContent='Choose one of the supplied templates before cloning its background.';return;}templateEdit={...templateEdit,rect:null,selecting:false,start:null,enabled:true,pickColor:false,cloneSource:null,cloneMode:'source'};canvas.style.cursor='crosshair';$('generationStatus').textContent='Step 1 of 2: drag over a clean nearby background patch to copy its texture.';draw();});
+$('clearTemplateEdit').addEventListener('click',()=>{templateEdit={rect:null,selecting:false,start:null,enabled:false,pickColor:false,cloneSource:null,cloneMode:null,regions:[],activeRegion:-1};canvas.style.cursor='default';refreshRegionSelector();draw();$('generationStatus').textContent='Replacement area cleared. The original template is restored.';});
+$('removeLastTemplateArea').addEventListener('click',()=>{templateEdit.regions.pop();templateEdit.activeRegion=templateEdit.regions.length-1;refreshRegionSelector();const r=templateEdit.regions[templateEdit.activeRegion];if(r){$('headline').value=r.headline;$('support').value=r.support;$('patchColor').value=r.patchColor;$('templateTextColor').value=r.textColor;$('templateFontSize').value=r.fontSize;$('templateFeather').value=r.featherPercent??9;$('templateTextAlign').value=r.textAlign??'left';$('templateOffsetX').value=r.offsetX??0;$('templateOffsetY').value=r.offsetY??0;}draw();$('generationStatus').textContent=templateEdit.regions.length?'Last replacement area removed. '+templateEdit.regions.length+' area(s) remain.':'All replacement areas removed.';});
+$('removeSelectedTemplateArea').addEventListener('click',()=>{
+ const index=templateEdit.activeRegion;
+ if(index<0||index>=templateEdit.regions.length){$('generationStatus').textContent='Select a saved text area before removing it.';return;}
+ templateEdit.regions.splice(index,1);
+ templateEdit.activeRegion=Math.min(index,templateEdit.regions.length-1);
+ const region=templateEdit.regions[templateEdit.activeRegion];
+ if(region){
+  $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;
+  $('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;
+  $('templateFeather').value=region.featherPercent??9;$('templateTextAlign').value=region.textAlign??'left';
+  $('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
+ }
+ refreshRegionSelector();draw();
+ $('generationStatus').textContent=region?'Selected text area removed. Now editing text area '+(templateEdit.activeRegion+1)+'.': 'Selected text area removed. No saved areas remain.';
+});
+function refreshRegionSelector(){
+ const select=$('savedRegionSelect');if(!select)return;
+ select.innerHTML='';
+ if(!templateEdit.regions.length){const option=document.createElement('option');option.value='-1';option.textContent='No saved areas yet';select.appendChild(option);select.disabled=true;return;}
+ templateEdit.regions.forEach((region,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent='Text area '+(index+1);select.appendChild(option);});
+ select.disabled=false;select.value=String(templateEdit.activeRegion);
+}
+$('savedRegionSelect').addEventListener('change',()=>{const index=Number($('savedRegionSelect').value),region=templateEdit.regions[index];if(!region)return;templateEdit.activeRegion=index;$('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??9;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;draw();$('generationStatus').textContent='Editing saved text area '+(index+1)+'. Changes will apply to this area only.';});
+function canvasPoint(e){const b=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,(e.clientX-b.left)*canvas.width/b.width)),y:Math.max(0,Math.min(canvas.height,(e.clientY-b.top)*canvas.height/b.height))};}
+canvas.addEventListener('pointerdown',e=>{const p=canvasPoint(e);const layerHit=imageLayers.map((layer,index)=>{const cx=layer.x+layer.w/2,cy=layer.y+layer.h/2,a=-(Number(layer.rotation)||0)*Math.PI/180,dx=p.x-cx,dy=p.y-cy,lx=dx*Math.cos(a)-dy*Math.sin(a)+layer.w/2,ly=dx*Math.sin(a)+dy*Math.cos(a)+layer.h/2;return {layer,index,lx,ly};}).reverse().find(item=>item.layer.visible!==false&&item.lx>=0&&item.lx<=item.layer.w&&item.ly>=0&&item.ly<=item.layer.h);if(layerHit){activeImageLayer=layerHit.index;$('imageLayerName').value=layerHit.layer.name||'';$('imageLayerVisible').checked=layerHit.layer.visible!==false;$('imageLayerLocked').checked=!!layerHit.layer.locked;$('imageLayerOpacity').value=Math.round((layerHit.layer.opacity??1)*100);$('imageLayerOpacityValue').textContent=$('imageLayerOpacity').value+'%';$('imageLayerRotation').value=Number(layerHit.layer.rotation)||0;$('imageLayerRotationValue').textContent=$('imageLayerRotation').value+'°';canvas.focus({preventScroll:true});const l=layerHit.layer;if(l.locked){draw();$('imageLayerStatus').textContent='This image layer is locked. Unlock it to move or resize.';return;}const resize=layerHit.lx>=l.w-24&&layerHit.ly>=l.h-24;imageLayerGesture={index:layerHit.index,resize,start:p,original:{x:l.x,y:l.y,w:l.w,h:l.h,rotation:Number(l.rotation)||0}};canvas.setPointerCapture(e.pointerId);draw();$('imageLayerStatus').textContent=resize?'Resizing selected image layer.':'Moving selected image layer.';return;}if($('template').value==='custom')return;if(!templateEdit.enabled&&!templateEdit.pickColor&&detectedSections.length){const hit=detectedSections.map((section,index)=>({section,index,area:section.rect.w*section.rect.h})).filter(item=>p.x>=item.section.rect.x&&p.x<=item.section.rect.x+item.section.rect.w&&p.y>=item.section.rect.y&&p.y<=item.section.rect.y+item.section.rect.h).sort((a,b)=>a.area-b.area)[0]?.index??-1;if(hit>=0){activateDetectedSection(hit);return;}}if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.round(p.y)));const pixel=ctx.getImageData(x,y,1,1).data;$('patchColor').value='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');templateEdit.pickColor=false;canvas.style.cursor='default';$('generationStatus').textContent='Cover colour sampled. Now select the text area you want to replace.';return;}if(!templateEdit.enabled)return;templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();});
+canvas.addEventListener('pointermove',e=>{if(imageLayerGesture){const p=canvasPoint(e),g=imageLayerGesture,l=imageLayers[g.index];if(!l)return;const screenDx=p.x-g.start.x,screenDy=p.y-g.start.y,angle=-(g.original.rotation||0)*Math.PI/180,dx=screenDx*Math.cos(angle)-screenDy*Math.sin(angle),dy=screenDx*Math.sin(angle)+screenDy*Math.cos(angle);if(g.resize){const ratioX=(g.original.w+dx)/g.original.w,ratioY=(g.original.h+dy)/g.original.h,ratio=Math.max(.05,Math.abs(ratioX-1)>=Math.abs(ratioY-1)?ratioX:ratioY),limit=Math.min((canvas.width-g.original.x)/g.original.w,(canvas.height-g.original.y)/g.original.h);const scale=Math.min(ratio,limit);l.w=Math.max(12,g.original.w*scale);l.h=Math.max(12,g.original.h*scale);}else{l.x=Math.max(0,Math.min(canvas.width-l.w,g.original.x+dx));l.y=Math.max(0,Math.min(canvas.height-l.h,g.original.y+dy));}draw();return;}if(!templateEdit.selecting&&!templateEdit.enabled&&!templateEdit.pickColor&&detectedSections.length){const p=canvasPoint(e);const hit=detectedSections.some(section=>p.x>=section.rect.x&&p.x<=section.rect.x+section.rect.w&&p.y>=section.rect.y&&p.y<=section.rect.y+section.rect.h);canvas.style.cursor=hit?'pointer':'default';return;}if(!templateEdit.selecting)return;const p=canvasPoint(e),a=templateEdit.start;templateEdit.rect={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.max(1,Math.abs(p.x-a.x)),h:Math.max(1,Math.abs(p.y-a.y))};draw();});
+canvas.addEventListener('pointerup',()=>{if(imageLayerGesture){imageLayerGesture=null;$('imageLayerStatus').textContent='Image layer position saved. Download PNG to export the composition.';return;}if(!templateEdit.selecting)return;templateEdit.selecting=false;if(templateEdit.cloneMode==='source'){if(!templateEdit.rect||templateEdit.rect.w<8||templateEdit.rect.h<8){templateEdit.rect=null;templateEdit.enabled=true;$('generationStatus').textContent='Choose a larger clean background patch. Try again.';draw();return;}templateEdit.cloneSource={...templateEdit.rect};templateEdit.rect=null;templateEdit.cloneMode='target';templateEdit.enabled=true;$('generationStatus').textContent='Step 2 of 2: drag over the text area to replace.';}else{const region={rect:{...templateEdit.rect},cloneSource:templateEdit.cloneSource?{...templateEdit.cloneSource}:null,headline:$('headline').value,support:$('support').value,patchColor:$('patchColor').value,textColor:$('templateTextColor').value,fontSize:$('templateFontSize').value,featherPercent:$('templateFeather').value,textAlign:$('templateTextAlign').value,offsetX:$('templateOffsetX').value,offsetY:$('templateOffsetY').value};templateEdit.regions.push(region);templateEdit.activeRegion=templateEdit.regions.length-1;refreshRegionSelector();templateEdit.rect=null;templateEdit.cloneSource=null;templateEdit.cloneMode=null;templateEdit.enabled=false;canvas.style.cursor='default';$('generationStatus').textContent='Replacement area '+templateEdit.regions.length+' saved. Edit its text or add another area.';}draw();});
+canvas.addEventListener('pointercancel',()=>{if(imageLayerGesture){imageLayerGesture=null;draw();return;}if(!templateEdit.selecting)return;templateEdit.selecting=false;templateEdit.rect=null;templateEdit.enabled=false;templateEdit.cloneMode=null;canvas.style.cursor='default';draw();$('generationStatus').textContent='Selection cancelled. Start the selection again.';});
+
+
+canvas.addEventListener('keydown',event=>{
+ if(activeImageLayer>=0&&imageLayers[activeImageLayer]){
+  const layer=imageLayers[activeImageLayer],step=event.shiftKey?10:1;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Delete','Backspace'].includes(event.key)){
+   event.preventDefault();
+   if(event.key==='Delete'||event.key==='Backspace'){imageLayers.splice(activeImageLayer,1);activeImageLayer=-1;$('imageLayerStatus').textContent='Selected image layer removed.';}
+   else{layer.x=Math.max(0,Math.min(canvas.width-layer.w,layer.x+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)));layer.y=Math.max(0,Math.min(canvas.height-layer.h,layer.y+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0)));$('imageLayerStatus').textContent='Image layer moved. Hold Shift for larger steps.';}
+   draw();return;
+  }
+ }
+ if($('template').value==='custom'||!detectedSections.length)return;
+ if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft','Enter'].includes(event.key))event.preventDefault();
+ if(event.key==='ArrowDown'||event.key==='ArrowRight'){
+  activeDetectedSection=activeDetectedSection<0?0:(activeDetectedSection+1)%detectedSections.length;
+  renderDetectedSections();draw();
+ }else if(event.key==='ArrowUp'||event.key==='ArrowLeft'){
+  activeDetectedSection=activeDetectedSection<0?detectedSections.length-1:(activeDetectedSection-1+detectedSections.length)%detectedSections.length;
+  renderDetectedSections();draw();
+ }else if(event.key==='Enter'){
+  activateDetectedSection(activeDetectedSection<0?0:activeDetectedSection);
+ }
+});
+
+$('generate').addEventListener('click',()=>{const topic=$('aiTopic').value.trim();if(!topic){$('generationStatus').textContent='Please enter a poster topic first.';$('aiTopic').focus();return}
+ if(!generated){$('headline').value=titleFromPrompt(topic);$('support').value='A fresh visual direction for '+topic.toLowerCase()+'.';$('concept').value=/plant|farm|agri|nature|green|forest|coco|leaf|earth|climate/i.test(topic)?'Organic botanical illustration and natural forms':/event|music|concert|party|festival|launch/i.test(topic)?'Dynamic event poster with radiant stage geometry':/education|learn|school|study|book|course/i.test(topic)?'Modern editorial learning illustration':'Abstract geometric illustration inspired by '+topic;}
+ generated=true;draw();$('generationStatus').textContent='Poster generated from your prompt. You can now edit the headline, supporting text, colours and layout, then export PNG.'});
+$('reset').addEventListener('click',()=>{Object.entries(defaults).forEach(([id,value])=>$(id).value=value);$('format').value='portrait';$('layout').value='bold';$('theme').value='midnight';$('accent').value='#ff7a24';generated=false;$('generationStatus').textContent='Reset complete. Enter a topic and select Generate poster.';draw()});
+$('export').addEventListener('click',()=>{draw(false);const a=document.createElement('a');a.download=$('template').value==='custom'?'synvoraith-poster.png':'synvoraith-'+$('template').value+'-template.png';a.href=canvas.toDataURL('image/png');a.click();$('generationStatus').textContent='PNG export started.'});
+draw();{const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer before renaming it.';return;}const name=$('imageLayerName').value.trim();if(!name){$('imageLayerStatus').textContent='Enter a name for the selected image layer.';return;}layer.name=name;$('imageLayerStatus').textContent='Image layer renamed to '+name+'.';draw();});
 $('imageLayerVisible').addEventListener('change',event=>{const layer=imageLayers[activeImageLayer];if(!layer)return;layer.visible=event.target.checked;$('imageLayerStatus').textContent=layer.visible?'Selected layer is visible.':'Selected layer is hidden from the poster and PNG export.';draw();});
 $('imageLayerLocked').addEventListener('change',event=>{const layer=imageLayers[activeImageLayer];if(!layer)return;layer.locked=event.target.checked;$('imageLayerStatus').textContent=layer.locked?'Selected layer is locked against canvas movement and resizing.':'Selected layer is unlocked.';draw();});
 $('imageLayerSelect').addEventListener('change',event=>{const index=Number(event.target.value);if(!Number.isInteger(index)||!imageLayers[index])return;activeImageLayer=index;const layer=imageLayers[index];$('imageLayerName').value=layer.name||'';$('imageLayerVisible').checked=layer.visible!==false;$('imageLayerLocked').checked=!!layer.locked;$('imageLayerVisible').checked=layer.visible!==false;$('imageLayerLocked').checked=!!layer.locked;$('imageLayerOpacity').value=Math.round((layer.opacity??1)*100);$('imageLayerOpacityValue').textContent=$('imageLayerOpacity').value+'%';$('imageLayerRotation').value=Number(layer.rotation)||0;$('imageLayerRotationValue').textContent=$('imageLayerRotation').value+'°';$('imageLayerStatus').textContent='Selected '+(layer.name||'image layer')+'. Drag it on the poster to reposition.';draw();});
