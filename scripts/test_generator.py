@@ -196,5 +196,16 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("app.js?v=20261220-50", html)
 
 
+    def test_image_layer_opacity_control_is_wired_and_exportable(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerOpacity"', html)
+        self.assertIn('id="imageLayerOpacityValue"', html)
+        self.assertIn("$('imageLayerOpacity').addEventListener('input'", app)
+        self.assertIn("layer.opacity=Math.max(0,Math.min(1,Number(event.target.value)/100))", app)
+        self.assertIn("ctx.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1", app)
+        self.assertIn("app.js?v=20261220-51", html)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
