@@ -193,7 +193,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-50", html)
+        self.assertIn("app.js?v=20261220-51", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
