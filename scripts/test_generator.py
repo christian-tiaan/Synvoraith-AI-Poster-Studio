@@ -177,7 +177,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="imageLayerForward"', html)
         self.assertIn('id="imageLayerBackward"', html)
         self.assertIn("imageLayers.splice(activeImageLayer,1)", app)
-        self.assertIn("imageLayers.forEach((layer,index)=>{ctx.drawImage", app)
+        self.assertIn("imageLayers.forEach((layer,index)=>{ctx.save();ctx.globalAlpha=Number.isFinite(layer.opacity)?layer.opacity:1;ctx.drawImage", app)
         self.assertIn("function renderImageLayers(showGuides=true)", app)
         self.assertIn("renderImageLayers(showGuides);", app)
         self.assertLess(app.index("templateEdit.regions.forEach(renderRegion);"), app.index("renderImageLayers(showGuides);"))
