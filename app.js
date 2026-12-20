@@ -78,6 +78,7 @@ function removeFlatLayerBackground(layer,tolerance){
  if(!removed)return false;
  workCtx.putImageData(frame,0,0);const result=new Image();result.onload=()=>{layer.backgroundRemovalOriginal=source;layer.img=result;$('imageLayerStatus').textContent='Removed '+removed.toLocaleString()+' background pixels connected to the image edges. Inspect fine details; restore the original layer if needed.';draw();};result.onerror=()=>{$('imageLayerStatus').textContent='Could not apply background removal to this layer.';};result.src=work.toDataURL('image/png');return true;
 }
+$('backgroundTolerance').addEventListener('input',event=>{$('backgroundToleranceValue').textContent=event.target.value;});
 $('removeFlatBackground').addEventListener('click',()=>{
  const layer=imageLayers[activeImageLayer];if(!layer){$('imageLayerStatus').textContent='Select an image layer first.';return;}
  if(layer.locked){$('imageLayerStatus').textContent='Unlock this image layer before removing its background.';return;}
