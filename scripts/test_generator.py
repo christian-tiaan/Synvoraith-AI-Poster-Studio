@@ -316,6 +316,20 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("!templateImages[$('template').value]", app)
         self.assertIn("app.js?v=20261220-65", (ROOT / "index.html").read_text(encoding="utf-8"))
 
+    def test_designer_grade_prompt_builder_has_30_visual_grammar_styles(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="designStyle"', html)
+        self.assertIn('id="buildDesignPrompt"', html)
+        self.assertIn('id="designPrompt"', html)
+        self.assertIn("const designStyleGenes=", app)
+        self.assertEqual(app.count('" — '), 0)
+        self.assertIn("VERBATIM VISIBLE COPY", app)
+        self.assertIn("Create a production-ready", app)
+        self.assertIn("dark-brush-impact", app)
+        self.assertIn("kinetic-action-type", app)
+        self.assertIn("app.js?v=20261220-66", html)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
