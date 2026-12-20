@@ -22,6 +22,8 @@
 <aside class="panel compact-editor">
 <div class="panel-heading"><div><p class="eyebrow">POSTER EDITOR</p><h2>Make it yours</h2></div><span class="panel-count">FREE</span></div>
 <label class="template-picker">Template<select id="template"><option value="custom">Create a new poster</option><option value="cybersecurity" selected>AI-Powered Cybersecurity</option><option value="llm">Build Your Own LLM</option><option value="edge">Edge AI</option><option value="image-pixels">Image Processing — From Pixels to Insights</option><option value="image-insights">Image Processing — Turning Visual Data into Insights</option><option value="translator">Offline Voice Translator</option></select></label>
+<label class="template-picker">Upload your own image<input id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p id="imageAnalysisStatus" class="hint" role="status" aria-live="polite">Upload a poster or design to extract its text and start editing it.</p>
 <div class="quick-actions"><button id="scanTemplate" type="button">Scan template text</button><button id="restoreOriginalPoster" type="button" class="secondary">Reset template</button></div>
 <p id="scanStatus" class="hint" role="status" aria-live="polite">Choose a template, scan it, then click any text directly on the poster.</p>
 <div class="direct-edit">
