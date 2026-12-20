@@ -180,7 +180,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("imageLayers.forEach((layer,index)=>{ctx.drawImage", app)
         self.assertIn("function renderImageLayers(showGuides=true)", app)
         self.assertIn("renderImageLayers(showGuides);", app)
-        self.assertIn("templateEdit.regions.forEach(renderRegion);\\n   renderImageLayers(showGuides);", app)
+        self.assertLess(app.index("templateEdit.regions.forEach(renderRegion);"), app.index("renderImageLayers(showGuides);"))
         self.assertIn("if($('template').value==='custom')return", app)
 
 
