@@ -227,7 +227,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("ctx.rotate(angle)", app)
         self.assertIn("ctx.scale(layer.flipX?-1:1,layer.flipY?-1:1)", app)
         self.assertIn("flipX:false,flipY:false", app)
-        self.assertIn("$(&apos;flipImageLayerHorizontal&apos;)", app)
+        self.assertIn("$('flipImageLayerHorizontal').addEventListener", app)
+        self.assertIn("$('flipImageLayerVertical').addEventListener", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
         self.assertIn("app.js?v=20261220-60", html)
 
