@@ -56,3 +56,7 @@ The site is a static GitHub Pages app. The root contains `index.html`, the versi
 Choose **Freeform lasso extraction**, then trace around a logo, product, person, icon, or illustration on the selected supplied or uploaded poster. The editor smooths the traced outline with quadratic curves and clips the original pixels into a transparent independent layer. The result can be moved, resized, rotated, flipped, trimmed, and exported. This is user-guided cropping, not automatic object recognition or semantic segmentation; trace close to the object boundary for the cleanest result. Press Escape to cancel.
 
 The lasso supports outline correction: click **Undo last lasso point** or press Backspace/Delete while tracing to remove the most recent point. Keyboard undo is isolated from the image-layer delete shortcut, so correcting an outline will not delete the currently selected layer. The live preview uses the same smoothed quadratic-curve path as the exported cutout.
+
+## Local edge-repair brushes
+
+Select an image layer and use **Restore pixels brush** to paint pixels back from the layer's preserved pre-repair image, or **Erase pixels brush** to make painted areas transparent. Brush size is adjustable. Painting works in the selected layer's local coordinates, including its rotation and flips. **Undo edge repair** restores the original layer pixels captured before the first repair stroke. This is manual pixel repair, not automatic semantic edge detection; it is useful for tidying cutout edges and recovering details, but it does not infer missing content.
