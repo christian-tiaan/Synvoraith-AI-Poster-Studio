@@ -195,7 +195,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('imageLayerSelect').addEventListener('change'", app)
         self.assertIn("activeImageLayer=index", app)
         self.assertIn("renderImageLayerOptions();", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
     def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -206,7 +206,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(event.isTrusted)replaceSelectedImageLayer=false", app)
         self.assertIn("layer.img=img;layer.name=file.name", app)
         self.assertIn("Selected image replaced. Its position and size were preserved.", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
 
     def test_image_layer_opacity_control_is_wired_and_exportable(self):
@@ -220,17 +220,20 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="imageLayerRotation"', html)
         self.assertIn('id="flipImageLayerHorizontal"', html)
         self.assertIn('id="flipImageLayerVertical"', html)
+        self.assertIn('id="centerImageLayer"', html)
+        self.assertIn('id="fitImageLayer"', html)
         self.assertIn("layer.rotation=Number(event.target.value)||0", app)
         self.assertIn('id="resetImageLayerRotation"', html)
         self.assertIn("$('resetImageLayerRotation').addEventListener", app)
         self.assertIn("layer.rotation=0", app)
         self.assertIn("ctx.rotate(angle)", app)
         self.assertIn("ctx.scale(layer.flipX?-1:1,layer.flipY?-1:1)", app)
+        self.assertIn("$('centerImageLayer').addEventListener", app)
         self.assertIn("flipX:false,flipY:false", app)
         self.assertIn("$('flipImageLayerHorizontal').addEventListener", app)
         self.assertIn("$('flipImageLayerVertical').addEventListener", app)
         self.assertIn("item.lx>=0&&item.lx<=item.layer.w", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
     def test_image_layers_can_be_renamed_from_the_editor(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -241,7 +244,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("layer.name=name", app)
         self.assertIn("$('imageLayerName').value=layer.name||''", app)
         self.assertIn("$('imageLayerName').value=file.name", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
     def test_image_layers_support_visibility_and_lock_controls(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -254,7 +257,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(layer.visible===false)return", app)
         self.assertIn("item.layer.visible!==false", app)
         self.assertIn("if(l.locked){draw();", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
     def test_selected_image_layer_can_be_duplicated_independently(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -265,14 +268,14 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("imageLayers.splice(activeImageLayer+1,0,copy)", app)
         self.assertIn("visible:true,locked:false", app)
         self.assertIn("Image layer duplicated. Move the copy independently.", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
 
     def test_locked_image_layers_block_keyboard_move_and_delete(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("if(layer.locked){$('imageLayerStatus').textContent='This image layer is locked. Unlock it before moving or deleting it.';return;}", app)
         self.assertIn("event.key==='Delete'||event.key==='Backspace'", app)
-        self.assertIn("app.js?v=20261220-60", (ROOT / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("app.js?v=20261220-61", (ROOT / "index.html").read_text(encoding="utf-8"))
 
 
 
@@ -283,7 +286,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("const paletteHost=$('extractedPalette')", app)
         self.assertIn("chip.setAttribute('aria-label','Apply extracted colour '+hex)", app)
         self.assertIn("$('accent').value=hex;$('patchColor').value=hex", app)
-        self.assertIn("app.js?v=20261220-60", html)
+        self.assertIn("app.js?v=20261220-61", html)
 
 
 if __name__ == "__main__":
