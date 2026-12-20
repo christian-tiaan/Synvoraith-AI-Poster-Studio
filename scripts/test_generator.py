@@ -128,6 +128,12 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("templateEdit.activeRegion=-1", app)
 
 
+    def test_synvoraith_logo_is_used_as_browser_favicon(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        logo = "https://raw.githubusercontent.com/christian-tiaan/Synvoraith-AI-Labs/main/assets/synvoraith-symbol.png"
+        self.assertIn('<link rel="icon" type="image/png" href="' + logo + '">', html)
+        self.assertIn('<link rel="apple-touch-icon" href="' + logo + '">', html)
+
     def test_empty_ocr_scan_has_clear_recovery_guidance(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("let templateScanCompleted=false", app)
