@@ -16,6 +16,12 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 
 The built-in generator creates editable graphic compositions with topic-aware motifs. It is not a trained text-to-image model and does not produce photorealistic AI imagery.
 
+## Designer-grade visual grammar prompt builder
+
+The **Create a poster from a topic** panel now includes 30 visual grammar styles adapted from the open-source [poster-generator-skill](https://github.com/howardz27/poster-generator-skill). Choose a style, enter the topic and exact poster copy, then select **Build designer-grade image prompt**. The builder combines the selected style's visual characteristics with a topic-specific visual concept, palette, composition, information hierarchy, aspect ratio, and verbatim-copy guardrails. The resulting prompt can be copied into an image-generation tool.
+
+This integration is a design-direction and prompt-building workflow. It does not bundle the upstream skill's external image-generation backend or turn this free static site into a text-to-image model. The existing in-browser/Pillow generator remains a local graphic-composition renderer; use an image-generation backend separately to render the prompt as photorealistic or richly illustrated artwork.
+
 ## Edit a supplied poster template
 
 Six supplied poster templates are available: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing designs, and Offline Voice Translator.
