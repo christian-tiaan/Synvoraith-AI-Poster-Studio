@@ -195,7 +195,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('imageLayerSelect').addEventListener('change'", app)
         self.assertIn("activeImageLayer=index", app)
         self.assertIn("renderImageLayerOptions();", app)
-        self.assertIn("app.js?v=20261220-89", html)
+        self.assertIn("app.js?v=20261220-90", html)
 
     def test_selected_image_layer_can_be_replaced_without_changing_its_geometry(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -464,6 +464,9 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("cv.grabCut(rgb,mask,new cv.Rect(),bgdModel,fgdModel,3,cv.GC_INIT_WITH_MASK)", app)
         self.assertIn("cv.GC_FGD", app)
         self.assertIn("cv.GC_BGD", app)
+        self.assertIn("const softness=Math.max(0,Math.min(100,Number($('foregroundEdgeSoftness').value)||0))", app)
+        self.assertIn("cv.GaussianBlur(binary,softMask,new cv.Size(kernel,kernel),0,0,cv.BORDER_DEFAULT)", app)
+        self.assertIn("frame.data[i*4+3]*softMask.data[i]/255", app)
         self.assertIn('id="clearForegroundAssist"', html)
         self.assertIn('id="undoForegroundMark"', html)
         self.assertIn('id="foregroundSpatialWeight"', html)
