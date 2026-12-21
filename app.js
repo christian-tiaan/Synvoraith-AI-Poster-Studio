@@ -179,9 +179,17 @@ async function applyGrabCutAssist(){
   cv.grabCut(rgb,mask,new cv.Rect(),bgdModel,fgdModel,3,cv.GC_INIT_WITH_MASK);
   const output=document.createElement('canvas');output.width=sw;output.height=sh;
   const out=output.getContext('2d',{willReadFrequently:true});out.drawImage(source,0,0,sw,sh);
-  const frame=out.getImageData(0,0,sw,sh),alpha=mask.data;let kept=0;
-  for(let i=0;i<alpha.length;i++){const keep=alpha[i]===cv.GC_FGD||alpha[i]===cv.GC_PR_FGD;if(keep)kept++;else frame.data[i*4+3]=0;}
-  if(!kept)throw new Error('GrabCut did not identify a foreground region. Add more subject/background marks and retry.');
+  const frame=out.getImageData(0,0,sw,sh),alpha=mask.data;
+  const binary=cv.Mat.zeros(mask.rows,mask.cols,cv.CV_8UC1),softMask=new cv.Mat();
+  let kept=0;
+  try{
+   for(let i=0;i<alpha.length;i++){const keep=alpha[i]===cv.GC_FGD||alpha[i]===cv.GC_PR_FGD;if(keep){binary.data[i]=255;kept++;}}
+   if(!kept)throw new Error('GrabCut did not identify a foreground region. Add more subject/background marks and retry.');
+   const softness=Math.max(0,Math.min(100,Number($('foregroundEdgeSoftness').value)||0));
+   const kernel=softness===0?1:Math.min(15,3+2*Math.round(softness/100*6));
+   if(kernel>1)cv.GaussianBlur(binary,softMask,new cv.Size(kernel,kernel),0,0,cv.BORDER_DEFAULT);else binary.copyTo(softMask);
+   for(let i=0;i<alpha.length;i++)frame.data[i*4+3]=Math.round(frame.data[i*4+3]*softMask.data[i]/255);
+  }finally{binary.delete();softMask.delete();}
   out.putImageData(frame,0,0);
   const result=new Image();
   result.onload=()=>{layer.foregroundAssistOriginal=source;layer.img=result;foregroundAssistMarks=foregroundAssistMarks.filter(mark=>mark.layerIndex!==activeImageLayer);foregroundAssistMode='';foregroundAssistDrawing=false;$('markForeground').classList.remove('active');$('markBackground').classList.remove('active');$('imageLayerStatus').textContent='GrabCut cutout applied locally with '+foreground.length+' subject and '+background.length+' background marks. Inspect fine edges; Undo assisted cutout restores the original.';draw();};
