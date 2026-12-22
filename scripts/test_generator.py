@@ -484,7 +484,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if(layer?.generatedGrabCut)", app)
         self.assertIn("Generated GrabCut cutout removed; the original image is visible and selected again.", app)
         self.assertIn("imageLayers[sourceIndex].visible=true", app)
-        self.assertIn("$ ('imageLayerVisible').checked=true".replace("$ ","$"), app)
+        self.assertIn("$('imageLayerVisible').checked=true", app)
         self.assertIn("if(!layer.foregroundAssistOriginal)layer.foregroundAssistOriginal=source", app)
         self.assertIn("async function applyGrabCutAssist()", app)
         self.assertIn("cv.grabCut(rgb,mask,rect,bgdModel,fgdModel,2,cv.GC_INIT_WITH_RECT)", app)
