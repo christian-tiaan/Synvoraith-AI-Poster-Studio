@@ -75,6 +75,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("more-tools", html)
         self.assertIn("opencv.js", html)
         self.assertIn("Tesseract.recognize", app)
+        self.assertIn("templateScanCompleted=true;\n  renderDetectedSections();\n  draw();", app)
+        self.assertIn("Highlighted areas are now visible on the poster.", app)
         self.assertIn("detectedSections=(fallback.length?fallback:paragraphs)", app)
         self.assertIn("Object.keys(templateEditedImages).forEach(key=>delete templateEditedImages[key])", app)
         self.assertIn("canvas.style.cursor=hit?'pointer':'default'", app)
