@@ -411,6 +411,14 @@ class PosterGeneratorTests(unittest.TestCase):
 
 
 
+    def test_template_edit_and_colour_sampling_take_priority_over_image_layers(self):
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        pointer = app[app.indexOf("canvas.addEventListener('pointerdown'") if False else app.index("canvas.addEventListener('pointerdown'"):]
+        template_edit = "if(templateEdit.enabled){templateEdit.start=p;templateEdit.selecting=true;templateEdit.rect={x:p.x,y:p.y,w:1,h:1};canvas.setPointerCapture(e.pointerId);draw();return;}const layerHit="
+        self.assertIn(template_edit, pointer)
+        self.assertIn("if(templateEdit.pickColor){const x=Math.max(0,Math.min(canvas.width-1,Math.round(p.x)))", pointer)
+        self.assertLess(pointer.index("if(templateEdit.enabled){"), pointer.index("const layerHit="))
+
     def test_transparent_image_layer_margins_can_be_trimmed_and_restored(self):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         html = (ROOT / "index.html").read_text(encoding="utf-8")
