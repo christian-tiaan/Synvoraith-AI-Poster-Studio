@@ -462,6 +462,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="grabCutAsNewLayer"', html)
         self.assertIn("keepOriginal=$('grabCutAsNewLayer')?.checked!==false", app)
         self.assertIn("imageLayers.splice(sourceIndex+1,0,cutout)", app)
+        self.assertIn("layer.visible=false;imageLayers.splice(sourceIndex+1,0,cutout)", app)
         self.assertIn("The original image remains unchanged beneath it.", app)
         self.assertIn("if(layer?.generatedGrabCut)", app)
         self.assertIn("Generated GrabCut cutout layer removed; the original image layer is preserved.", app)
