@@ -397,7 +397,7 @@ $('scanTemplate').addEventListener('click',async()=>{
   templateScanCompleted=true;
   renderDetectedSections();
   draw();
-  $('scanStatus').textContent=detectedSections.length?detectedSections.length+' editable text section(s) detected. Highlighted areas are now visible on the poster. Click a highlighted area or its entry to edit it.':'Scan completed, but no readable text was detected. The poster is ready for manual text-area selection; use “Replace text” area and drag over the lettering you want to change.';
+  $('scanStatus').textContent=detectedSections.length?detectedSections.length+' editable text section(s) detected. Highlighted areas are now visible on the poster. Click a highlighted area or its entry to edit it.':'No readable text was detected. Try scanning again, or use manual text-area selection: open Text styling & advanced tools, choose Draw text area on poster, and drag over the lettering you want to replace.';
  }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
  finally{button.disabled=false;button.textContent='Scan template & extract sections';}
 });
