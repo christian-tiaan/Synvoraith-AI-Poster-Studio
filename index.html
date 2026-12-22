@@ -29,6 +29,7 @@
 <div id="extractedPalette" aria-label="Extracted colour palette" style="display:flex;flex-wrap:wrap;gap:7px;margin:8px 0"></div>
 <div class="quick-actions"><button id="scanTemplate" type="button">Scan template text</button><button id="restoreOriginalPoster" type="button" class="secondary">Reset template</button></div>
 <p id="scanStatus" class="hint" role="status" aria-live="polite">Choose a template, scan it, then click any text directly on the poster.</p>
+<div class="detected-results"><div class="edit-heading"><strong>Detected text — click to edit</strong></div><div id="detectedSections" class="detected-sections" aria-label="Detected text sections"><p class="hint">Your editable text sections will appear here after scanning.</p></div></div>
 <div class="direct-edit">
 <div class="edit-heading"><span class="edit-dot"></span><strong>Selected text</strong><span id="sectionCount">0 found</span></div>
 <p class="hint">Click a highlighted text area on the poster to select it.</p>
@@ -39,7 +40,6 @@
 <details class="more-tools"><summary>Text styling & advanced tools</summary>
 <div class="two"><label>Text colour<input id="templateTextColor" type="color" value="#ffffff"></label><label>Font size<input id="templateFontSize" type="number" min="10" max="180" value="36"></label></div>
 <label>Smaller text (optional)<textarea id="support" rows="2" placeholder="Add supporting text"></textarea></label>
-<div id="detectedSections" class="detected-sections" aria-label="Detected text sections"><p class="hint">Detected text sections appear here after scanning.</p></div>
 <div class="template-edit-tools">
 <p class="tool-title">Manual selection & background</p>
 <button id="editTemplateArea" type="button" class="secondary">Draw text area on poster</button>
