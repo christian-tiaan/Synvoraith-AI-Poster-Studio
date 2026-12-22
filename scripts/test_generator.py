@@ -463,6 +463,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("keepOriginal=$('grabCutAsNewLayer')?.checked!==false", app)
         self.assertIn("imageLayers.splice(sourceIndex+1,0,cutout)", app)
         self.assertIn("The original image remains unchanged beneath it.", app)
+        self.assertIn("if(layer?.generatedGrabCut)", app)
+        self.assertIn("Generated GrabCut cutout layer removed; the original image layer is preserved.", app)
         self.assertIn("if(!layer.foregroundAssistOriginal)layer.foregroundAssistOriginal=source", app)
         self.assertIn("async function applyGrabCutAssist()", app)
         self.assertIn("cv.grabCut(rgb,mask,rect,bgdModel,fgdModel,2,cv.GC_INIT_WITH_RECT)", app)
