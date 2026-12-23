@@ -33,4 +33,4 @@ jobs:
           python -m http.server 4173 --bind 127.0.0.1 > /tmp/poster-studio-server.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
       - name: Run real browser editing journey
-        run: node tests/browser-editor.e2e.cjs
+        run: npx playwright test tests/browser-editor.spec.cjs
