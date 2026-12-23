@@ -17,7 +17,11 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await expect(detected.first()).toBeVisible();
   await expect(detected.first()).toContainText('SYNVORAITH');
 
-  await detected.first().click();
+  const poster = page.locator('#poster');
+  const bounds = await poster.boundingBox();
+  expect(bounds).toBeTruthy();
+  // Click the known OCR text location on the poster itself, not the detected-text list.
+  await page.mouse.click(bounds.x + bounds.width * (300 / 768), bounds.y + bounds.height * (350 / 960));
   await expect(page.locator('#headline')).toHaveValue(/SYNVORAITH/i, { timeout: 30000 });
   await expect(page.locator('#generationStatus')).toContainText('Editing detected section', { timeout: 30000 });
   const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
