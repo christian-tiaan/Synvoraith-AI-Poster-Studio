@@ -390,7 +390,7 @@ async function activateDetectedSection(index){
     if(templateEdit.regions.includes(regionToRebuild)){regionToRebuild.inpainted=false;draw();}
     $('generationStatus').textContent='Text remains editable using a sampled background cover. Detailed reconstruction was unavailable: '+(error?.message||'OpenCV inpainting failed')+'.';
    }
-  },0);
+  },250);
  }
 }
 $('scanTemplate').addEventListener('click',async()=>{
