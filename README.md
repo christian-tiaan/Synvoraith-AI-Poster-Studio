@@ -24,16 +24,16 @@ This integration is a design-direction and prompt-building workflow. It does not
 
 ## Edit a supplied poster template
 
-Six supplied poster templates are available: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing designs, and Offline Voice Translator.
+Six supplied poster templates are available: Cybersecurity, Build Your Own LLM, Edge AI, two Image Processing designs, and Offline Voice Translator. You can also upload your own PNG, JPG, or WebP poster.
 
-1. Choose a supplied template.
-2. Select **Scan template & extract sections**. Tesseract.js runs OCR in the browser and finds text blocks and word bounding boxes.
+1. Choose a supplied template or upload your poster.
+2. Select **Scan poster & detect text**. Tesseract.js runs OCR in the browser and finds text blocks and word bounding boxes. The scanner scales small images up (up to 2×) and large images down (to a maximum side of about 2,400 pixels) for OCR, then maps both detected text rectangles and word boxes back to the original image coordinates.
 3. Select a detected block from the list or click its highlighted area on the poster. You can also focus the poster preview and use the arrow keys to move between detected sections, then press Enter to edit the selected section.
 4. The editor uses OpenCV.js in the browser to identify lettering pixels and apply Telea inpainting to reconstruct the background.
 5. Replace the extracted wording, adjust font size, colour, alignment, position, and edge feathering.
 6. Repeat for other sections, preview the poster, and download the PNG.
 
-The original template image is not sent to a paid image API. OCR and inpainting run in the visitor's browser using open-source libraries loaded from public CDNs.
+The original poster image is not sent to a paid image API. OCR and inpainting run in the visitor's browser using open-source libraries loaded from public CDNs. OCR works best with readable, high-contrast lettering; the scanner currently uses English recognition.
 
 ### Important reconstruction limits
 
