@@ -26,7 +26,7 @@ jobs:
         run: python tests/create_e2e_fixture.py
       - name: Install Playwright
         run: |
-          npm install --no-save playwright
+          npm install --no-save @playwright/test
           npx playwright install --with-deps chromium
       - name: Start static site
         run: |
