@@ -138,7 +138,7 @@ class PosterGeneratorTests(unittest.TestCase):
         app = (ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn('id="imageUpload" type="file" accept="image/png,image/jpeg,image/webp"', html)
         self.assertIn("templateImages.uploaded=img", app)
-        self.assertIn("Tesseract.recognize(img,'eng'", app)
+        self.assertIn("Tesseract.recognize(ocrCanvas,'eng'", app)
         self.assertIn("const ocrScale=Math.min(2,2400/Math.max(img.naturalWidth,img.naturalHeight))", app)
         self.assertIn("ocrCanvas.getContext('2d',{willReadFrequently:true}).drawImage", app)
         self.assertIn("word.bbox.x0/ocrScale", app)
