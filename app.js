@@ -379,20 +379,25 @@ $('scanTemplate').addEventListener('click',async()=>{
  if(key==='custom'){ $('scanStatus').textContent='Upload an image or choose a supplied template before scanning.';return;}
  if(!img){$('scanStatus').textContent='Template image is still loading. Please try again in a moment.';return;}
  if(!window.Tesseract){$('scanStatus').textContent='Text scanner library did not load. Check your internet connection and reload the page.';return;}
- const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning template…';templateScanCompleted=false;detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
+ const button=$('scanTemplate');button.disabled=true;button.textContent='Scanning poster…';templateScanCompleted=false;detectedSections=[];activeDetectedSection=-1;renderDetectedSections();
  try{
-  $('scanStatus').textContent='Reading the template and locating text blocks…';
-  const result=await Tesseract.recognize(img,'eng',{logger:m=>{if(m.status==='recognizing text')$('scanStatus').textContent='Scanning text: '+Math.round((m.progress||0)*100)+'%';}});
+  $('scanStatus').textContent='Preparing poster image and locating text blocks…';
+  const ocrScale=Math.min(2,2400/Math.max(img.naturalWidth,img.naturalHeight));
+  const ocrCanvas=document.createElement('canvas');
+  ocrCanvas.width=Math.max(1,Math.round(img.naturalWidth*ocrScale));
+  ocrCanvas.height=Math.max(1,Math.round(img.naturalHeight*ocrScale));
+  ocrCanvas.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,ocrCanvas.width,ocrCanvas.height);
+  const result=await Tesseract.recognize(ocrCanvas,'eng',{logger:m=>{if(m.status==='recognizing text')$('scanStatus').textContent='Scanning poster text: '+Math.round((m.progress||0)*100)+'%';}});
   const paragraphs=(result.data.paragraphs||[]).map((paragraph,i)=>{
    const lines=(paragraph.lines||[]).filter(line=>(line.text||'').trim());
    if(!lines.length)return null;
-   const boxes=lines.map(line=>line.bbox),x0=Math.min(...boxes.map(box=>box.x0)),y0=Math.min(...boxes.map(box=>box.y0)),x1=Math.max(...boxes.map(box=>box.x1)),y1=Math.max(...boxes.map(box=>box.y1));
+   const boxes=lines.map(line=>line.bbox),x0=Math.min(...boxes.map(box=>box.x0))/ocrScale,y0=Math.min(...boxes.map(box=>box.y0))/ocrScale,x1=Math.max(...boxes.map(box=>box.x1))/ocrScale,y1=Math.max(...boxes.map(box=>box.y1))/ocrScale;
    const text=lines.map(line=>(line.text||'').trim()).join('\n').trim();
    const confidence=lines.reduce((sum,line)=>sum+(Number(line.confidence)||0),0)/lines.length;
-   const words=lines.flatMap(line=>(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})));
+   const words=lines.flatMap(line=>(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0/ocrScale,y:word.bbox.y0/ocrScale,w:(word.bbox.x1-word.bbox.x0)/ocrScale,h:(word.bbox.y1-word.bbox.y0)/ocrScale})));
    return {id:'ocr-'+i,text,confidence,words,rect:{x:x0,y:y0,w:x1-x0,h:y1-y0}};
   }).filter(section=>section&&section.text.length>1&&section.rect.w>8&&section.rect.h>5);
-  const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,words:(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})),rect:{x:line.bbox.x0,y:line.bbox.y0,w:line.bbox.x1-line.bbox.x0,h:line.bbox.y1-line.bbox.y0}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
+  const fallback=(result.data.lines||[]).map((line,i)=>({id:'ocr-line-'+i,text:(line.text||'').trim(),confidence:Number(line.confidence)||0,words:(line.words||[]).filter(word=>(word.text||'').trim()).map(word=>({x:word.bbox.x0,y:word.bbox.y0,w:word.bbox.x1-word.bbox.x0,h:word.bbox.y1-word.bbox.y0})),rect:{x:line.bbox.x0/ocrScale,y:line.bbox.y0/ocrScale,w:(line.bbox.x1-line.bbox.x0)/ocrScale,h:(line.bbox.y1-line.bbox.y0)/ocrScale}})).filter(line=>line.text.length>1&&line.rect.w>8&&line.rect.h>5);
   detectedSections=(fallback.length?fallback:paragraphs).sort((a,b)=>a.rect.y-b.rect.y||a.rect.x-b.rect.x);
   templateScanCompleted=true;
   renderDetectedSections();
