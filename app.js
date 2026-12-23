@@ -367,23 +367,31 @@ function renderDetectedSections(){
 async function activateDetectedSection(index){
  const section=detectedSections[index];if(!section)return;
  activeDetectedSection=index;
- let regionIndex=templateEdit.regions.findIndex(region=>region.detectedId===section.id);
+ let regionIndex=templateEdit.regions.findIndex(region=>region.detectedId===section.id),regionToRebuild=null;
  if(regionIndex<0){
   const rect={x:Math.max(0,section.rect.x-5),y:Math.max(0,section.rect.y-5),w:Math.min(canvas.width-section.rect.x+5,section.rect.w+10),h:Math.min(canvas.height-section.rect.y+5,section.rect.h+10)};
-  $('generationStatus').textContent='Removing original lettering and rebuilding the poster background…';
-  try{await inpaintPosterSection($('template').value,section.rect,section.words||[]);}catch(error){$('generationStatus').textContent='Could not reconstruct this text background: '+(error?.message||'image inpainting unavailable')+'. Try another section or use manual background cloning.';return;}
   const color=sectionColour(rect);
-  templateEdit.regions.push({rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text,inpainted:true});
+  regionToRebuild={rect,cloneSource:null,headline:section.text,support:'',patchColor:color,textColor:'#ffffff',fontSize:String(Math.max(14,Math.round(rect.h*.62))),featherPercent:'7',textAlign:'left',offsetX:'0',offsetY:'0',detectedId:section.id,originalText:section.text,inpainted:false};
+  templateEdit.regions.push(regionToRebuild);
   regionIndex=templateEdit.regions.length-1;
- }else{
-  const region=templateEdit.regions[regionIndex];
-  $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??7;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
  }
  templateEdit.activeRegion=regionIndex;
  const region=templateEdit.regions[regionIndex];
  $('headline').value=region.headline;$('support').value=region.support;$('patchColor').value=region.patchColor;$('templateTextColor').value=region.textColor;$('templateFontSize').value=region.fontSize;$('templateFeather').value=region.featherPercent??7;$('templateTextAlign').value=region.textAlign??'left';$('templateOffsetX').value=region.offsetX??0;$('templateOffsetY').value=region.offsetY??0;
  refreshRegionSelector();renderDetectedSections();draw();
  $('generationStatus').textContent='Editing detected section '+(index+1)+'. Replace its text, adjust styling, and preview the result.';
+ if(regionToRebuild){
+  $('generationStatus').textContent='Editing detected section '+(index+1)+'. Rebuilding only its text background…';
+  setTimeout(async()=>{
+   try{
+    await inpaintPosterSection($('template').value,section.rect,section.words||[]);
+    if(templateEdit.regions.includes(regionToRebuild)){regionToRebuild.inpainted=true;draw();$('generationStatus').textContent='Background rebuilt for detected section '+(index+1)+'. Your replacement text is ready to edit.';}
+   }catch(error){
+    if(templateEdit.regions.includes(regionToRebuild)){regionToRebuild.inpainted=false;draw();}
+    $('generationStatus').textContent='Text remains editable using a sampled background cover. Detailed reconstruction was unavailable: '+(error?.message||'OpenCV inpainting failed')+'.';
+   }
+  },0);
+ }
 }
 $('scanTemplate').addEventListener('click',async()=>{
  const key=$('template').value,img=templateImages[key];
