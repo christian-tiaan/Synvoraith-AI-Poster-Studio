@@ -346,6 +346,7 @@ function renderDetectedSections(){
  if(!detectedSections.length){host.innerHTML='<p class="hint">'+(templateScanCompleted?'No readable text was found in this template. Try a clearer image or use manual selection below.':'No text sections detected yet. Scan the template to find editable text.')+'</p>';return;}
  detectedSections.forEach((section,index)=>{
   const button=document.createElement('button');button.type='button';button.className='detected-section'+(index===activeDetectedSection?' active':'');
+  button.dataset.x=String(section.rect.x);button.dataset.y=String(section.rect.y);button.dataset.width=String(section.rect.w);button.dataset.height=String(section.rect.h);
   const number=document.createElement('span');number.className='section-number';number.textContent=String(index+1).padStart(2,'0');
   const copy=document.createElement('span');copy.className='section-copy';
   const title=document.createElement('strong');title.textContent=section.text;
