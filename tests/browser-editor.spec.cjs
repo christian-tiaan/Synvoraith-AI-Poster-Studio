@@ -18,11 +18,22 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await expect(detected.first()).toContainText('INTELLIGENT WORKFLOWS');
 
   const poster = page.locator('#poster');
+  const sectionRect = await detected.first().evaluate(element => ({
+    x: Number(element.dataset.x), y: Number(element.dataset.y),
+    width: Number(element.dataset.width), height: Number(element.dataset.height)
+  }));
+  expect(sectionRect.width).toBeGreaterThan(0);
+  expect(sectionRect.height).toBeGreaterThan(0);
   await poster.scrollIntoViewIfNeeded();
   const bounds = await poster.boundingBox();
   expect(bounds).toBeTruthy();
-  // Click the known OCR text location on the poster itself, not the detected-text list.
-  await poster.click({ position: { x: bounds.width * (350 / 768), y: bounds.height * (540 / 960) } });
+  // Use OCR's exact bounds, but click the poster canvas itself (not the text list).
+  await poster.click({
+    position: {
+      x: bounds.width * ((sectionRect.x + sectionRect.width / 2) / 768),
+      y: bounds.height * ((sectionRect.y + sectionRect.height / 2) / 960)
+    }
+  });
   await expect(page.locator('#headline')).toHaveValue(/INTELLIGENT WORKFLOWS/i, { timeout: 30000 });
   await expect(page.locator('#generationStatus')).toContainText('Editing detected section', { timeout: 30000 });
   const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
