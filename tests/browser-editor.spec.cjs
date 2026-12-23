@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 
 test('upload, OCR scan, select, edit and export an uploaded poster', async ({ page }) => {
-  test.setTimeout(180000);
+  test.setTimeout(120000);
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
@@ -18,10 +18,11 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await expect(detected.first()).toContainText('INTELLIGENT WORKFLOWS');
 
   const poster = page.locator('#poster');
+  await poster.scrollIntoViewIfNeeded();
   const bounds = await poster.boundingBox();
   expect(bounds).toBeTruthy();
   // Click the known OCR text location on the poster itself, not the detected-text list.
-  await page.mouse.click(bounds.x + bounds.width * (350 / 768), bounds.y + bounds.height * (540 / 960));
+  await poster.click({ position: { x: bounds.width * (350 / 768), y: bounds.height * (540 / 960) } });
   await expect(page.locator('#headline')).toHaveValue(/INTELLIGENT WORKFLOWS/i, { timeout: 30000 });
   await expect(page.locator('#generationStatus')).toContainText('Editing detected section', { timeout: 30000 });
   const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
