@@ -399,7 +399,7 @@ $('scanTemplate').addEventListener('click',async()=>{
   draw();
   $('scanStatus').textContent=detectedSections.length?detectedSections.length+' editable text section(s) detected. Highlighted areas are now visible on the poster. Click a highlighted area or its entry to edit it.':'No readable text was detected. Try scanning again, or use manual text-area selection: open Text styling & advanced tools, choose Draw text area on poster, and drag over the lettering you want to replace.';
  }catch(error){$('scanStatus').textContent='Scan failed: '+(error?.message||'OCR could not read this image')+'. You can still use manual selection.';}
- finally{button.disabled=false;button.textContent='Scan template & extract sections';}
+ finally{button.disabled=false;button.textContent='Scan poster & detect text';}
 });
 function hashText(value){let h=2166136261;for(const ch of value)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
 function makeRng(seed){let x=seed;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}}
