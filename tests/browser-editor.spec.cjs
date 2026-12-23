@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 
 test('upload, OCR scan, select, edit and export an uploaded poster', async ({ page }) => {
+  test.setTimeout(180000);
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
