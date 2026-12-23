@@ -1,0 +1,33 @@
+const { test, expect } = require('@playwright/test');
+const path = require('path');
+
+test('upload, OCR scan, select, edit and export an uploaded poster', async ({ page }) => {
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#poster')).toBeVisible();
+  await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
+  await expect(page.locator('#template')).toHaveValue('uploaded');
+  await expect(page.locator('#imageAnalysisStatus')).toContainText('Image loaded');
+
+  await page.locator('#scanTemplate').click();
+  await expect(page.locator('#scanStatus')).toContainText('editable text section', { timeout: 120000 });
+  const detected = page.locator('#detectedSections .detected-section');
+  await expect(detected.first()).toBeVisible();
+  await expect(detected.first()).toContainText('SYNVORAITH');
+
+  await detected.first().click();
+  await expect(page.locator('#headline')).toHaveValue(/SYNVORAITH/i, { timeout: 30000 });
+  await expect(page.locator('#generationStatus')).toContainText('Editing detected section', { timeout: 30000 });
+  await page.locator('#headline').fill('POSTER EDIT VERIFIED');
+  await expect.poll(async () => page.locator('#generationStatus').innerText()).toContain('updated');
+  const canvasData = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
+  expect(canvasData.startsWith('data:image/png;base64,')).toBeTruthy();
+  expect(canvasData.length).toBeGreaterThan(10000);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\\.png$/i);
+  expect(failures).toEqual([]);
+});
