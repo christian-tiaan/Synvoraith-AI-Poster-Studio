@@ -309,13 +309,21 @@ async function waitForOpenCV(){
 async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
  const cv=await waitForOpenCV(),source=templateEditedImages[templateKey]||templateImages[templateKey];
  if(!source)throw new Error('Template image is unavailable');
- const src=cv.imread(source),gray=new cv.Mat(),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
+ const imageW=source.naturalWidth||source.width,imageH=source.naturalHeight||source.height;
+ const padding=Math.max(12,Math.round(Math.min(rect.w,rect.h)*.45));
+ const cropX=Math.max(0,Math.floor(rect.x-padding)),cropY=Math.max(0,Math.floor(rect.y-padding));
+ const cropRight=Math.min(imageW,Math.ceil(rect.x+rect.w+padding)),cropBottom=Math.min(imageH,Math.ceil(rect.y+rect.h+padding));
+ const cropW=Math.max(1,cropRight-cropX),cropH=Math.max(1,cropBottom-cropY);
+ const cropCanvas=document.createElement('canvas');cropCanvas.width=cropW;cropCanvas.height=cropH;
+ cropCanvas.getContext('2d',{willReadFrequently:true}).drawImage(source,cropX,cropY,cropW,cropH,0,0,cropW,cropH);
+ const src=cv.imread(cropCanvas),rgb=new cv.Mat(),gray=new cv.Mat(),mask=cv.Mat.zeros(src.rows,src.cols,cv.CV_8UC1),dst=new cv.Mat();
  try{
-  cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+  cv.cvtColor(src,rgb,cv.COLOR_RGBA2RGB);
+  cv.cvtColor(rgb,gray,cv.COLOR_RGB2GRAY);
   let usable=0;
   for(const box of wordBoxes){
-   const x0=Math.max(0,Math.floor(box.x-2)),y0=Math.max(0,Math.floor(box.y-2));
-   const x1=Math.min(src.cols,Math.ceil(box.x+box.w+2)),y1=Math.min(src.rows,Math.ceil(box.y+box.h+2));
+   const x0=Math.max(0,Math.floor(box.x-cropX-2)),y0=Math.max(0,Math.floor(box.y-cropY-2));
+   const x1=Math.min(src.cols,Math.ceil(box.x+box.w-cropX+2)),y1=Math.min(src.rows,Math.ceil(box.y+box.h-cropY+2));
    if(x1-x0<3||y1-y0<3)continue;
    const roi=gray.roi(new cv.Rect(x0,y0,x1-x0,y1-y0)),binary=new cv.Mat(),inverse=new cv.Mat(),target=mask.roi(new cv.Rect(x0,y0,x1-x0,y1-y0));
    try{
@@ -327,19 +335,21 @@ async function inpaintPosterSection(templateKey,rect,wordBoxes=[]){
    }finally{roi.delete();binary.delete();inverse.delete();target.delete();}
   }
   if(!usable||cv.countNonZero(mask)===0){
-   const x0=Math.max(0,Math.floor(rect.x-3)),y0=Math.max(0,Math.floor(rect.y-3));
-   const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h+3));
+   const x0=Math.max(0,Math.floor(rect.x-cropX-3)),y0=Math.max(0,Math.floor(rect.y-cropY-3));
+   const x1=Math.min(src.cols-1,Math.ceil(rect.x+rect.w-cropX+3)),y1=Math.min(src.rows-1,Math.ceil(rect.y+rect.h-cropY+3));
    cv.rectangle(mask,new cv.Point(x0,y0),new cv.Point(x1,y1),new cv.Scalar(255),-1);
   }else{
    const kernel=cv.Mat.ones(3,3,cv.CV_8U);
    try{cv.dilate(mask,mask,kernel,new cv.Point(-1,-1),2);}finally{kernel.delete();}
   }
-  cv.inpaint(src,mask,dst,Math.max(3,Math.min(7,Math.round(Math.min(rect.w,rect.h)*.045))),cv.INPAINT_TELEA);
-  const temp=document.createElement('canvas');temp.width=src.cols;temp.height=src.rows;cv.imshow(temp,dst);
-  const clean=new Image();clean.src=temp.toDataURL('image/png');
+  cv.inpaint(rgb,mask,dst,Math.max(3,Math.min(7,Math.round(Math.min(rect.w,rect.h)*.045))),cv.INPAINT_TELEA);
+  const patch=document.createElement('canvas');patch.width=src.cols;patch.height=src.rows;cv.imshow(patch,dst);
+  const composed=document.createElement('canvas');composed.width=imageW;composed.height=imageH;
+  const composedCtx=composed.getContext('2d');composedCtx.drawImage(source,0,0,imageW,imageH);composedCtx.drawImage(patch,cropX,cropY);
+  const clean=new Image();clean.src=composed.toDataURL('image/png');
   await new Promise((resolve,reject)=>{clean.onload=resolve;clean.onerror=reject;});
   templateEditedImages[templateKey]=clean;draw();
- }finally{src.delete();gray.delete();mask.delete();dst.delete();}
+ }finally{src.delete();rgb.delete();gray.delete();mask.delete();dst.delete();}
 }
 function renderDetectedSections(){
  const host=$('detectedSections');if(!host)return;host.innerHTML='';const count=$('sectionCount');if(count)count.textContent=detectedSections.length+' found';
