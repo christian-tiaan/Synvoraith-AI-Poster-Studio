@@ -144,3 +144,31 @@ test('fits long multi-line replacement copy into the selected poster section', a
   expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
+
+
+test('preserves uploaded landscape poster dimensions through PNG export', async ({ page }) => {
+  test.setTimeout(60000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-landscape-e2e.png'));
+  await expect(page.locator('#template')).toHaveValue('uploaded');
+  await expect(page.locator('#imageAnalysisStatus')).toContainText('Image loaded');
+  const dimensions = await page.locator('#poster').evaluate(canvas => ({ width: canvas.width, height: canvas.height }));
+  expect(dimensions).toEqual({ width: 1200, height: 628 });
+  await expect(page.locator('#dimensions')).toContainText('1200 × 628');
+  const exported = await page.locator('#poster').evaluate(canvas => {
+    const image = new Image();
+    return new Promise(resolve => {
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = () => resolve({ width: 0, height: 0 });
+      image.src = canvas.toDataURL('image/png');
+    });
+  });
+  expect(exported).toEqual({ width: 1200, height: 628 });
+  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+  await page.locator('#export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
+  expect(failures).toEqual([]);
+});
