@@ -22,3 +22,29 @@ landscape_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans
 landscape_draw.rounded_rectangle((55, 90, 1145, 300), radius=28, fill=(190, 75, 25))
 landscape_draw.text((95, 165), "LANDSCAPE SOURCE RESOLUTION", font=landscape_font, fill=(255, 245, 225))
 landscape.save(p.parent / "poster-landscape-e2e.png")
+
+# Square and story fixtures cover common social-media poster ratios.
+for filename, size, label in [
+    ("poster-square-e2e.png", (1080, 1080), "SQUARE SOURCE RESOLUTION"),
+    ("poster-story-e2e.png", (640, 1136), "STORY SOURCE RESOLUTION"),
+]:
+    social = Image.new("RGB", size, (26, 21, 18))
+    social_draw = ImageDraw.Draw(social)
+    social_font = ImageFont.truetype(
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        max(28, min(size) // 18),
+    )
+    margin = max(32, min(size) // 16)
+    box_height = max(110, min(size) // 4)
+    social_draw.rounded_rectangle(
+        (margin, margin, size[0] - margin, margin + box_height),
+        radius=max(16, margin // 2),
+        fill=(190, 75, 25),
+    )
+    social_draw.text(
+        (margin + 18, margin + box_height // 3),
+        label,
+        font=social_font,
+        fill=(255, 245, 225),
+    )
+    social.save(p.parent / filename)
