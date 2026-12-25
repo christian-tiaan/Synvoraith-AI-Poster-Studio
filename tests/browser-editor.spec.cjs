@@ -129,6 +129,9 @@ test('fits long multi-line replacement copy into the selected poster section', a
   }, sectionBounds);
   expect(changes.inside).toBeGreaterThan(0);
   expect(changes.outside).toBe(0);
+  await expect(page.locator('#textFitStatus')).toContainText('Text is too long');
+  await page.locator('#headline').fill('SHORT COPY FITS');
+  await expect(page.locator('#textFitStatus')).toContainText('Text fits inside');
   const exportData = await page.locator('#poster').evaluate(canvas => {
     const image = new Image();
     return new Promise(resolve => {
