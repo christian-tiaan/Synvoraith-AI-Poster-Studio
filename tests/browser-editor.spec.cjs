@@ -83,6 +83,6 @@ test('keeps text editing and PNG export usable when OpenCV cannot load', async (
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   await page.locator('#export').click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\\.png$/i);
+  expect(download.suggestedFilename()).toMatch(/\.png$/i);
   expect(failures).toEqual([]);
 });
