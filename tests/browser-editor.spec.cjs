@@ -86,3 +86,34 @@ test('keeps text editing and PNG export usable when OpenCV cannot load', async (
   expect(download.suggestedFilename()).toMatch(/\.png$/i);
   expect(failures).toEqual([]);
 });
+test('fits long multi-line replacement copy into the selected poster section', async ({ page }) => {
+  test.setTimeout(120000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
+  await page.locator('#scanTemplate').click();
+  await expect(page.locator('#scanStatus')).toContainText('editable text section', { timeout: 120000 });
+  const first = page.locator('#detectedSections .detected-section').first();
+  await expect(first).toBeVisible();
+  await first.click();
+  const longCopy = 'INTELLIGENT AUTOMATION\nTHAT SCALES WITH YOUR BUSINESS\nWITHOUT ADDING MANUAL WORK';
+  const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
+  await page.locator('#headline').fill(longCopy);
+  await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe(before);
+  await expect(page.locator('#headline')).toHaveValue(longCopy);
+  const exportData = await page.locator('#poster').evaluate(canvas => {
+    const image = new Image();
+    return new Promise(resolve => {
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight, valid: image.complete });
+      image.onerror = () => resolve({ valid: false });
+      image.src = canvas.toDataURL('image/png');
+    });
+  });
+  expect(exportData).toEqual({ width: 768, height: 960, valid: true });
+  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+  await page.locator('#export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\\.png$/i);
+  expect(failures).toEqual([]);
+});
