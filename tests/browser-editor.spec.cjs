@@ -208,3 +208,25 @@ for (const format of [
     expect(failures).toEqual([]);
   });
 }
+
+
+test('finds visual regions and exports a selected extracted image layer', async ({ page }) => {
+  test.setTimeout(60000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
+  await expect(page.locator('#template')).toHaveValue('uploaded');
+  await page.locator('#suggestVisualRegions').click();
+  const suggestions = page.locator('#visualRegionSuggestions button');
+  await expect(suggestions.first()).toBeVisible({ timeout: 15000 });
+  await suggestions.first().click();
+  await expect(page.locator('#imageLayerStatus')).toContainText('added as an independent image layer', { timeout: 15000 });
+  await expect(page.locator('#imageLayerSelect')).toBeEnabled();
+  await expect(page.locator('#imageLayerName')).not.toHaveValue('');
+  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+  await page.locator('#exportImageLayer').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename().toLowerCase()).toContain('.png');
+  expect(failures).toEqual([]);
+});
