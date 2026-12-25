@@ -60,3 +60,29 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   expect(download.suggestedFilename()).toMatch(/\.png$/i);
   expect(failures).toEqual([]);
 });
+
+test('keeps text editing and PNG export usable when OpenCV cannot load', async ({ page }) => {
+  test.setTimeout(120000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.route('https://docs.opencv.org/**', route => route.abort());
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#poster')).toBeVisible();
+  await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
+  await expect(page.locator('#template')).toHaveValue('uploaded');
+  await page.locator('#scanTemplate').click();
+  await expect(page.locator('#scanStatus')).toContainText('editable text section', { timeout: 120000 });
+
+  const detected = page.locator('#detectedSections .detected-section');
+  await expect(detected.first()).toBeVisible();
+  await detected.first().click();
+  await expect(page.locator('#generationStatus')).toContainText('sampled background cover', { timeout: 30000 });
+  await page.locator('#headline').fill('FALLBACK EDIT WORKS');
+  await expect(page.locator('#headline')).toHaveValue('FALLBACK EDIT WORKS');
+
+  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+  await page.locator('#export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\\.png$/i);
+  expect(failures).toEqual([]);
+});
