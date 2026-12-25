@@ -540,8 +540,8 @@ function draw(showGuides=true){
     templateEdit.regions.forEach((region,index)=>{
      const r=region.rect;if(!r)return;
      ctx.save();ctx.strokeStyle=index===templateEdit.activeRegion?accent:'#ffffff';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash(index===templateEdit.activeRegion?[]:[8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);
-     const tag='AREA '+(index+1)+(region.textOverflow?' · TEXT TOO LONG':'');ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
-     ctx.setLineDash([]);ctx.fillStyle=region.textOverflow?'#9b3d16':index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
+     const tag='AREA '+(index+1);ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
+     ctx.setLineDash([]);ctx.fillStyle=index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
     });
    }
    if(templateEdit.rect&&templateEdit.selecting){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
