@@ -57,7 +57,7 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   await page.locator('#export').click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\.png$/i);
+  expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
 
