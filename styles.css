@@ -211,3 +211,6 @@ canvas{box-shadow:0 20px 70px #0009}
  .canvas-wrap{flex:1;min-height:0;overflow:hidden;align-items:center}
  .canvas-wrap canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 }
+
+/* Keep advanced editing controls reachable in the compact desktop workspace. */
+@media (min-width:1100px) and (min-height:600px){.panel{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;}}
