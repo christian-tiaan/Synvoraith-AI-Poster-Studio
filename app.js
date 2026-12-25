@@ -517,6 +517,9 @@ function draw(showGuides=true){
     while((totalH>availableH||lines.length>8||supportLines.length>8)&&fs>8&&guard++<120){
      fs=Math.max(8,fs-1);ss=Math.max(7,Math.min(fs*.42,r.h*.16));totalH=layout();
     }
+    // Keep replacement copy inside its own editable area so unusually long text
+    // cannot overwrite neighbouring artwork or other detected text sections.
+    ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
     ctx.fillStyle=region.textColor||'#ffffff';ctx.font='800 '+fs+'px Arial';ctx.textBaseline='top';ctx.textAlign=align;
     let y=r.y+pad+offsetY;
     for(const line of lines){ctx.fillText(line,textX,y,maxW);y+=fs*1.08;}
