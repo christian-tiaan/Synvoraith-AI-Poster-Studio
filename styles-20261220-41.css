@@ -510,3 +510,6 @@ main{width:100%;max-width:1720px;margin:0 auto;padding:12px clamp(12px,1.6vw,28p
 }
 
 .fit-warning{color:#ffad70!important;font-weight:700}
+
+/* Keep advanced editing controls reachable in the compact desktop workspace. */
+@media (min-width:1100px) and (min-height:600px){.panel{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;}}
