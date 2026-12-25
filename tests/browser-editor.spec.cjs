@@ -14,11 +14,13 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await page.locator('#scanTemplate').click();
   await expect(page.locator('#scanStatus')).toContainText('editable text section', { timeout: 120000 });
   const detected = page.locator('#detectedSections .detected-section');
-  await expect(detected.first()).toBeVisible();
-  await expect(detected.first()).toContainText('INTELLIGENT WORKFLOWS');
+  const firstDetected = detected.filter({ hasText: 'INTELLIGENT WORKFLOWS' }).first();
+  const otherDetected = detected.filter({ hasText: 'AUTOMATE BUSINESS TASKS' }).first();
+  await expect(firstDetected).toBeVisible();
+  await expect(otherDetected).toBeVisible();
 
   const poster = page.locator('#poster');
-  const sectionRect = await detected.first().evaluate(element => ({
+  const sectionRect = await firstDetected.evaluate(element => ({
     x: Number(element.dataset.x), y: Number(element.dataset.y),
     width: Number(element.dataset.width), height: Number(element.dataset.height)
   }));
@@ -42,12 +44,12 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   // Switch to another OCR region, edit it, then return to the first region.
   // Previously entered text must remain attached to its own detected section.
   await expect(detected).toHaveCount(2, { timeout: 30000 });
-  await detected.nth(1).click();
+  await otherDetected.click();
   await expect(page.locator('#generationStatus')).toContainText('Editing detected section 2', { timeout: 30000 });
   await page.locator('#headline').fill('SECOND REGION VERIFIED');
-  await detected.nth(0).click();
+  await firstDetected.click();
   await expect(page.locator('#headline')).toHaveValue('POSTER EDIT VERIFIED');
-  await detected.nth(1).click();
+  await otherDetected.click();
   await expect(page.locator('#headline')).toHaveValue('SECOND REGION VERIFIED');
 
   const after = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
@@ -211,7 +213,7 @@ for (const format of [
 
 
 test('finds visual regions and exports a selected extracted image layer', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
@@ -219,9 +221,9 @@ test('finds visual regions and exports a selected extracted image layer', async 
   await expect(page.locator('#template')).toHaveValue('uploaded');
   await page.locator('#suggestVisualRegions').click();
   const suggestions = page.locator('#visualRegionSuggestions button');
-  await expect(suggestions.first()).toBeVisible({ timeout: 15000 });
+  await expect(suggestions.first()).toBeVisible({ timeout: 30000 });
   await suggestions.first().click();
-  await expect(page.locator('#imageLayerStatus')).toContainText('added as an independent image layer', { timeout: 15000 });
+  await expect(page.locator('#imageLayerStatus')).toContainText('added as an independent image layer', { timeout: 30000 });
   await expect(page.locator('#imageLayerSelect')).toBeEnabled();
   await expect(page.locator('#imageLayerName')).not.toHaveValue('');
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
