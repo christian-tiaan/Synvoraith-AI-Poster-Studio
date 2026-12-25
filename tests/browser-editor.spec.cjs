@@ -222,3 +222,41 @@ test('finds visual regions and exports a selected extracted image layer', async 
   expect(download.suggestedFilename().toLowerCase()).toContain('.png');
   expect(failures).toEqual([]);
 });
+
+
+test('manages image layers through rename, duplicate, visibility, rotation and removal', async ({ page }) => {
+  test.setTimeout(90000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imageLayerUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
+  await expect(page.locator('#imageLayerSelect')).toBeEnabled();
+  await expect(page.locator('#imageLayerName')).not.toHaveValue('');
+  await page.locator('#imageLayerName').fill('Original artwork');
+  await page.locator('#renameImageLayer').click();
+  await expect(page.locator('#imageLayerSelect')).toContainText('Original artwork');
+
+  await page.locator('#duplicateImageLayer').click();
+  await expect(page.locator('#imageLayerSelect option')).toHaveCount(2);
+  await expect(page.locator('#imageLayerName')).toHaveValue('Original artwork copy');
+
+  await page.locator('#imageLayerRotation').fill('35');
+  await expect(page.locator('#imageLayerRotationValue')).toHaveText('35°');
+  await page.locator('#resetImageLayerRotation').click();
+  await expect(page.locator('#imageLayerRotationValue')).toHaveText('0°');
+
+  await page.locator('#imageLayerVisible').uncheck();
+  await expect(page.locator('#imageLayerStatus')).toContainText('hidden');
+  await page.locator('#imageLayerVisible').check();
+  await expect(page.locator('#imageLayerStatus')).toContainText('visible');
+
+  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
+  await page.locator('#exportImageLayer').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename().toLowerCase()).toContain('.png');
+
+  await page.locator('#removeImageLayer').click();
+  await expect(page.locator('#imageLayerSelect')).toBeDisabled();
+  await expect(page.locator('#imageLayerStatus')).toContainText('removed');
+  expect(failures).toEqual([]);
+});
