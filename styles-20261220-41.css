@@ -508,3 +508,5 @@ main{width:100%;max-width:1720px;margin:0 auto;padding:12px clamp(12px,1.6vw,28p
  .compact-editor #headline{min-height:76px;height:76px}
  .compact-editor .bottom-actions{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 }
+
+.fit-warning{color:#ffad70!important;font-weight:700}
