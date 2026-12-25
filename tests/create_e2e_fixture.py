@@ -13,6 +13,13 @@ draw.rounded_rectangle((48, 130, 720, 300), radius=22, fill=(190, 75, 25))
 draw.text((76, 190), "INTELLIGENT WORKFLOWS", font=font, fill=(255, 255, 255))
 draw.rounded_rectangle((48, 650, 720, 820), radius=22, fill=(105, 48, 25))
 draw.text((76, 710), "AUTOMATE BUSINESS TASKS", font=font, fill=(255, 230, 190))
+
+# A separate, high-contrast illustration gives the visual-region detector
+# a real non-text object to identify and crop in the browser test.
+draw.rounded_rectangle((260, 390, 535, 590), radius=28, fill=(238, 142, 48), outline=(255, 238, 205), width=10)
+draw.ellipse((315, 420, 480, 565), fill=(42, 32, 27), outline=(255, 245, 220), width=9)
+draw.ellipse((360, 450, 435, 525), fill=(245, 190, 95))
+draw.line((280, 490, 515, 490), fill=(255, 248, 230), width=8)
 im.save(p)
 
 # A landscape fixture verifies that the editor keeps the uploaded source dimensions.
