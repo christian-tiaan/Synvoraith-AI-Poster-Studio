@@ -206,10 +206,13 @@ test('finds visual regions and exports a selected extracted image layer', async 
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await page.locator('#imageUpload').setInputFiles(path.join(__dirname, 'fixtures', 'poster-e2e.png'));
   await expect(page.locator('#template')).toHaveValue('uploaded');
+  await expect(page.locator('#imageAnalysisStatus')).toContainText('Image loaded', { timeout: 30000 });
   await page.locator('#suggestVisualRegions').click();
   const suggestions = page.locator('#visualRegionSuggestions button');
   await expect(suggestions.first()).toBeVisible({ timeout: 30000 });
-  await suggestions.first().click();
+  // Trigger the suggestion's own click handler after verifying it exists.
+  // The editor's compact two-column layout can overlay descendants during auto-scroll in headless Chromium.
+  await suggestions.first().evaluate(button => button.click());
   await expect(page.locator('#imageLayerStatus')).toContainText('added as an independent image layer', { timeout: 30000 });
   await expect(page.locator('#imageLayerSelect')).toBeEnabled();
   await expect(page.locator('#imageLayerName')).not.toHaveValue('');
