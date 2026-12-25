@@ -103,30 +103,30 @@ test('fits long multi-line replacement copy into the selected poster section', a
     x: Number(element.dataset.x), y: Number(element.dataset.y),
     width: Number(element.dataset.width), height: Number(element.dataset.height)
   }));
-  const beforePixels = await page.locator('#poster').evaluate(canvas => {
-    const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-    return { data: Array.from(data), width, height };
+  await page.locator('#poster').evaluate(canvas => {
+    window.__posterBeforePixels = new Uint8ClampedArray(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data);
   });
-  await page.locator('#poster').evaluate((canvas, pixels) => { window.__posterBeforePixels = pixels.data; }, beforePixels);
   await page.locator('#headline').fill(longCopy);
-  await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe('data:image/png;base64,' + '');
   await expect(page.locator('#headline')).toHaveValue(longCopy);
-  const outsideChanges = await page.locator('#poster').evaluate((canvas, bounds) => {
+  const changes = await page.locator('#poster').evaluate((canvas, bounds) => {
     const after = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
     const before = window.__posterBeforePixels;
-    let changed = 0;
+    let inside = 0, outside = 0;
     const left = Math.max(0, Math.floor(bounds.x - 7));
     const top = Math.max(0, Math.floor(bounds.y - 7));
     const right = Math.min(canvas.width, Math.ceil(bounds.x + bounds.width + 7));
     const bottom = Math.min(canvas.height, Math.ceil(bounds.y + bounds.height + 7));
     for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
-      if (x >= left && x < right && y >= top && y < bottom) continue;
       const i = (y * canvas.width + x) * 4;
-      if (after[i] !== before[i] || after[i + 1] !== before[i + 1] || after[i + 2] !== before[i + 2] || after[i + 3] !== before[i + 3]) changed++;
+      const differs = after[i] !== before[i] || after[i + 1] !== before[i + 1] || after[i + 2] !== before[i + 2] || after[i + 3] !== before[i + 3];
+      if (!differs) continue;
+      if (x >= left && x < right && y >= top && y < bottom) inside++;
+      else outside++;
     }
-    return changed;
+    return { inside, outside };
   }, sectionBounds);
-  expect(outsideChanges).toBe(0);
+  expect(changes.inside).toBeGreaterThan(0);
+  expect(changes.outside).toBe(0);
   const exportData = await page.locator('#poster').evaluate(canvas => {
     const image = new Image();
     return new Promise(resolve => {
