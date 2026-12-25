@@ -83,7 +83,7 @@ test('keeps text editing and PNG export usable when OpenCV cannot load', async (
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   await page.locator('#export').click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\.png$/i);
+  expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
 test('fits long multi-line replacement copy into the selected poster section', async ({ page }) => {
@@ -114,6 +114,6 @@ test('fits long multi-line replacement copy into the selected poster section', a
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   await page.locator('#export').click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/\\.png$/i);
+  expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
