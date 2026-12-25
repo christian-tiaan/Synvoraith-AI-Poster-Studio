@@ -39,6 +39,17 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
   await page.locator('#headline').fill('POSTER EDIT VERIFIED');
   await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe(before);
+  // Switch to another OCR region, edit it, then return to the first region.
+  // Previously entered text must remain attached to its own detected section.
+  await expect(detected).toHaveCount(2, { timeout: 30000 });
+  await detected.nth(1).click();
+  await expect(page.locator('#generationStatus')).toContainText('Editing detected section 2', { timeout: 30000 });
+  await page.locator('#headline').fill('SECOND REGION VERIFIED');
+  await detected.nth(0).click();
+  await expect(page.locator('#headline')).toHaveValue('POSTER EDIT VERIFIED');
+  await detected.nth(1).click();
+  await expect(page.locator('#headline')).toHaveValue('SECOND REGION VERIFIED');
+
   const after = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
   expect(after.startsWith('data:image/png;base64,')).toBeTruthy();
   expect(after.length).toBeGreaterThan(10000);
