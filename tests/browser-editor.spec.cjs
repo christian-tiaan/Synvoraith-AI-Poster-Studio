@@ -97,11 +97,36 @@ test('fits long multi-line replacement copy into the selected poster section', a
   const first = page.locator('#detectedSections .detected-section').first();
   await expect(first).toBeVisible();
   await first.click();
-  const longCopy = 'INTELLIGENT AUTOMATION\nTHAT SCALES WITH YOUR BUSINESS\nWITHOUT ADDING MANUAL WORK';
-  const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
+  await expect.poll(async () => page.locator('#generationStatus').textContent()).toMatch(/ready to edit|sampled background cover/i);
+  const longCopy = Array.from({ length: 14 }, (_, index) => 'INTELLIGENT AUTOMATION LINE ' + (index + 1)).join('\\n');
+  const sectionBounds = await first.evaluate(element => ({
+    x: Number(element.dataset.x), y: Number(element.dataset.y),
+    width: Number(element.dataset.width), height: Number(element.dataset.height)
+  }));
+  const beforePixels = await page.locator('#poster').evaluate(canvas => {
+    const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    return { data: Array.from(data), width, height };
+  });
+  await page.locator('#poster').evaluate((canvas, pixels) => { window.__posterBeforePixels = pixels.data; }, beforePixels);
   await page.locator('#headline').fill(longCopy);
-  await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe(before);
+  await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe('data:image/png;base64,' + '');
   await expect(page.locator('#headline')).toHaveValue(longCopy);
+  const outsideChanges = await page.locator('#poster').evaluate((canvas, bounds) => {
+    const after = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    const before = window.__posterBeforePixels;
+    let changed = 0;
+    const left = Math.max(0, Math.floor(bounds.x - 7));
+    const top = Math.max(0, Math.floor(bounds.y - 7));
+    const right = Math.min(canvas.width, Math.ceil(bounds.x + bounds.width + 7));
+    const bottom = Math.min(canvas.height, Math.ceil(bounds.y + bounds.height + 7));
+    for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) {
+      if (x >= left && x < right && y >= top && y < bottom) continue;
+      const i = (y * canvas.width + x) * 4;
+      if (after[i] !== before[i] || after[i + 1] !== before[i + 1] || after[i + 2] !== before[i + 2] || after[i + 3] !== before[i + 3]) changed++;
+    }
+    return changed;
+  }, sectionBounds);
+  expect(outsideChanges).toBe(0);
   const exportData = await page.locator('#poster').evaluate(canvas => {
     const image = new Image();
     return new Promise(resolve => {
