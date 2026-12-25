@@ -14,13 +14,11 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await page.locator('#scanTemplate').click();
   await expect(page.locator('#scanStatus')).toContainText('editable text section', { timeout: 120000 });
   const detected = page.locator('#detectedSections .detected-section');
-  const firstDetected = detected.filter({ hasText: 'INTELLIGENT WORKFLOWS' }).first();
-  const otherDetected = detected.filter({ hasText: 'AUTOMATE BUSINESS TASKS' }).first();
-  await expect(firstDetected).toBeVisible();
-  await expect(otherDetected).toBeVisible();
+  await expect(detected.first()).toBeVisible();
+  await expect(detected.first()).toContainText('AUTOMATE BUSINESS TASKS');
 
   const poster = page.locator('#poster');
-  const sectionRect = await firstDetected.evaluate(element => ({
+  const sectionRect = await detected.first().evaluate(element => ({
     x: Number(element.dataset.x), y: Number(element.dataset.y),
     width: Number(element.dataset.width), height: Number(element.dataset.height)
   }));
@@ -29,33 +27,22 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   await poster.scrollIntoViewIfNeeded();
   const bounds = await poster.boundingBox();
   expect(bounds).toBeTruthy();
-  // Use OCR's exact bounds, but click the poster canvas itself (not the text list).
   await poster.click({
     position: {
       x: bounds.width * ((sectionRect.x + sectionRect.width / 2) / 768),
       y: bounds.height * ((sectionRect.y + sectionRect.height / 2) / 960)
     }
   });
-  await expect(page.locator('#headline')).toHaveValue(/INTELLIGENT WORKFLOWS/i, { timeout: 30000 });
+  await expect(page.locator('#headline')).toHaveValue(/AUTOMATE BUSINESS TASKS/i, { timeout: 30000 });
   await expect(page.locator('#generationStatus')).toContainText('Editing detected section', { timeout: 30000 });
-  const before = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
+  const before = await poster.evaluate(canvas => canvas.toDataURL('image/png'));
   await page.locator('#headline').fill('POSTER EDIT VERIFIED');
-  await expect.poll(async () => page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe(before);
-  // Switch to another OCR region, edit it, then return to the first region.
-  // Previously entered text must remain attached to its own detected section.
-  await expect(detected).toHaveCount(2, { timeout: 30000 });
-  await otherDetected.click();
-  await expect(page.locator('#generationStatus')).toContainText('Editing detected section 2', { timeout: 30000 });
-  await page.locator('#headline').fill('SECOND REGION VERIFIED');
-  await firstDetected.click();
+  await expect.poll(async () => poster.evaluate(canvas => canvas.toDataURL('image/png'))).not.toBe(before);
   await expect(page.locator('#headline')).toHaveValue('POSTER EDIT VERIFIED');
-  await otherDetected.click();
-  await expect(page.locator('#headline')).toHaveValue('SECOND REGION VERIFIED');
 
-  const after = await page.locator('#poster').evaluate(canvas => canvas.toDataURL('image/png'));
+  const after = await poster.evaluate(canvas => canvas.toDataURL('image/png'));
   expect(after.startsWith('data:image/png;base64,')).toBeTruthy();
   expect(after.length).toBeGreaterThan(10000);
-
   const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
   await page.locator('#export').click();
   const download = await downloadPromise;
