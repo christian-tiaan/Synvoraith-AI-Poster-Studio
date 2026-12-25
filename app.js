@@ -505,18 +505,19 @@ function draw(showGuides=true){
     const head=(region.headline||'').trim().toUpperCase();
     const support=(region.support||'').trim();
     let fs=Math.max(8,Math.min(Number(region.fontSize)||36,r.h*.42));
-    let ss=Math.max(7,Math.min(fs*.42,r.h*.16));
+    let ss=Math.max(6,Math.min(fs*.42,r.h*.16));
     let lines=[],supportLines=[];
-    const availableH=Math.max(12,r.h-pad*2);
+    const availableH=Math.max(12,r.h-pad*2-Math.abs(offsetY));
     const layout=()=>{
      lines=head?head.split('\n').flatMap(line=>wrap(line,maxW,'800 '+fs+'px Arial')):[];
      supportLines=support?wrap(support,maxW,'400 '+ss+'px Arial'):[];
      return lines.length*fs*1.08+(lines.length&&supportLines.length?ss*.55:0)+supportLines.length*ss*1.25;
     };
     let totalH=layout(),guard=0;
-    while((totalH>availableH||lines.length>8||supportLines.length>8)&&fs>8&&guard++<120){
-     fs=Math.max(8,fs-1);ss=Math.max(7,Math.min(fs*.42,r.h*.16));totalH=layout();
+    while(totalH>availableH&&fs>8&&guard++<120){
+     fs=Math.max(8,fs-1);ss=Math.max(6,Math.min(fs*.42,r.h*.16));totalH=layout();
     }
+    region.textOverflow=totalH>availableH+0.5;
     // Keep replacement copy inside its own editable area so unusually long text
     // cannot overwrite neighbouring artwork or other detected text sections.
     ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
@@ -530,6 +531,8 @@ function draw(showGuides=true){
     ctx.restore();
    };
    templateEdit.regions.forEach(renderRegion);
+   const fitStatus=$('textFitStatus'),activeTextRegion=templateEdit.regions[templateEdit.activeRegion];
+   if(fitStatus){fitStatus.textContent=!activeTextRegion?'Select a text area to check its fit.':activeTextRegion.textOverflow?'Text is too long for this area. Shorten it, enlarge the area, or reduce supporting copy.':'Text fits inside the selected area.';fitStatus.classList.toggle('fit-warning',!!activeTextRegion?.textOverflow);}
    renderImageLayers(showGuides);
    if(showGuides&&foregroundAssistMarks.length){ctx.save();foregroundAssistMarks.filter(mark=>mark.layerIndex===activeImageLayer).forEach(mark=>{ctx.beginPath();ctx.fillStyle=mark.kind==='foreground'?'#ff9a36':'#ff4d4d';ctx.strokeStyle='#17120f';ctx.lineWidth=Math.max(1,w*.002);ctx.arc(mark.x,mark.y,Math.max(4,Math.min(w,h)*.009),0,Math.PI*2);ctx.fill();ctx.stroke();});ctx.restore();}
    if(showGuides&&lassoExtractMode&&lassoPoints.length){ctx.save();ctx.strokeStyle='#ffb04a';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash([7,5]);ctx.beginPath();const first=lassoPoints[0],last=lassoPoints[lassoPoints.length-1];ctx.moveTo((first.x+last.x)/2,(first.y+last.y)/2);lassoPoints.forEach((point,index)=>{const next=lassoPoints[(index+1)%lassoPoints.length];ctx.quadraticCurveTo(point.x,point.y,(point.x+next.x)/2,(point.y+next.y)/2);});ctx.stroke();ctx.restore();}
@@ -537,8 +540,8 @@ function draw(showGuides=true){
     templateEdit.regions.forEach((region,index)=>{
      const r=region.rect;if(!r)return;
      ctx.save();ctx.strokeStyle=index===templateEdit.activeRegion?accent:'#ffffff';ctx.lineWidth=Math.max(2,Math.min(w,h)*.003);ctx.setLineDash(index===templateEdit.activeRegion?[]:[8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);
-     const tag='AREA '+(index+1);ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
-     ctx.setLineDash([]);ctx.fillStyle=index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
+     const tag='AREA '+(index+1)+(region.textOverflow?' · TEXT TOO LONG':'');ctx.font='700 '+Math.max(11,Math.min(18,w*.018))+'px Arial';const tw=ctx.measureText(tag).width+14,th=Math.max(22,w*.028);
+     ctx.setLineDash([]);ctx.fillStyle=region.textOverflow?'#9b3d16':index===templateEdit.activeRegion?accent:'#333333';ctx.fillRect(r.x,Math.max(0,r.y-th),tw,th);ctx.fillStyle='#ffffff';ctx.textBaseline='middle';ctx.fillText(tag,r.x+7,Math.max(0,r.y-th)+th/2);ctx.restore();
     });
    }
    if(templateEdit.rect&&templateEdit.selecting){const s=templateEdit.rect;ctx.save();ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,Math.min(w,h)*.004);ctx.setLineDash([Math.max(6,w*.012),Math.max(4,w*.008)]);ctx.strokeRect(s.x,s.y,s.w,s.h);ctx.restore();}
