@@ -302,7 +302,7 @@ async function waitForOpenCV(){
  await new Promise((resolve,reject)=>{let tries=0;const timer=setInterval(async()=>{
   if(window.cv?.then){try{window.cv=await window.cv;}catch(error){clearInterval(timer);reject(new Error('OpenCV failed to initialise'));return;}}
   if(window.cv?.Mat){clearInterval(timer);resolve();}
-  else if(++tries>150){clearInterval(timer);reject(new Error('OpenCV did not finish loading'));}
+  else if(++tries>75){clearInterval(timer);reject(new Error('OpenCV did not finish loading within 15 seconds'));}
  },200);});
  return window.cv;
 }
