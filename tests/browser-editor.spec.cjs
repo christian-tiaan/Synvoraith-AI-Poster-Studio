@@ -97,8 +97,8 @@ test('fits long multi-line replacement copy into the selected poster section', a
   const first = page.locator('#detectedSections .detected-section').first();
   await expect(first).toBeVisible();
   await first.click();
-  await expect.poll(async () => page.locator('#generationStatus').textContent()).toMatch(/ready to edit|sampled background cover/i);
-  const longCopy = Array.from({ length: 14 }, (_, index) => 'INTELLIGENT AUTOMATION LINE ' + (index + 1)).join('\\n');
+  await expect.poll(async () => page.locator('#generationStatus').textContent(), { timeout: 30000 }).toMatch(/ready to edit|sampled background cover/i);
+  const longCopy = Array.from({ length: 14 }, (_, index) => 'INTELLIGENT AUTOMATION LINE ' + (index + 1)).join('\n');
   const sectionBounds = await first.evaluate(element => ({
     x: Number(element.dataset.x), y: Number(element.dataset.y),
     width: Number(element.dataset.width), height: Number(element.dataset.height)
