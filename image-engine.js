@@ -188,11 +188,11 @@
       const file = new File([blob], "synvoraith-ai-generated.png", { type: "image/png" });
       const transfer = new DataTransfer();
       transfer.items.add(file);
-      const upload = document.getElementById("imageUpload");
+      const upload = document.getElementById("imageLayerUpload");
       upload.files = transfer.files;
       upload.dispatchEvent(new Event("change", { bubbles: true }));
       document.getElementById("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
-      setStatus("Generated image sent to Poster Studio as an editable uploaded template.");
+      setStatus("Generated image added as a separate movable poster image layer. Select it, resize it, and arrange it in the poster.");
     } catch (error) {
       setStatus(`Could not transfer image to Poster Studio: ${error instanceof Error ? error.message : String(error)}`);
     }
