@@ -1,5 +1,3 @@
-import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2";
-
 (() => {
   const byId = (id) => document.getElementById(id);
   const generateButton = byId("generateAiImage");
@@ -23,6 +21,8 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
     story: [640, 1152],
   };
 
+  let DiffusionPipeline = null;
+  let Generator = null;
   let pipeline = null;
   let activeController = null;
   let imageUrl = null;
@@ -58,6 +58,12 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
       throw new Error("WebGPU is unavailable. Open this page in an up-to-date Chrome or Edge browser on a device with WebGPU-compatible graphics.");
     }
 
+    if (!DiffusionPipeline || !Generator) {
+      setStatus("Loading the open-source WebGPU engine…");
+      const library = await import("https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2");
+      DiffusionPipeline = library.DiffusionPipeline;
+      Generator = library.Generator;
+    }
     setStatus("Checking whether this device can run the model…");
     const support = await DiffusionPipeline.checkAvailability(MODEL_ID);
     if (!support.ok) throw new Error(support.reason || "This device does not meet the model's WebGPU requirements.");
