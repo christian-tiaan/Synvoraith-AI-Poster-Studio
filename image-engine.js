@@ -1,0 +1,178 @@
+import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2";
+
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const generateButton = byId("generateAiImage");
+  const stopButton = byId("stopAiImage");
+  const releaseButton = byId("releaseAiModel");
+  const promptInput = byId("imagePrompt");
+  const aspectInput = byId("imageAspect");
+  const seedInput = byId("imageSeed");
+  const status = byId("imageEngineStatus");
+  const progress = byId("imageEngineProgress");
+  const preview = byId("generatedAiImage");
+  const placeholder = byId("imagePreviewPlaceholder");
+  const download = byId("downloadAiImage");
+  const MODEL_ID = "prism-ml/bonsai-image-ternary-4B-mlx-2bit";
+  const MODEL_SIZE_BYTES = 3.9 * 1024 * 1024 * 1024;
+  const dimensions = {
+    square: [768, 768],
+    portrait: [768, 960],
+    landscape: [1024, 576],
+    story: [640, 1152],
+  };
+
+  let pipeline = null;
+  let activeController = null;
+  let imageUrl = null;
+  let busy = false;
+
+  const setStatus = (message) => { status.textContent = message; };
+  const setBusy = (value) => {
+    busy = value;
+    generateButton.disabled = value;
+    stopButton.disabled = !value;
+    releaseButton.disabled = value || !pipeline;
+  };
+  const revokePreview = () => {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = null;
+  };
+
+  async function checkStorage() {
+    if (!navigator.storage?.estimate) return;
+    const estimate = await navigator.storage.estimate();
+    if (Number.isFinite(estimate.quota) && Number.isFinite(estimate.usage)) {
+      const free = estimate.quota - estimate.usage;
+      if (free < MODEL_SIZE_BYTES * 1.15) {
+        const freeGb = (free / (1024 ** 3)).toFixed(1);
+        throw new Error(`Your browser reports only ${freeGb} GB of available storage. The model needs about 3.9 GB plus working space. Free device storage and try again.`);
+      }
+    }
+  }
+
+  async function loadPipeline() {
+    if (pipeline) return pipeline;
+    if (!navigator.gpu) {
+      throw new Error("WebGPU is unavailable. Open this page in an up-to-date Chrome or Edge browser on a device with WebGPU-compatible graphics.");
+    }
+
+    setStatus("Checking whether this device can run the model…");
+    const support = await DiffusionPipeline.checkAvailability(MODEL_ID);
+    if (!support.ok) throw new Error(support.reason || "This device does not meet the model's WebGPU requirements.");
+
+    await checkStorage();
+    progress.hidden = false;
+    progress.value = 0;
+    setStatus("Preparing the open-source image model. The first download is approximately 3.9 GB and may take time.");
+
+    pipeline = await DiffusionPipeline.from_pretrained(MODEL_ID, {
+      device_map: "cpu",
+      progress_callback: ({ component, loaded, total, phase }) => {
+        if (loaded !== undefined && total) {
+          const percent = Math.max(0, Math.min(100, Math.round((loaded / total) * 100)));
+          progress.value = percent;
+          setStatus(`Downloading ${component || "model weights"}: ${percent}%`);
+        } else if (phase === "loaded") {
+          setStatus(`Loaded ${component || "model component"}…`);
+        }
+      },
+    });
+    pipeline.enable_model_cpu_offload();
+    progress.value = 100;
+    setStatus("Image model loaded and ready. Weights may be reused from browser storage on later visits.");
+    releaseButton.disabled = false;
+    return pipeline;
+  }
+
+  async function generateImage() {
+    if (busy) return;
+    const prompt = promptInput.value.trim();
+    if (!prompt) {
+      setStatus("Enter an image description before generating.");
+      promptInput.focus();
+      return;
+    }
+
+    setBusy(true);
+    activeController = new AbortController();
+    try {
+      const pipe = await loadPipeline();
+      const [width, height] = dimensions[aspectInput.value] || dimensions.portrait;
+      const parsedSeed = Number.parseInt(seedInput.value, 10);
+      const seed = Number.isFinite(parsedSeed) ? Math.max(0, Math.min(2147483647, parsedSeed)) : 42;
+      setStatus("Generating your image on this device…");
+      progress.hidden = false;
+      progress.value = 0;
+
+      const result = await pipe({
+        prompt,
+        width,
+        height,
+        num_inference_steps: 4,
+        generator: new Generator().manual_seed(seed),
+        signal: activeController.signal,
+        progress_callback: (stage, step, total) => {
+          if (stage === "denoise" && Number.isFinite(step) && Number.isFinite(total)) {
+            progress.value = Math.round((step / total) * 100);
+            setStatus(`Generating image: step ${step} of ${total}`);
+          }
+        },
+      });
+
+      if (!result.images?.length) throw new Error("The model completed without returning an image.");
+      const blob = await result.images[0].toBlob();
+      revokePreview();
+      imageUrl = URL.createObjectURL(blob);
+      preview.src = imageUrl;
+      preview.hidden = false;
+      placeholder.hidden = true;
+      download.href = imageUrl;
+      download.hidden = false;
+      setStatus("Image generated successfully. Preview it or download the PNG.");
+      progress.value = 100;
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        setStatus("Generation stopped. The loaded model remains available for another attempt.");
+      } else {
+        setStatus(error instanceof Error ? error.message : String(error));
+      }
+    } finally {
+      activeController = null;
+      setBusy(false);
+    }
+  }
+
+  async function releaseModel() {
+    if (busy || !pipeline) return;
+    const current = pipeline;
+    pipeline = null;
+    releaseButton.disabled = true;
+    setStatus("Releasing model resources…");
+    try {
+      await current.dispose();
+      setStatus("Model released from GPU memory. Browser-cached weights can be loaded again later.");
+    } catch (error) {
+      setStatus(`Model release reported: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  generateButton.addEventListener("click", generateImage);
+  stopButton.addEventListener("click", () => {
+    if (activeController) activeController.abort();
+  });
+  releaseButton.addEventListener("click", releaseModel);
+  window.addEventListener("pagehide", () => {
+    if (activeController) activeController.abort();
+    if (pipeline) {
+      const current = pipeline;
+      pipeline = null;
+      current.dispose().catch(() => {});
+    }
+    revokePreview();
+  });
+
+  if (!navigator.gpu) {
+    setStatus("WebGPU was not detected. You can still use the poster editor; AI image generation requires a compatible browser and GPU.");
+  }
+})();
