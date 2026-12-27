@@ -24,9 +24,28 @@
 </section>
 <section class="media-tools" id="media-tools" aria-label="Creative tools">
 <a class="media-tool-card active" href="#workspace"><span class="media-tool-icon">▧</span><span class="media-tool-label">POSTER STUDIO</span><strong>Design & edit</strong><small>Templates · OCR · layers · PNG export</small><span class="tool-state">AVAILABLE</span></a>
-<button class="media-tool-card" id="openImagePromptLab" type="button"><span class="media-tool-icon">✧</span><span class="media-tool-label">IMAGE WORKFLOWS</span><strong>Prompt & compose</strong><small>Visual styles · prompt builder · poster layouts</small><span class="tool-state">AVAILABLE</span></button>
+<button class="media-tool-card" id="openImagePromptLab" type="button"><span class="media-tool-icon">✧</span><span class="media-tool-label">AI IMAGE GENERATION</span><strong>Generate images</strong><small>Text-to-image · browser GPU · private generation</small><span class="tool-state">WEBGPU MODEL</span></button>
 <article class="media-tool-card engine-card"><span class="media-tool-icon">▶</span><span class="media-tool-label">VIDEO STUDIO</span><strong>AI video creation</strong><small>Text-to-video · image-to-video · motion controls</small><span class="tool-state planned">ENGINE NOT CONNECTED</span></article>
 <article class="media-tool-card engine-card"><span class="media-tool-icon">♫</span><span class="media-tool-label">AUDIO STUDIO</span><strong>AI audio creation</strong><small>Text-to-speech · voice · sound effects</small><span class="tool-state planned">ENGINE NOT CONNECTED</span></article>
+</section>
+<section class="image-engine-panel" id="image-engine" aria-labelledby="image-engine-title">
+<div class="image-engine-heading"><div><p class="eyebrow">LOCAL AI ENGINE · WEBGPU</p><h2 id="image-engine-title">AI image generation</h2><p>Generate original images in your browser using an open-source diffusion model. No paid API key or cloud image service.</p></div><span class="engine-badge">BROWSER GPU</span></div>
+<div class="image-engine-grid">
+<div class="image-engine-controls">
+<label for="imagePrompt">Describe the image</label>
+<textarea id="imagePrompt" rows="4" maxlength="1200" placeholder="A cinematic editorial photograph of a futuristic Indian smart city at golden hour, realistic architecture, natural warm light, intricate details...">A cinematic editorial photograph of a futuristic Indian smart city at golden hour, realistic architecture, natural warm light, intricate details</textarea>
+<div class="image-engine-fields">
+<label>Image format<select id="imageAspect"><option value="square">Square · 1:1 · 768 × 768</option><option value="portrait" selected>Portrait · 4:5 · 768 × 960</option><option value="landscape">Landscape · 16:9 · 1024 × 576</option><option value="story">Story · 9:16 · 640 × 1152</option></select></label>
+<label>Random seed<input id="imageSeed" type="number" min="0" max="2147483647" value="42"></label>
+</div>
+<div class="model-disclosure"><strong>Model: Bonsai Image · FLUX.2 Klein</strong><span>Apache 2.0 · approx. 3.9 GB first download · cached by your browser when storage allows.</span><span>Requires a WebGPU-compatible browser (Chrome / Edge recommended), sufficient GPU memory and free device storage.</span></div>
+<div class="image-engine-actions"><button id="generateAiImage" type="button">Generate image</button><button id="stopAiImage" type="button" class="secondary" disabled>Stop</button><button id="releaseAiModel" type="button" class="secondary" disabled>Release GPU memory</button></div>
+<p id="imageEngineStatus" class="hint" role="status" aria-live="polite">Ready. The model downloads only after you select Generate image.</p>
+<progress id="imageEngineProgress" max="100" value="0" hidden></progress>
+</div>
+<div class="image-engine-preview"><div class="preview-placeholder" id="imagePreviewPlaceholder"><span>✧</span><strong>Your generated image appears here</strong><small>Generation runs on your device. Model weights are downloaded from Hugging Face on first use.</small></div><img id="generatedAiImage" alt="AI-generated image preview" hidden><a id="downloadAiImage" class="download-generated-image" hidden download="synvoraith-ai-image.png">Download generated image ↗</a></div>
+</div>
+<p class="engine-footnote">Privacy: prompts and generated images are processed in your browser by WebGPU. Model weights are fetched from Hugging Face. This feature does not send prompts to a Synvoraith generation server.</p>
 </section>
 <section class="workspace" id="workspace">
 <aside class="panel compact-editor">
@@ -80,5 +99,5 @@
 <section class="preview" id="preview"><div class="preview-head"><div><p class="eyebrow">LIVE DESIGN PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" tabindex="0" role="group" aria-label="Poster editor. Use the arrow keys to move between detected text sections and Enter to edit the selected section." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter" aria-describedby="scanStatus"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
-<script src="app.js?v=20261226-107" defer></script><script src="media-studio.js?v=1" defer></script>
+<script src="app.js?v=20261226-107" defer></script><script src="media-studio.js?v=2" defer></script><script type="module" src="image-engine.js?v=1"></script>
 </body></html>
