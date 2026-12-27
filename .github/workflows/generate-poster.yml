@@ -38,6 +38,7 @@ jobs:
           node --check app.js
           node --check media-studio.js
           node --check --input-type=module < image-engine.js
+          node --check --input-type=module < media-generation.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
