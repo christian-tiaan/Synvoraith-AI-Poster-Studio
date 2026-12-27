@@ -256,6 +256,10 @@ test('manages image layers through rename, duplicate, visibility, rotation and r
   expect(download.suggestedFilename().toLowerCase()).toContain('.png');
 
   await page.locator('#removeImageLayer').click();
+  await expect(page.locator('#imageLayerSelect option')).toHaveCount(1);
+  await expect(page.locator('#imageLayerSelect')).toBeEnabled();
+  await page.locator('#imageLayerSelect').selectOption('0');
+  await page.locator('#removeImageLayer').click();
   await expect(page.locator('#imageLayerSelect')).toBeDisabled();
   await expect(page.locator('#imageLayerStatus')).toContainText('removed');
   expect(failures).toEqual([]);
