@@ -9,9 +9,9 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 ## Product modules
 
 - **Poster Studio — available:** topic-based graphic composition, supplied templates, OCR-assisted text replacement, editable image layers, background cleanup tools, preview, and PNG export.
-- **AI Image Generation — implemented, hardware-dependent:** Diffusers.js loads the Apache-2.0 Bonsai Image model in the browser using WebGPU. The model download is about 3.9 GB; first use requires sufficient browser storage, GPU memory and a compatible Chrome/Edge browser. Generation is local to the device after model weights are fetched. The existing poster renderer remains a separate editable graphic-composition tool.
-- **AI Video Generation — implemented, hardware-dependent:** Wan 2.1 1.3B runs text-to-video in the browser with WebGPU and exports MP4. Preview mode uses a smaller frame size and shorter clip; standard mode is more demanding. The model download is about 6.7 GB.
-- **AI Music Generation — implemented, hardware-dependent:** ACE-Step 1.5 XL Turbo runs text-to-music with optional lyrics and exports WAV. The model download is about 10.8 GB. This is music/song generation, not text-to-speech or isolated sound-effect generation.
+- **AI Image Generation — implemented, hardware-dependent:** Diffusers.js loads the Apache-2.0 Bonsai Image model in the browser using WebGPU. The model download is about 3.9 GB; first use requires sufficient browser storage, GPU memory and a compatible Chrome/Edge browser. Generation is local to the device after model weights are fetched. Stop cancels both an active download and an active generation. The existing poster renderer remains a separate editable graphic-composition tool.
+- **AI Video Generation — implemented, hardware-dependent:** Wan 2.1 1.3B runs text-to-video in the browser with WebGPU and exports MP4. Preview mode uses a smaller frame size and shorter clip; standard mode is more demanding. The model download is about 6.7 GB. Stop cancels loading or generation.
+- **AI Music Generation — implemented, hardware-dependent:** ACE-Step 1.5 XL Turbo runs text-to-music with optional lyrics and exports WAV. The model download is about 10.8 GB. Stop cancels loading or generation. This is music/song generation, not text-to-speech or isolated sound-effect generation.
 
 The product navigation is unified. Image, video and music generation use actual open-source diffusion pipelines through Diffusers.js. They run locally in the browser after model weights are downloaded; they are not hosted cloud generation services.
 
