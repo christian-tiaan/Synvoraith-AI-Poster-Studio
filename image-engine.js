@@ -76,6 +76,7 @@
 
     pipeline = await DiffusionPipeline.from_pretrained(MODEL_ID, {
       device_map: "cpu",
+      signal: activeController?.signal,
       progress_callback: ({ component, loaded, total, phase }) => {
         if (loaded !== undefined && total) {
           const percent = Math.max(0, Math.min(100, Math.round((loaded / total) * 100)));
@@ -105,12 +106,12 @@
 
     setBusy(true);
     activeController = new AbortController();
+    stopButton.disabled = false;
     try {
       const pipe = await loadPipeline();
       const [width, height] = dimensions[aspectInput.value] || dimensions.portrait;
       const parsedSeed = Number.parseInt(seedInput.value, 10);
       const seed = Number.isFinite(parsedSeed) ? Math.max(0, Math.min(2147483647, parsedSeed)) : 42;
-      stopButton.disabled = false;
       setStatus("Generating your image on this device…");
       progress.hidden = false;
       progress.value = 0;
@@ -145,7 +146,7 @@
     } catch (error) {
       if (!pipeline) window.synvoraithMediaRuntime?.clear("image");
       if (error?.name === "AbortError") {
-        setStatus("Generation stopped. The loaded model remains available for another attempt.");
+        setStatus("Stopped. Model loading or image generation was cancelled.");
       } else {
         setStatus(error instanceof Error ? error.message : String(error));
       }
