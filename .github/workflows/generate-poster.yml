@@ -1,7 +1,7 @@
 name: Generate poster
 on:
   push:
-    branches: [main]
+    branches: [main, feature/synvoraith-media-studio]
   workflow_dispatch:
     inputs:
       prompt:
