@@ -25,8 +25,8 @@
 <section class="media-tools" id="media-tools" aria-label="Creative tools">
 <a class="media-tool-card active" href="#workspace"><span class="media-tool-icon">▧</span><span class="media-tool-label">POSTER STUDIO</span><strong>Design & edit</strong><small>Templates · OCR · layers · PNG export</small><span class="tool-state">AVAILABLE</span></a>
 <button class="media-tool-card" id="openImagePromptLab" type="button"><span class="media-tool-icon">✧</span><span class="media-tool-label">AI IMAGE GENERATION</span><strong>Generate images</strong><small>Text-to-image · browser GPU · private generation</small><span class="tool-state">WEBGPU MODEL</span></button>
-<article class="media-tool-card engine-card"><span class="media-tool-icon">▶</span><span class="media-tool-label">VIDEO STUDIO</span><strong>AI video creation</strong><small>Text-to-video · image-to-video · motion controls</small><span class="tool-state planned">ENGINE NOT CONNECTED</span></article>
-<article class="media-tool-card engine-card"><span class="media-tool-icon">♫</span><span class="media-tool-label">AUDIO STUDIO</span><strong>AI audio creation</strong><small>Text-to-speech · voice · sound effects</small><span class="tool-state planned">ENGINE NOT CONNECTED</span></article>
+<button class="media-tool-card" id="openVideoStudio" type="button"><span class="media-tool-icon">▶</span><span class="media-tool-label">AI VIDEO GENERATION</span><strong>Create video</strong><small>Text-to-video · browser GPU · MP4 export</small><span class="tool-state">WEBGPU MODEL</span></button>
+<button class="media-tool-card" id="openAudioStudio" type="button"><span class="media-tool-icon">♫</span><span class="media-tool-label">AI MUSIC GENERATION</span><strong>Create music</strong><small>Text-to-music · lyrics · WAV export</small><span class="tool-state">WEBGPU MODEL</span></button>
 </section>
 <section class="image-engine-panel" id="image-engine" aria-labelledby="image-engine-title">
 <div class="image-engine-heading"><div><p class="eyebrow">LOCAL AI ENGINE · WEBGPU</p><h2 id="image-engine-title">AI image generation</h2><p>Generate original images in your browser using an open-source diffusion model. No paid API key or cloud image service.</p></div><span class="engine-badge">BROWSER GPU</span></div>
@@ -46,6 +46,29 @@
 <div class="image-engine-preview"><div class="preview-placeholder" id="imagePreviewPlaceholder"><span>✧</span><strong>Your generated image appears here</strong><small>Generation runs on your device. Model weights are downloaded from Hugging Face on first use.</small></div><img id="generatedAiImage" alt="AI-generated image preview" hidden><div class="generated-image-actions"><a id="downloadAiImage" class="download-generated-image" hidden download="synvoraith-ai-image.png">Download generated image ↗</a><button id="useAiImageAsPoster" type="button" class="secondary" hidden>Use as poster background</button></div></div>
 </div>
 <p class="engine-footnote">Privacy: prompts and generated images are processed in your browser by WebGPU. Model weights are fetched from Hugging Face. This feature does not send prompts to a Synvoraith generation server.</p>
+</section>
+<section class="additional-engines" id="additional-engines" aria-label="Video and music generation">
+<details class="generation-panel" id="video-engine">
+<summary><span><b>AI video generation</b><small>Wan 2.1 · text-to-video · WebGPU · approximately 6.7 GB model</small></span><span class="panel-summary-tag">OPEN VIDEO STUDIO</span></summary>
+<div class="generation-panel-body">
+<label for="videoPrompt">Describe the video scene</label><textarea id="videoPrompt" rows="3" maxlength="1200">A cinematic aerial shot of a coastal Indian city at sunrise, fishing boats moving slowly across calm water, warm golden light, realistic documentary style, smooth camera movement</textarea>
+<div class="image-engine-fields"><label>Video size<select id="videoSize"><option value="preview" selected>Preview · 256 × 416 · 17 frames</option><option value="standard">Standard · 480 × 832 · 81 frames</option></select></label><label>Random seed<input id="videoSeed" type="number" min="0" max="2147483647" value="42"></label></div>
+<div class="model-disclosure"><strong>Model: Wan 2.1 T2V 1.3B · Apache 2.0</strong><span>About 6.7 GB download. High-end WebGPU hardware is recommended. Preview mode produces a short clip to reduce compute.</span></div>
+<div class="image-engine-actions"><button id="generateAiVideo" type="button">Generate video</button><button id="stopAiVideo" type="button" class="secondary" disabled>Stop</button><button id="releaseAiVideo" type="button" class="secondary" disabled>Release model</button></div>
+<p id="videoEngineStatus" class="hint" role="status" aria-live="polite">Video generation runs on your device after the model is downloaded.</p><progress id="videoEngineProgress" max="100" value="0" hidden></progress>
+<div class="media-output"><video id="generatedAiVideo" controls playsinline hidden></video><a id="downloadAiVideo" class="download-generated-image" hidden download="synvoraith-ai-video.mp4">Download MP4 ↗</a></div>
+</div></details>
+<details class="generation-panel" id="audio-engine">
+<summary><span><b>AI music generation</b><small>ACE-Step 1.5 · text-to-music · WebGPU · approximately 10.8 GB model</small></span><span class="panel-summary-tag">OPEN AUDIO STUDIO</span></summary>
+<div class="generation-panel-body">
+<label for="audioPrompt">Describe the music</label><textarea id="audioPrompt" rows="3" maxlength="1200">Uplifting cinematic electronic instrumental, warm synth pads, gentle piano melody, modern technology brand soundtrack, gradual build, polished production</textarea>
+<label for="audioLyrics">Lyrics (optional)</label><textarea id="audioLyrics" rows="3" maxlength="3000" placeholder="[Verse]&#10;Write original lyrics here&#10;&#10;[Chorus]&#10;Add a chorus"></textarea>
+<div class="image-engine-fields"><label>Duration<select id="audioDuration"><option value="15" selected>15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label><label>Random seed<input id="audioSeed" type="number" min="0" max="2147483647" value="42"></label></div>
+<div class="model-disclosure"><strong>Model: ACE-Step 1.5 XL Turbo · MIT</strong><span>About 10.8 GB download. This module generates music and songs, not speech synthesis or isolated sound effects.</span></div>
+<div class="image-engine-actions"><button id="generateAiAudio" type="button">Generate music</button><button id="stopAiAudio" type="button" class="secondary" disabled>Stop</button><button id="releaseAiAudio" type="button" class="secondary" disabled>Release model</button></div>
+<p id="audioEngineStatus" class="hint" role="status" aria-live="polite">Music generation runs on your device after the model is downloaded.</p><progress id="audioEngineProgress" max="100" value="0" hidden></progress>
+<div class="media-output"><audio id="generatedAiAudio" controls hidden></audio><a id="downloadAiAudio" class="download-generated-image" hidden download="synvoraith-ai-music.wav">Download WAV ↗</a></div>
+</div></details>
 </section>
 <section class="workspace" id="workspace">
 <aside class="panel compact-editor">
@@ -99,5 +122,5 @@
 <section class="preview" id="preview"><div class="preview-head"><div><p class="eyebrow">LIVE DESIGN PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" tabindex="0" role="group" aria-label="Poster editor. Use the arrow keys to move between detected text sections and Enter to edit the selected section." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter" aria-describedby="scanStatus"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
-<script src="app.js?v=20261226-107" defer></script><script src="media-studio.js?v=2" defer></script><script type="module" src="image-engine.js?v=1"></script>
+<script src="app.js?v=20261226-107" defer></script><script src="media-studio.js?v=3" defer></script><script src="media-runtime.js?v=1"></script><script type="module" src="image-engine.js?v=2"></script><script type="module" src="media-generation.js?v=1"></script>
 </body></html>
