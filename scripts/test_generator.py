@@ -629,5 +629,18 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn(".studio-hero", media_css)
         self.assertIn(".media-tools", media_css)
 
+    def test_poster_visual_concept_can_be_sent_to_ai_image_generation(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="sendVisualToImage"', html)
+        self.assertIn("$('sendVisualToImage').addEventListener('click'", app)
+        self.assertIn("Visual concept:", app)
+        self.assertIn("Do not render any text, letters, numbers, logos", app)
+        self.assertIn("promptField.value=visualPrompt", app)
+        self.assertIn("panel?.scrollIntoView", app)
+        self.assertIn("$('sendVisualToImage').disabled=false", app)
+        self.assertRegex(html, r"app\\.js\\?v=\\d{8}-\\d+")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
