@@ -13,6 +13,7 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
   const preview = byId("generatedAiImage");
   const placeholder = byId("imagePreviewPlaceholder");
   const download = byId("downloadAiImage");
+  const useAsPosterButton = byId("useAiImageAsPoster");
   const MODEL_ID = "prism-ml/bonsai-image-ternary-4B-mlx-2bit";
   const MODEL_SIZE_BYTES = 3.9 * 1024 * 1024 * 1024;
   const dimensions = {
@@ -129,7 +130,8 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
       placeholder.hidden = true;
       download.href = imageUrl;
       download.hidden = false;
-      setStatus("Image generated successfully. Preview it or download the PNG.");
+      useAsPosterButton.hidden = false;
+      setStatus("Image generated successfully. Preview it, download it, or send it to the poster editor.");
       progress.value = 100;
     } catch (error) {
       if (error?.name === "AbortError") {
@@ -162,6 +164,24 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
     if (activeController) activeController.abort();
   });
   releaseButton.addEventListener("click", releaseModel);
+  useAsPosterButton.addEventListener("click", async () => {
+    if (!imageUrl) return;
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], "synvoraith-ai-generated.png", { type: "image/png" });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const upload = document.getElementById("imageUpload");
+      upload.files = transfer.files;
+      upload.dispatchEvent(new Event("change", { bubbles: true }));
+      document.getElementById("workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+      setStatus("Generated image sent to Poster Studio as an editable uploaded template.");
+    } catch (error) {
+      setStatus(`Could not transfer image to Poster Studio: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+
   window.addEventListener("pagehide", () => {
     if (activeController) activeController.abort();
     if (pipeline) {
