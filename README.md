@@ -9,7 +9,7 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 ## Product modules
 
 - **Poster Studio — available:** topic-based graphic composition, supplied templates, OCR-assisted text replacement, editable image layers, background cleanup tools, preview, and PNG export.
-- **Image workflows — available:** prompt construction with 30 visual-grammar styles and a browser-rendered poster composition. The current renderer is not a trained text-to-image model; photorealistic model generation still needs a compatible generation engine.
+- **AI Image Generation — implemented, hardware-dependent:** Diffusers.js loads the Apache-2.0 Bonsai Image model in the browser using WebGPU. The model download is about 3.9 GB; first use requires sufficient browser storage, GPU memory and a compatible Chrome/Edge browser. Generation is local to the device after model weights are fetched. The existing poster renderer remains a separate editable graphic-composition tool.
 - **Video Studio — planned:** text-to-video and image-to-video generation, motion controls, preview, and MP4 export. No video model/provider is connected yet.
 - **Audio Studio — planned:** text-to-speech, voice generation, and sound-effect generation with audio export. No AI audio model/provider is connected yet.
 
@@ -18,7 +18,7 @@ The product navigation is intentionally unified, but each engine must report its
 ## Free-first integration constraints
 
 - No paid APIs, subscriptions, trials, MuAPI, or Flux dependency.
-- Prefer open-source models and browser/local execution where practical.
+- Prefer open-source models and browser/local execution where practical. The image engine uses Hugging Face Diffusers.js and the Bonsai Image model; see their model and library licenses before commercial distribution.
 - Treat hosted GPU capacity as a separate constraint: GitHub Pages is static hosting and cannot run large image, video, or audio models.
 - Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
 
@@ -30,7 +30,7 @@ The product navigation is intentionally unified, but each engine must report its
 - Export the result as a PNG.
 - No account, paid API, API key, or local server is required.
 
-The built-in poster generator creates editable graphic compositions with topic-aware motifs. It is not a trained text-to-image model and does not produce photorealistic AI imagery.
+The built-in poster generator creates editable graphic compositions with topic-aware motifs. The separate AI Image Generation module uses an actual diffusion model and requires WebGPU. The model's first download is several gigabytes; this is not a hosted or instant cloud service.
 
 ## Designer-grade visual grammar prompt builder
 
