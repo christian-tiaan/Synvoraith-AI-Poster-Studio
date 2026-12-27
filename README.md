@@ -33,6 +33,10 @@ The product navigation is unified. Image, video and music generation use actual 
 
 The built-in poster generator creates editable graphic compositions with topic-aware motifs. The separate AI Image Generation module uses an actual diffusion model and requires WebGPU. The model's first download is several gigabytes; this is not a hosted or instant cloud service.
 
+## Poster concept to AI artwork handoff
+
+After building the designer-grade prompt, select **Generate AI artwork from this concept** to send a separate visual-only prompt into the browser AI image generator. The handoff carries the poster topic, visual concept, selected design grammar, palette, and matching aspect ratio, while explicitly excluding words and logos from the generated artwork. This is intentional: image models can render typography inaccurately, so add the exact headline, supporting copy, and brand details as editable poster elements in the Poster Studio after using the generated artwork as the background.
+
 ## Designer-grade visual grammar prompt builder
 
 The **Create a poster from a topic** panel now includes 30 visual grammar styles adapted from the open-source [poster-generator-skill](https://github.com/howardz27/poster-generator-skill). Choose a style, enter the topic and exact poster copy, then select **Build designer-grade image prompt**. The builder combines the selected style's visual characteristics with a topic-specific visual concept, palette, composition, information hierarchy, aspect ratio, and verbatim-copy guardrails. Select **Copy image-generation prompt** to copy the full prompt to the clipboard. If the browser blocks clipboard access, the editor selects the prompt so you can press Ctrl+C. Paste it into an image-generation tool to render the artwork.
