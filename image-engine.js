@@ -54,6 +54,7 @@
 
   async function loadPipeline() {
     if (pipeline) return pipeline;
+    await window.synvoraithMediaRuntime?.claim("image");
     if (!navigator.gpu) {
       throw new Error("WebGPU is unavailable. Open this page in an up-to-date Chrome or Edge browser on a device with WebGPU-compatible graphics.");
     }
@@ -86,6 +87,7 @@
       },
     });
     pipeline.enable_model_cpu_offload();
+    window.synvoraithMediaRuntime?.register("image", releaseModel);
     progress.value = 100;
     setStatus("Image model loaded and ready. Weights may be reused from browser storage on later visits.");
     releaseButton.disabled = false;
@@ -153,16 +155,20 @@
   }
 
   async function releaseModel() {
-    if (busy || !pipeline) return;
+    if (busy) return false;
+    if (!pipeline) { window.synvoraithMediaRuntime?.clear("image"); return true; }
     const current = pipeline;
     pipeline = null;
+    window.synvoraithMediaRuntime?.clear("image");
     releaseButton.disabled = true;
     setStatus("Releasing model resources…");
     try {
       await current.dispose();
       setStatus("Model released from GPU memory. Browser-cached weights can be loaded again later.");
+      return true;
     } catch (error) {
       setStatus(`Model release reported: ${error instanceof Error ? error.message : String(error)}`);
+      return false;
     }
   }
 
@@ -194,6 +200,7 @@
     if (pipeline) {
       const current = pipeline;
       pipeline = null;
+      window.synvoraithMediaRuntime?.clear("image");
       current.dispose().catch(() => {});
     }
     revokePreview();
