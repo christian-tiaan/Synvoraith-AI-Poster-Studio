@@ -36,7 +36,7 @@ jobs:
       - name: Validate browser JavaScript
         run: |
           node --check app.js
-          node --check media-studio.js
+          node --check media-studio.js\n          node --check --input-type=module < image-engine.js
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
