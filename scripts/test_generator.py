@@ -559,5 +559,25 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("canvas.addEventListener('pointercancel'", app)
         self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
 
+    def test_media_studio_rebrand_and_module_navigation_are_wired(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        media_js = (ROOT / "media-studio.js").read_text(encoding="utf-8")
+        media_css = (ROOT / "styles-media-studio.css").read_text(encoding="utf-8")
+        self.assertIn("<title>Synvoraith AI Media Studio</title>", html)
+        self.assertIn('id="studio-title"', html)
+        self.assertIn('id="media-tools"', html)
+        self.assertIn('id="openImagePromptLab"', html)
+        self.assertIn('id="image-generation"', html)
+        self.assertIn('id="workspace"', html)
+        self.assertIn("VIDEO STUDIO", html)
+        self.assertIn("AUDIO STUDIO", html)
+        self.assertIn("ENGINE NOT CONNECTED", html)
+        self.assertIn('src="media-studio.js?v=1"', html)
+        self.assertIn('href="styles-media-studio.css?v=1"', html)
+        self.assertIn("promptPanel.open = true", media_js)
+        self.assertIn("scrollIntoView", media_js)
+        self.assertIn(".studio-hero", media_css)
+        self.assertIn(".media-tools", media_css)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
