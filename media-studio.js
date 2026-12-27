@@ -1,12 +1,11 @@
 (() => {
   const openButton = document.getElementById('openImagePromptLab');
-  const promptPanel = document.getElementById('image-generation');
-  if (openButton && promptPanel) {
+  const imagePanel = document.getElementById('image-engine');
+  if (openButton && imagePanel) {
     openButton.addEventListener('click', () => {
-      promptPanel.open = true;
-      promptPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const topic = document.getElementById('aiTopic');
-      if (topic) window.setTimeout(() => topic.focus({ preventScroll: true }), 350);
+      imagePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const prompt = document.getElementById('imagePrompt');
+      if (prompt) window.setTimeout(() => prompt.focus({ preventScroll: true }), 350);
     });
   }
 })();
