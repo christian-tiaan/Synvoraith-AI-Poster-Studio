@@ -60,6 +60,7 @@
     $("videoEngineStatus").textContent = "Downloading Wan 2.1 model weights (about 6.7 GB)…";
     videoPipeline = await lib.WanPipeline.from_pretrained(MODEL_VIDEO, {
       device_map: "cpu",
+      signal: videoController?.signal,
       progress_callback: ({ component, loaded, total, phase }) => {
         if (loaded !== undefined && total) {
           const percent = Math.max(0, Math.min(100, Math.round(loaded / total * 100)));
@@ -88,6 +89,7 @@
     $("audioEngineStatus").textContent = "Downloading ACE-Step 1.5 model weights (about 10.8 GB)…";
     audioPipeline = await lib.AceStepPipeline.from_pretrained(MODEL_AUDIO, {
       device_map: "cpu",
+      signal: audioController?.signal,
       progress_callback: ({ component, loaded, total, phase }) => {
         if (loaded !== undefined && total) {
           const percent = Math.max(0, Math.min(100, Math.round(loaded / total * 100)));
@@ -145,6 +147,8 @@
     const prompt = $("videoPrompt").value.trim();
     if (!prompt) { $("videoEngineStatus").textContent = "Describe the video scene first."; return; }
     setVideoBusy(true);
+    videoController = new AbortController();
+    $("stopAiVideo").disabled = false;
     try {
       const pipe = await loadVideoPipeline();
       const lib = await getLibrary();
@@ -154,8 +158,6 @@
       const frames = preview ? 17 : 81;
       const steps = preview ? 20 : 30;
       const seed = Math.max(0, Math.min(2147483647, Number.parseInt($("videoSeed").value, 10) || 42));
-      videoController = new AbortController();
-      $("stopAiVideo").disabled = false;
       $("videoEngineStatus").textContent = "Generating video on your device…";
       $("videoEngineProgress").value = 0;
       const result = await pipe({
@@ -181,7 +183,7 @@
       $("videoEngineProgress").value = 100;
     } catch (error) {
       if (!videoPipeline) window.synvoraithMediaRuntime?.clear("video");
-      $("videoEngineStatus").textContent = error?.name === "AbortError" ? "Video generation stopped." : (error instanceof Error ? error.message : String(error));
+      $("videoEngineStatus").textContent = error?.name === "AbortError" ? "Stopped. Model loading or video generation was cancelled." : (error instanceof Error ? error.message : String(error));
     } finally {
       videoController = null;
       setVideoBusy(false);
@@ -193,6 +195,8 @@
     const prompt = $("audioPrompt").value.trim();
     if (!prompt) { $("audioEngineStatus").textContent = "Describe the music first."; return; }
     setAudioBusy(true);
+    audioController = new AbortController();
+    $("stopAiAudio").disabled = false;
     try {
       const pipe = await loadAudioPipeline();
       const lib = await getLibrary();
@@ -205,8 +209,6 @@
       };
       const lyrics = $("audioLyrics").value.trim();
       if (lyrics) args.lyrics = lyrics;
-      audioController = new AbortController();
-      $("stopAiAudio").disabled = false;
       $("audioEngineStatus").textContent = "Generating music on your device…";
       $("audioEngineProgress").value = 0;
       const result = await pipe({
@@ -229,7 +231,7 @@
       $("audioEngineProgress").value = 100;
     } catch (error) {
       if (!audioPipeline) window.synvoraithMediaRuntime?.clear("audio");
-      $("audioEngineStatus").textContent = error?.name === "AbortError" ? "Music generation stopped." : (error instanceof Error ? error.message : String(error));
+      $("audioEngineStatus").textContent = error?.name === "AbortError" ? "Stopped. Model loading or music generation was cancelled." : (error instanceof Error ? error.message : String(error));
     } finally {
       audioController = null;
       setAudioBusy(false);
