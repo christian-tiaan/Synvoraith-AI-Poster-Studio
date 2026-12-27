@@ -559,6 +559,25 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("canvas.addEventListener('pointercancel'", app)
         self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
 
+    def test_webgpu_image_engine_is_available_without_paid_api(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        engine = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles-media-studio.css").read_text(encoding="utf-8")
+        self.assertIn('id="image-engine"', html)
+        self.assertIn('id="generateAiImage"', html)
+        self.assertIn('id="stopAiImage"', html)
+        self.assertIn('id="releaseAiModel"', html)
+        self.assertIn('id="generatedAiImage"', html)
+        self.assertIn('type="module" src="image-engine.js?v=1"', html)
+        self.assertIn('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', engine)
+        self.assertIn('prism-ml/bonsai-image-ternary-4B-mlx-2bit', engine)
+        self.assertIn('DiffusionPipeline.checkAvailability', engine)
+        self.assertIn('enable_model_cpu_offload', engine)
+        self.assertIn('new AbortController()', engine)
+        self.assertIn('await result.images[0].toBlob()', engine)
+        self.assertNotIn('POLLINATIONS_API_KEY', engine)
+        self.assertIn('.image-engine-panel', css)
+
     def test_media_studio_rebrand_and_module_navigation_are_wired(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         media_js = (ROOT / "media-studio.js").read_text(encoding="utf-8")
