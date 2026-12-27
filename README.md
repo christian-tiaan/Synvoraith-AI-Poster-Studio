@@ -10,17 +10,18 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 
 - **Poster Studio — available:** topic-based graphic composition, supplied templates, OCR-assisted text replacement, editable image layers, background cleanup tools, preview, and PNG export.
 - **AI Image Generation — implemented, hardware-dependent:** Diffusers.js loads the Apache-2.0 Bonsai Image model in the browser using WebGPU. The model download is about 3.9 GB; first use requires sufficient browser storage, GPU memory and a compatible Chrome/Edge browser. Generation is local to the device after model weights are fetched. The existing poster renderer remains a separate editable graphic-composition tool.
-- **Video Studio — planned:** text-to-video and image-to-video generation, motion controls, preview, and MP4 export. No video model/provider is connected yet.
-- **Audio Studio — planned:** text-to-speech, voice generation, and sound-effect generation with audio export. No AI audio model/provider is connected yet.
+- **AI Video Generation — implemented, hardware-dependent:** Wan 2.1 1.3B runs text-to-video in the browser with WebGPU and exports MP4. Preview mode uses a smaller frame size and shorter clip; standard mode is more demanding. The model download is about 6.7 GB.
+- **AI Music Generation — implemented, hardware-dependent:** ACE-Step 1.5 XL Turbo runs text-to-music with optional lyrics and exports WAV. The model download is about 10.8 GB. This is music/song generation, not text-to-speech or isolated sound-effect generation.
 
-The product navigation is intentionally unified, but each engine must report its real availability. Do not present a prompt builder or graphic renderer as a trained generative model.
+The product navigation is unified. Image, video and music generation use actual open-source diffusion pipelines through Diffusers.js. They run locally in the browser after model weights are downloaded; they are not hosted cloud generation services.
 
 ## Free-first integration constraints
 
 - No paid APIs, subscriptions, trials, MuAPI, or Flux dependency.
 - Prefer open-source models and browser/local execution where practical. The image engine uses Hugging Face Diffusers.js and the Bonsai Image model; see their model and library licenses before commercial distribution.
-- Treat hosted GPU capacity as a separate constraint: GitHub Pages is static hosting and cannot run large image, video, or audio models.
+- Treat device GPU and browser storage as hard constraints: GitHub Pages serves the app, while inference runs on the visitor's WebGPU-compatible device. First-use model downloads range from 3.9 GB to 10.8 GB. Only one large media model is kept active at a time, and the app releases it before loading another.
 - Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
+- Models and library are separately licensed. The selected image/video/music model licenses are Apache 2.0, Apache 2.0, and MIT respectively; re-check upstream model cards before commercial distribution.
 
 ## Create a poster
 
