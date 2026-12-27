@@ -43,7 +43,7 @@
 <p id="imageEngineStatus" class="hint" role="status" aria-live="polite">Ready. The model downloads only after you select Generate image.</p>
 <progress id="imageEngineProgress" max="100" value="0" hidden></progress>
 </div>
-<div class="image-engine-preview"><div class="preview-placeholder" id="imagePreviewPlaceholder"><span>✧</span><strong>Your generated image appears here</strong><small>Generation runs on your device. Model weights are downloaded from Hugging Face on first use.</small></div><img id="generatedAiImage" alt="AI-generated image preview" hidden><a id="downloadAiImage" class="download-generated-image" hidden download="synvoraith-ai-image.png">Download generated image ↗</a></div>
+<div class="image-engine-preview"><div class="preview-placeholder" id="imagePreviewPlaceholder"><span>✧</span><strong>Your generated image appears here</strong><small>Generation runs on your device. Model weights are downloaded from Hugging Face on first use.</small></div><img id="generatedAiImage" alt="AI-generated image preview" hidden><div class="generated-image-actions"><a id="downloadAiImage" class="download-generated-image" hidden download="synvoraith-ai-image.png">Download generated image ↗</a><button id="useAiImageAsPoster" type="button" class="secondary" hidden>Use as poster background</button></div></div>
 </div>
 <p class="engine-footnote">Privacy: prompts and generated images are processed in your browser by WebGPU. Model weights are fetched from Hugging Face. This feature does not send prompts to a Synvoraith generation server.</p>
 </section>
