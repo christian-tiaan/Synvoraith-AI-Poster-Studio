@@ -161,7 +161,7 @@
       $("videoEngineStatus").textContent = "Generating video on your device…";
       $("videoEngineProgress").value = 0;
       const result = await pipe({
-        prompt, height, width, num_frames: frames,
+        prompt: `${prompt}. Camera movement: ${$("videoCamera").value}.`, height, width, num_frames: frames,
         num_inference_steps: steps, guidance_scale: 5,
         generator: new lib.Generator().manual_seed(seed),
         signal: videoController.signal,
@@ -202,7 +202,8 @@
       const lib = await getLibrary();
       const seed = Math.max(0, Math.min(2147483647, Number.parseInt($("audioSeed").value, 10) || 42));
       const args = {
-        prompt,
+        prompt: `${$("audioGenre").value}. ${prompt}`,
+        bpm: Math.max(60, Math.min(180, Number.parseInt($("audioBpm").value, 10) || 110)),
         audio_duration: Number.parseInt($("audioDuration").value, 10) || 15,
         num_inference_steps: 8,
         generator: new lib.Generator().manual_seed(seed),
