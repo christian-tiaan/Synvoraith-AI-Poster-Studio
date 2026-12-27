@@ -5,6 +5,7 @@
   const releaseButton = byId("releaseAiModel");
   const promptInput = byId("imagePrompt");
   const aspectInput = byId("imageAspect");
+  const styleInput = byId("imageStyle");
   const seedInput = byId("imageSeed");
   const status = byId("imageEngineStatus");
   const progress = byId("imageEngineProgress");
@@ -117,7 +118,7 @@
       progress.value = 0;
 
       const result = await pipe({
-        prompt,
+        prompt: `${prompt}. Visual style: ${styleInput.value}.`,
         width,
         height,
         num_inference_steps: 4,
