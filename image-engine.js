@@ -143,6 +143,7 @@
       setStatus("Image generated successfully. Preview it, download it, or send it to the poster editor.");
       progress.value = 100;
     } catch (error) {
+      if (!pipeline) window.synvoraithMediaRuntime?.clear("image");
       if (error?.name === "AbortError") {
         setStatus("Generation stopped. The loaded model remains available for another attempt.");
       } else {
