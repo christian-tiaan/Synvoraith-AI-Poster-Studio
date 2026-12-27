@@ -1,10 +1,26 @@
-# Synvoraith AI Poster Studio
+# Synvoraith AI Media Studio
 
-A free, browser-based poster editor using the Synvoraith AI Labs dark and warm-accent visual identity.
+A free, browser-based creative workspace for poster creation and editing, with a unified product structure for image, video, and audio generation. The interface uses Synvoraith's dark visual identity with warm orange accents.
 
-## Live editor
+## Live Media Studio
 
 https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
+
+## Product modules
+
+- **Poster Studio — available:** topic-based graphic composition, supplied templates, OCR-assisted text replacement, editable image layers, background cleanup tools, preview, and PNG export.
+- **Image workflows — available:** prompt construction with 30 visual-grammar styles and a browser-rendered poster composition. The current renderer is not a trained text-to-image model; photorealistic model generation still needs a compatible generation engine.
+- **Video Studio — planned:** text-to-video and image-to-video generation, motion controls, preview, and MP4 export. No video model/provider is connected yet.
+- **Audio Studio — planned:** text-to-speech, voice generation, and sound-effect generation with audio export. No AI audio model/provider is connected yet.
+
+The product navigation is intentionally unified, but each engine must report its real availability. Do not present a prompt builder or graphic renderer as a trained generative model.
+
+## Free-first integration constraints
+
+- No paid APIs, subscriptions, trials, MuAPI, or Flux dependency.
+- Prefer open-source models and browser/local execution where practical.
+- Treat hosted GPU capacity as a separate constraint: GitHub Pages is static hosting and cannot run large image, video, or audio models.
+- Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
 
 ## Create a poster
 
@@ -14,7 +30,7 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 - Export the result as a PNG.
 - No account, paid API, API key, or local server is required.
 
-The built-in generator creates editable graphic compositions with topic-aware motifs. It is not a trained text-to-image model and does not produce photorealistic AI imagery.
+The built-in poster generator creates editable graphic compositions with topic-aware motifs. It is not a trained text-to-image model and does not produce photorealistic AI imagery.
 
 ## Designer-grade visual grammar prompt builder
 
