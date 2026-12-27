@@ -639,7 +639,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("promptField.value=visualPrompt", app)
         self.assertIn("panel?.scrollIntoView", app)
         self.assertIn("$('sendVisualToImage').disabled=false", app)
-        self.assertRegex(html, r"app\\.js\\?v=\\d{8}-\\d+")
+        self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
 
 
 if __name__ == "__main__":
