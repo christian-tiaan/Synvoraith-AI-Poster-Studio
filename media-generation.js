@@ -180,6 +180,7 @@
       $("videoEngineStatus").textContent = "Video generated successfully. Preview or download your MP4.";
       $("videoEngineProgress").value = 100;
     } catch (error) {
+      if (!videoPipeline) window.synvoraithMediaRuntime?.clear("video");
       $("videoEngineStatus").textContent = error?.name === "AbortError" ? "Video generation stopped." : (error instanceof Error ? error.message : String(error));
     } finally {
       videoController = null;
@@ -227,6 +228,7 @@
       $("audioEngineStatus").textContent = "Music generated successfully. Preview or download your WAV.";
       $("audioEngineProgress").value = 100;
     } catch (error) {
+      if (!audioPipeline) window.synvoraithMediaRuntime?.clear("audio");
       $("audioEngineStatus").textContent = error?.name === "AbortError" ? "Music generation stopped." : (error instanceof Error ? error.message : String(error));
     } finally {
       audioController = null;
