@@ -51,6 +51,17 @@ class PosterGeneratorTests(unittest.TestCase):
                     self.assertIn("not a trained text-to-image model", metadata["generator"])
 
 
+
+    def test_generated_image_is_added_as_an_independent_poster_layer(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        engine = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerUpload"', html)
+        self.assertIn('id="useAiImageAsPoster"', html)
+        self.assertIn("Add to poster as image layer", html)
+        self.assertIn('getElementById("imageLayerUpload")', engine)
+        self.assertIn("Generated image added as a separate movable poster image layer.", engine)
+        self.assertRegex(html, r"image-engine\\.js\\?v=4")
+
     def test_live_editor_references_all_supplied_templates_and_required_libraries(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
