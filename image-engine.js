@@ -32,7 +32,7 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
   const setBusy = (value) => {
     busy = value;
     generateButton.disabled = value;
-    stopButton.disabled = !value;
+    stopButton.disabled = true;
     releaseButton.disabled = value || !pipeline;
   };
   const revokePreview = () => {
@@ -102,6 +102,7 @@ import { DiffusionPipeline, Generator } from "https://cdn.jsdelivr.net/npm/@hugg
       const [width, height] = dimensions[aspectInput.value] || dimensions.portrait;
       const parsedSeed = Number.parseInt(seedInput.value, 10);
       const seed = Number.isFinite(parsedSeed) ? Math.max(0, Math.min(2147483647, parsedSeed)) : 42;
+      stopButton.disabled = false;
       setStatus("Generating your image on this device…");
       progress.hidden = false;
       progress.value = 0;
