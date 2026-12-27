@@ -13,7 +13,8 @@
       }
     },
     async claim(owner) {
-      if (this.owner && this.owner !== owner && this.disposer) {
+      if (this.owner && this.owner !== owner) {
+        if (!this.disposer) throw new Error("Another media model is still loading. Wait for it to finish before starting another engine.");
         const release = this.disposer;
         const released = await release();
         if (released === false) throw new Error("Finish the current media generation before loading another model.");
