@@ -576,6 +576,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("audio_duration", engine)
         self.assertIn("synvoraithMediaRuntime", engine)
         self.assertIn("new AbortController()", engine)
+        self.assertIn("signal: videoController?.signal", engine)
+        self.assertIn("signal: audioController?.signal", engine)
 
     def test_webgpu_image_engine_is_available_without_paid_api(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -588,7 +590,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="generatedAiImage"', html)
         self.assertIn('id="useAiImageAsPoster"', html)
         self.assertIn('dispatchEvent(new Event("change"', engine)
-        self.assertIn('type="module" src="image-engine.js?v=2"', html)
+        self.assertIn('type="module" src="image-engine.js?v=3"', html)
         self.assertIn('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', engine)
         self.assertIn('prism-ml/bonsai-image-ternary-4B-mlx-2bit', engine)
         self.assertIn('DiffusionPipeline.checkAvailability', engine)
