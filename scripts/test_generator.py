@@ -60,7 +60,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Add to poster as image layer", html)
         self.assertIn('getElementById("imageLayerUpload")', engine)
         self.assertIn("Generated image added as a separate movable poster image layer.", engine)
-        self.assertRegex(html, r"image-engine\\.js\\?v=4")
+        self.assertIn('type="module" src="image-engine.js?v=4"', html)
 
     def test_live_editor_references_all_supplied_templates_and_required_libraries(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -607,7 +607,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="generatedAiImage"', html)
         self.assertIn('id="useAiImageAsPoster"', html)
         self.assertIn('dispatchEvent(new Event("change"', engine)
-        self.assertIn('type="module" src="image-engine.js?v=3"', html)
+        self.assertIn('type="module" src="image-engine.js?v=4"', html)
         self.assertIn('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', engine)
         self.assertIn('prism-ml/bonsai-image-ternary-4B-mlx-2bit', engine)
         self.assertIn('DiffusionPipeline.checkAvailability', engine)
