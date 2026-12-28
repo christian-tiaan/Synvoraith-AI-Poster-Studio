@@ -223,6 +223,7 @@
       });
       if (!result.audios?.length) throw new Error("The music model returned no audio.");
       const blob = result.audios[0].toBlob();
+      if (!(blob instanceof Blob) || blob.size === 0) throw new Error("The music encoder did not return a usable WAV file.");
       if (audioUrl) URL.revokeObjectURL(audioUrl);
       audioUrl = URL.createObjectURL(blob);
       $("generatedAiAudio").src = audioUrl;
