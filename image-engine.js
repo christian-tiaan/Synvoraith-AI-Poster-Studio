@@ -213,6 +213,12 @@
       upload.dispatchEvent(new Event("change", { bubbles: true }));
 
       const topic = byId("aiTopic")?.value.trim() || "A new creative idea";
+      const posterFormat = byId("format");
+      if (posterFormat && dimensions[aspectInput.value]) {
+        posterFormat.value = aspectInput.value;
+        posterFormat.dispatchEvent(new Event("input", { bubbles: true }));
+        posterFormat.dispatchEvent(new Event("change", { bubbles: true }));
+      }
       const headline = byId("headline");
       const support = byId("support");
       const footer = byId("footer");
