@@ -30,6 +30,11 @@
 </section>
 <section class="image-engine-panel" id="image-engine" aria-labelledby="image-engine-title">
 <div class="image-engine-heading"><div><p class="eyebrow">LOCAL AI ENGINE · WEBGPU</p><h2 id="image-engine-title">AI image generation</h2><p>Generate original images in your browser using an open-source diffusion model. No paid API key or cloud image service.</p></div><span class="engine-badge">BROWSER GPU</span></div>
+<div class="device-readiness" aria-labelledby="device-readiness-title">
+  <div class="device-readiness-heading"><div><strong id="device-readiness-title">Before downloading models</strong><p>Check WebGPU access and the browser's reported storage quota. This check cannot measure available GPU memory or guarantee a model will fit.</p></div><button id="checkDeviceReadiness" type="button" class="secondary">Check device readiness</button></div>
+  <p id="deviceReadinessStatus" class="hint" role="status" aria-live="polite">Run a quick compatibility check before downloading large model files.</p>
+  <ul id="deviceReadinessResults" class="device-readiness-results" aria-live="polite"></ul>
+</div>
 <div class="image-engine-grid">
 <div class="image-engine-controls">
 <label for="imagePrompt">Describe the image</label>
@@ -39,7 +44,7 @@
 <label>Image format<select id="imageAspect"><option value="square">Square · 1:1 · 768 × 768</option><option value="portrait" selected>Portrait · 4:5 · 768 × 960</option><option value="landscape">Landscape · 1.91:1 · 1024 × 536</option><option value="story">Story · 9:16 · 640 × 1136</option></select></label>
 <label>Random seed<input id="imageSeed" type="number" min="0" max="2147483647" value="42"></label>
 </div>
-<div class="model-disclosure"><strong>Model: Bonsai Image · FLUX.2 Klein</strong><span>Apache 2.0 · approx. 3.9 GB first download · cached by your browser when storage allows.</span><span>Requires a WebGPU-compatible browser (Chrome / Edge recommended), sufficient GPU memory and free device storage.</span></div>
+<div class="model-disclosure"><strong>Model: Bonsai Image</strong><span>Apache 2.0 · approx. 3.9 GB first download · cached by your browser when storage allows.</span><span>Requires a WebGPU-compatible browser (Chrome / Edge recommended), sufficient GPU memory and free device storage.</span></div>
 <div class="image-engine-actions"><button id="generateAiImage" type="button">Generate image</button><button id="stopAiImage" type="button" class="secondary" disabled>Stop</button><button id="releaseAiModel" type="button" class="secondary" disabled>Release GPU memory</button></div>
 <p id="imageEngineStatus" class="hint" role="status" aria-live="polite">Ready. The model downloads only after you select Generate image.</p>
 <progress id="imageEngineProgress" max="100" value="0" hidden></progress>
@@ -123,5 +128,5 @@
 <section class="preview" id="preview"><div class="preview-head"><div><p class="eyebrow">LIVE DESIGN PREVIEW</p><h2>Poster canvas</h2><p class="preview-subtitle">Select a highlighted text block to edit it.</p></div><span id="dimensions">768 × 960</span></div><div class="canvas-legend"><span><i></i> Detected text block</span><span><i class="legend-active"></i> Selected section</span></div><div class="canvas-wrap"><canvas id="poster" width="768" height="960" tabindex="0" role="group" aria-label="Poster editor. Use the arrow keys to move between detected text sections and Enter to edit the selected section." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter" aria-describedby="scanStatus"></canvas></div></section>
 </section>
 </main><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script><script src="https://docs.opencv.org/4.x/opencv.js" async></script>
-<script src="app.js?v=20261227-108" defer></script><script src="media-studio.js?v=3" defer></script><script src="media-runtime.js?v=1"></script><script type="module" src="image-engine.js?v=7"></script><script type="module" src="media-generation.js?v=3"></script>
+<script src="app.js?v=20261227-108" defer></script><script src="media-studio.js?v=3" defer></script><script src="media-runtime.js?v=1"></script><script type="module" src="image-engine.js?v=7"></script><script type="module" src="media-generation.js?v=3"></script><script src="device-readiness.js?v=1" defer></script>
 </body></html>
