@@ -107,22 +107,30 @@
     return audioPipeline;
   }
 
+  let videoReleasePromise = null;
   async function releaseVideoPipeline() {
+    if (videoReleasePromise) return videoReleasePromise;
     if (videoBusy) return false;
     if (!videoPipeline) { window.synvoraithMediaRuntime?.clear("video"); return true; }
     const current = videoPipeline;
-    videoPipeline = null;
-    window.synvoraithMediaRuntime?.clear("video");
-    $("releaseAiVideo").disabled = true;
-    $("videoEngineStatus").textContent = "Releasing video model from GPU memory…";
-    try {
-      await current.dispose();
-      $("videoEngineStatus").textContent = "Video model released. Cached weights can be loaded again.";
-      return true;
-    } catch (error) {
-      $("videoEngineStatus").textContent = error instanceof Error ? error.message : String(error);
-      return false;
-    }
+    videoReleasePromise = (async () => {
+      $("releaseAiVideo").disabled = true;
+      $("videoEngineStatus").textContent = "Releasing video model from GPU memory…";
+      try {
+        await current.dispose();
+        videoPipeline = null;
+        window.synvoraithMediaRuntime?.clear("video");
+        $("videoEngineStatus").textContent = "Video model released. Cached weights can be loaded again.";
+        return true;
+      } catch (error) {
+        $("videoEngineStatus").textContent = error instanceof Error ? error.message : String(error);
+        return false;
+      } finally {
+        videoReleasePromise = null;
+        $("releaseAiVideo").disabled = videoBusy || !videoPipeline;
+      }
+    })();
+    return videoReleasePromise;
   }
   async function releaseAudioPipeline() {
     if (audioBusy) return false;
