@@ -59,6 +59,10 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("if (!(blob instanceof Blob) || blob.size === 0)", engine)
         self.assertIn('id="generatedAiVideo"', html)
         self.assertIn('id="downloadAiVideo"', html)
+        self.assertIn("const blob = result.audios[0].toBlob();", engine)
+        self.assertIn("if (!(blob instanceof Blob) || blob.size === 0)", engine)
+        self.assertIn("The music encoder did not return a usable WAV file.", engine)
+        self.assertIn('id="downloadAiAudio"', html)
         self.assertIn('src="media-generation.js?v=3"', html)
 
 
