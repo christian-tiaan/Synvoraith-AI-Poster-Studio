@@ -264,3 +264,52 @@ test('manages image layers through rename, duplicate, visibility, rotation and r
   await expect(page.locator('#imageLayerStatus')).toContainText('removed');
   expect(failures).toEqual([]);
 });
+
+test('serializes shared WebGPU ownership and waits for each model release', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    const events = [];
+    runtime.register('image', async () => {
+      events.push('image-release-start');
+      await new Promise(resolve => setTimeout(resolve, 30));
+      runtime.clear('image');
+      events.push('image-release-end');
+      return true;
+    });
+    await runtime.claim('video');
+    events.push('video-claimed');
+    runtime.register('video', async () => {
+      events.push('video-release-start');
+      await new Promise(resolve => setTimeout(resolve, 30));
+      runtime.clear('video');
+      events.push('video-release-end');
+      return true;
+    });
+    await runtime.claim('audio');
+    events.push('audio-claimed');
+    return { events, owner: runtime.owner };
+  });
+  expect(result.events).toEqual([
+    'image-release-start', 'image-release-end', 'video-claimed',
+    'video-release-start', 'video-release-end', 'audio-claimed'
+  ]);
+  expect(result.owner).toBe('audio');
+});
+
+test('does not transfer WebGPU ownership while the current model refuses release', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    runtime.register('video', async () => false);
+    let message = '';
+    try {
+      await runtime.claim('audio');
+    } catch (error) {
+      message = error.message;
+    }
+    return { owner: runtime.owner, message };
+  });
+  expect(result.owner).toBe('video');
+  expect(result.message).toContain('Finish the current media generation');
+});
