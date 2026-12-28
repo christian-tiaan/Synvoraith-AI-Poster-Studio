@@ -281,8 +281,9 @@
     if (event.persisted) return;
     if (videoController) videoController.abort();
     if (audioController) audioController.abort();
-    if (videoPipeline) { const p = videoPipeline; videoPipeline = null; p.dispose().catch(() => {}); }
-    if (audioPipeline) { const p = audioPipeline; audioPipeline = null; p.dispose().catch(() => {}); }
+    // Avoid racing model disposal against inference promises that are still
+    // unwinding from abort. The departing document's GPU context is reclaimed
+    // by the browser; explicit release remains available while the page is open.
     window.synvoraithMediaRuntime?.clear("video");
     window.synvoraithMediaRuntime?.clear("audio");
     if (videoUrl) URL.revokeObjectURL(videoUrl);
