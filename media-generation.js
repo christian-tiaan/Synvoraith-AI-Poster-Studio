@@ -173,6 +173,7 @@
       if (!result.frames?.length) throw new Error("The video model returned no frames.");
       $("videoEngineStatus").textContent = "Encoding MP4 video…";
       const blob = await lib.export_to_video(result.frames[0], undefined, 16);
+      if (!(blob instanceof Blob) || blob.size === 0) throw new Error("The video encoder did not return a usable MP4 file.");
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       videoUrl = URL.createObjectURL(blob);
       $("generatedAiVideo").src = videoUrl;
