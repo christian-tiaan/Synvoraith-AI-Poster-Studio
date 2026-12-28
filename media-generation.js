@@ -71,9 +71,10 @@
         }
       },
     });
-    videoPipeline.enable_model_cpu_offload();
+    // Keep a disposer registered even if the offload setup below fails.
     window.synvoraithMediaRuntime?.register("video", releaseVideoPipeline);
     $("releaseAiVideo").disabled = false;
+    videoPipeline.enable_model_cpu_offload();
     $("videoEngineStatus").textContent = "Wan 2.1 is loaded. Ready to generate a video.";
     return videoPipeline;
   }
@@ -100,9 +101,10 @@
         }
       },
     });
-    audioPipeline.enable_model_cpu_offload();
+    // Keep a disposer registered even if the offload setup below fails.
     window.synvoraithMediaRuntime?.register("audio", releaseAudioPipeline);
     $("releaseAiAudio").disabled = false;
+    audioPipeline.enable_model_cpu_offload();
     $("audioEngineStatus").textContent = "ACE-Step is loaded. Ready to generate music.";
     return audioPipeline;
   }
@@ -200,6 +202,7 @@
       $("videoEngineProgress").value = 100;
     } catch (error) {
       if (!videoPipeline) window.synvoraithMediaRuntime?.clear("video");
+      else $("releaseAiVideo").disabled = false;
       $("videoEngineStatus").textContent = error?.name === "AbortError" ? "Stopped. Model loading or video generation was cancelled." : (error instanceof Error ? error.message : String(error));
     } finally {
       videoController = null;
@@ -250,6 +253,7 @@
       $("audioEngineProgress").value = 100;
     } catch (error) {
       if (!audioPipeline) window.synvoraithMediaRuntime?.clear("audio");
+      else $("releaseAiAudio").disabled = false;
       $("audioEngineStatus").textContent = error?.name === "AbortError" ? "Stopped. Model loading or music generation was cancelled." : (error instanceof Error ? error.message : String(error));
     } finally {
       audioController = null;
