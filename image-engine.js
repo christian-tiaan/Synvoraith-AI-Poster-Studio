@@ -19,8 +19,8 @@
   const dimensions = {
     square: [768, 768],
     portrait: [768, 960],
-    landscape: [1024, 576],
-    story: [640, 1152],
+    landscape: [1024, 536],
+    story: [640, 1136],
   };
 
   let DiffusionPipeline = null;
