@@ -252,12 +252,10 @@
     // its model and object URLs alive so a restored page does not race disposal.
     if (event.persisted) return;
     if (activeController) activeController.abort();
-    if (pipeline) {
-      const current = pipeline;
-      pipeline = null;
-      window.synvoraithMediaRuntime?.clear("image");
-      current.dispose().catch(() => {});
-    }
+    // Do not dispose a pipeline while an inference promise may still be
+    // unwinding after abort. The document is leaving permanently, so let the
+    // browser reclaim its GPU context rather than racing an in-flight dispose.
+    window.synvoraithMediaRuntime?.clear("image");
     revokePreview();
   });
 
