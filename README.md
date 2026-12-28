@@ -23,6 +23,17 @@ The product navigation is unified. Image, video and music generation use actual 
 - Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
 - Models and library are separately licensed. The selected image/video/music model licenses are Apache 2.0, Apache 2.0, and MIT respectively; re-check upstream model cards before commercial distribution.
 
+## Upstream model licenses and attribution
+
+The currently selected upstream repositories identify these licenses:
+
+- **Image:** [Bonsai Image](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit) — Apache 2.0. Prism ML's [NOTICE](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit/blob/main/NOTICE.md) says public deployments or redistributions would be appreciated to include: “Created using Bonsai Image by Prism ML.”
+- **Video:** [Wan 2.1 T2V 1.3B Diffusers](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) — Apache 2.0.
+- **Music:** [ACE-Step 1.5 XL Turbo Diffusers](https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers) — MIT for the ACE-Step weights; its bundled Qwen3-Embedding text encoder is identified as Apache 2.0.
+- **Runtime:** [Hugging Face Diffusers.js](https://github.com/huggingface/diffusers.js) — Apache 2.0; the project notes separate MIT licensing for its GGUF decoders and IQ tables.
+
+These are upstream metadata and notices, not legal advice or a blanket clearance for every future model, adapter, asset, or use case. Keep model cards, notices, attribution, and the exact runtime version with each release; re-check them before commercial distribution or changing a model.
+
 ## Create a poster
 
 - Enter a topic, headline, supporting message, footer, and visual concept.
