@@ -216,11 +216,18 @@
       const headline = byId("headline");
       const support = byId("support");
       const footer = byId("footer");
-      if (headline && !headline.value.trim()) headline.value = topic.length > 54 ? topic.slice(0, 51).trimEnd() + "…" : topic;
-      if (support && !support.value.trim()) support.value = "Explore the idea. Understand the impact. Create what comes next.";
-      if (footer && !footer.value.trim()) footer.value = "SYNVORAITH AI  ·  MEDIA STUDIO";
+      const fillIfEmpty = (field, value) => {
+        if (!field || field.value.trim()) return;
+        field.value = value;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      fillIfEmpty(headline, topic.length > 54 ? topic.slice(0, 51).trimEnd() + "…" : topic);
+      fillIfEmpty(support, "Explore the idea. Understand the impact. Create what comes next.");
+      fillIfEmpty(footer, "SYNVORAITH AI  ·  MEDIA STUDIO");
       byId("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      byId("designPromptStatus").textContent = "Artwork added as an independent image layer and starter copy prepared. Position the artwork, then edit the headline and supporting text in Poster Studio.";
+      const statusNode = byId("designPromptStatus");
+      if (statusNode) statusNode.textContent = "Artwork added as an independent image layer and starter copy prepared. Position the artwork, then edit the headline and supporting text in Poster Studio.";
     } catch (error) {
       setStatus(`Could not prepare the editable poster: ${error instanceof Error ? error.message : String(error)}`);
     }
