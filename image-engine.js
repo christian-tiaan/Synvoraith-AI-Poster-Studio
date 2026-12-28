@@ -89,8 +89,11 @@
         }
       },
     });
-    pipeline.enable_model_cpu_offload();
+    // Register cleanup as soon as the pipeline exists. If offload setup fails,
+    // the user can still release the partially initialized model safely.
     window.synvoraithMediaRuntime?.register("image", releaseModel);
+    releaseButton.disabled = false;
+    pipeline.enable_model_cpu_offload();
     progress.value = 100;
     setStatus("Image model loaded and ready. Weights may be reused from browser storage on later visits.");
     releaseButton.disabled = false;
@@ -148,6 +151,7 @@
       progress.value = 100;
     } catch (error) {
       if (!pipeline) window.synvoraithMediaRuntime?.clear("image");
+      else releaseButton.disabled = false;
       if (error?.name === "AbortError") {
         setStatus("Stopped. Model loading or image generation was cancelled.");
       } else {
