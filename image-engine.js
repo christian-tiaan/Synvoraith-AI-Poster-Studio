@@ -13,6 +13,7 @@
   const placeholder = byId("imagePreviewPlaceholder");
   const download = byId("downloadAiImage");
   const useAsPosterButton = byId("useAiImageAsPoster");
+  const buildPosterButton = byId("buildPosterFromAiImage");
   const MODEL_ID = "prism-ml/bonsai-image-ternary-4B-mlx-2bit";
   const MODEL_SIZE_BYTES = 3.9 * 1024 * 1024 * 1024;
   const dimensions = {
@@ -142,6 +143,7 @@
       download.href = imageUrl;
       download.hidden = false;
       useAsPosterButton.hidden = false;
+      buildPosterButton.hidden = false;
       setStatus("Image generated successfully. Preview it, download it, or send it to the poster editor.");
       progress.value = 100;
     } catch (error) {
@@ -195,6 +197,32 @@
       setStatus("Generated image added as a separate movable poster image layer. Select it, resize it, and arrange it in the poster.");
     } catch (error) {
       setStatus(`Could not transfer image to Poster Studio: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
+
+  buildPosterButton.addEventListener("click", async () => {
+    if (!imageUrl) return;
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const file = new File([blob], "synvoraith-ai-artwork.png", { type: "image/png" });
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const upload = byId("imageLayerUpload");
+      upload.files = transfer.files;
+      upload.dispatchEvent(new Event("change", { bubbles: true }));
+
+      const topic = byId("aiTopic")?.value.trim() || "A new creative idea";
+      const headline = byId("headline");
+      const support = byId("support");
+      const footer = byId("footer");
+      if (headline) headline.value = topic.length > 54 ? topic.slice(0, 51).trimEnd() + "…" : topic;
+      if (support && !support.value.trim()) support.value = "Explore the idea. Understand the impact. Create what comes next.";
+      if (footer && !footer.value.trim()) footer.value = "SYNVORAITH AI  ·  MEDIA STUDIO";
+      byId("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      byId("designPromptStatus").textContent = "Artwork added as an independent image layer and starter copy prepared. Position the artwork, then edit the headline and supporting text in Poster Studio.";
+    } catch (error) {
+      setStatus(`Could not prepare the editable poster: ${error instanceof Error ? error.message : String(error)}`);
     }
   });
 
