@@ -23,6 +23,8 @@ The product navigation is unified. Image, video and music generation use actual 
 - Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
 - Models and library are separately licensed. The selected image/video/music model licenses are Apache 2.0, Apache 2.0, and MIT respectively; re-check upstream model cards before commercial distribution.
 
+- **Device readiness preflight:** the media workspace includes a browser-side WebGPU adapter and storage-quota check before users download multi-gigabyte model weights. This is advisory only: browser APIs do not expose a reliable free-GPU-memory estimate, and the model-specific `checkAvailability` check still runs immediately before loading.
+
 ## Upstream model licenses and attribution
 
 The currently selected upstream repositories identify these licenses:
