@@ -693,11 +693,14 @@ if __name__ == "__main__":
             (media, "audio", "audioPipeline"),
         ]:
             with self.subTest(owner=owner):
-                self.assertIn("await current.dispose();", source)
+                start = source.index("async function releaseModel()" if owner == "image" else f"async function release{owner.title()}Pipeline()")
+                end = source.index("\\n  }", start) + 4
+                release = source[start:end]
+                self.assertIn("await current.dispose();", release)
                 clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
-                self.assertIn(clear, source)
-                self.assertLess(source.index("await current.dispose();"), source.index(clear))
-                self.assertIn(f"{pipeline} = null;", source)
+                self.assertIn(clear, release)
+                self.assertLess(release.index("await current.dispose();"), release.index(clear))
+                self.assertIn(f"{pipeline} = null;", release)
         self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
         self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
         self.assertIn("if (modelReleasePromise) return modelReleasePromise;", image)
