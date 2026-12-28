@@ -52,6 +52,16 @@ class PosterGeneratorTests(unittest.TestCase):
 
 
 
+    def test_video_export_is_awaited_and_validated_before_preview(self):
+        engine = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("const blob = await lib.export_to_video(result.frames[0], undefined, 16);", engine)
+        self.assertIn("if (!(blob instanceof Blob) || blob.size === 0)", engine)
+        self.assertIn('id="generatedAiVideo"', html)
+        self.assertIn('id="downloadAiVideo"', html)
+        self.assertIn('src="media-generation.js?v=3"', html)
+
+
     def test_generated_image_is_added_as_an_independent_poster_layer(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         engine = (ROOT / "image-engine.js").read_text(encoding="utf-8")
