@@ -679,3 +679,11 @@ class PosterGeneratorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_media_runtime_serializes_gpu_model_claims(self):
+        runtime = (ROOT / "media-runtime.js").read_text(encoding="utf-8")
+        self.assertIn("claimQueue: Promise.resolve()", runtime)
+        self.assertIn("const result = this.claimQueue.then(claim, claim)", runtime)
+        self.assertIn("this.claimQueue = result.catch(() => {})", runtime)
+        self.assertIn("const released = await release()", runtime)
+        self.assertIn("if (released === false)", runtime)
