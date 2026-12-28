@@ -62,8 +62,8 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("Prepare editable poster with this artwork", html)
         self.assertIn("buildPosterButton.addEventListener", engine)
         self.assertIn("headline && !headline.value.trim()", engine)
-        self.assertIn('getElementById("headline")', engine)
-        self.assertIn('getElementById("imageLayerUpload")', engine)
+        self.assertIn('byId("headline")', engine)
+        self.assertIn('byId("imageLayerUpload")', engine)
         self.assertIn("Generated image added as a separate movable poster image layer.", engine)
         self.assertIn('type="module" src="image-engine.js?v=6"', html)
 
