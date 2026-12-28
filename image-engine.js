@@ -216,7 +216,7 @@
       const headline = byId("headline");
       const support = byId("support");
       const footer = byId("footer");
-      if (headline) headline.value = topic.length > 54 ? topic.slice(0, 51).trimEnd() + "…" : topic;
+      if (headline && !headline.value.trim()) headline.value = topic.length > 54 ? topic.slice(0, 51).trimEnd() + "…" : topic;
       if (support && !support.value.trim()) support.value = "Explore the idea. Understand the impact. Create what comes next.";
       if (footer && !footer.value.trim()) footer.value = "SYNVORAITH AI  ·  MEDIA STUDIO";
       byId("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
