@@ -247,7 +247,10 @@
     }
   });
 
-  window.addEventListener("pagehide", (event) => {\n    // A page entering the back-forward cache is suspended, not destroyed. Keep\n    // its model and object URLs alive so a restored page does not race disposal.\n    if (event.persisted) return;
+  window.addEventListener("pagehide", (event) => {
+    // A page entering the back-forward cache is suspended, not destroyed. Keep
+    // its model and object URLs alive so a restored page does not race disposal.
+    if (event.persisted) return;
     if (activeController) activeController.abort();
     if (pipeline) {
       const current = pipeline;
