@@ -132,22 +132,30 @@
     })();
     return videoReleasePromise;
   }
+  let audioReleasePromise = null;
   async function releaseAudioPipeline() {
+    if (audioReleasePromise) return audioReleasePromise;
     if (audioBusy) return false;
     if (!audioPipeline) { window.synvoraithMediaRuntime?.clear("audio"); return true; }
     const current = audioPipeline;
-    audioPipeline = null;
-    window.synvoraithMediaRuntime?.clear("audio");
-    $("releaseAiAudio").disabled = true;
-    $("audioEngineStatus").textContent = "Releasing music model from GPU memory…";
-    try {
-      await current.dispose();
-      $("audioEngineStatus").textContent = "Music model released. Cached weights can be loaded again.";
-      return true;
-    } catch (error) {
-      $("audioEngineStatus").textContent = error instanceof Error ? error.message : String(error);
-      return false;
-    }
+    audioReleasePromise = (async () => {
+      $("releaseAiAudio").disabled = true;
+      $("audioEngineStatus").textContent = "Releasing music model from GPU memory…";
+      try {
+        await current.dispose();
+        audioPipeline = null;
+        window.synvoraithMediaRuntime?.clear("audio");
+        $("audioEngineStatus").textContent = "Music model released. Cached weights can be loaded again.";
+        return true;
+      } catch (error) {
+        $("audioEngineStatus").textContent = error instanceof Error ? error.message : String(error);
+        return false;
+      } finally {
+        audioReleasePromise = null;
+        $("releaseAiAudio").disabled = audioBusy || !audioPipeline;
+      }
+    })();
+    return audioReleasePromise;
   }
 
   async function generateVideo() {
