@@ -77,7 +77,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('byId("headline")', engine)
         self.assertIn('byId("imageLayerUpload")', engine)
         self.assertIn("Generated image added as a separate movable poster image layer.", engine)
-        self.assertIn('type="module" src="image-engine.js?v=6"', html)
+        self.assertIn('type="module" src="image-engine.js?v=7"', html)
 
     def test_live_editor_references_all_supplied_templates_and_required_libraries(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -652,7 +652,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("ACE-Step 1.5", html)
         self.assertIn('src="media-studio.js?v=3"', html)
         self.assertIn('href="styles-media-studio.css?v=2"', html)
-        self.assertIn('type="module" src="image-engine.js?v=6"', html)
+        self.assertIn('type="module" src="image-engine.js?v=7"', html)
         self.assertIn('type="module" src="media-generation.js?v=3"', html)
         self.assertIn("imagePanel.scrollIntoView", media_js)
         self.assertIn("scrollIntoView", media_js)
