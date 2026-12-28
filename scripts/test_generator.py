@@ -651,7 +651,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('src="media-studio.js?v=3"', html)
         self.assertIn('href="styles-media-studio.css?v=2"', html)
         self.assertIn('type="module" src="image-engine.js?v=6"', html)
-        self.assertIn('type="module" src="media-generation.js?v=2"', html)
+        self.assertIn('type="module" src="media-generation.js?v=3"', html)
         self.assertIn("imagePanel.scrollIntoView", media_js)
         self.assertIn("scrollIntoView", media_js)
         self.assertIn(".studio-hero", media_css)
