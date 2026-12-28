@@ -159,22 +159,30 @@
     }
   }
 
+  let modelReleasePromise = null;
   async function releaseModel() {
+    if (modelReleasePromise) return modelReleasePromise;
     if (busy) return false;
     if (!pipeline) { window.synvoraithMediaRuntime?.clear("image"); return true; }
     const current = pipeline;
-    pipeline = null;
-    window.synvoraithMediaRuntime?.clear("image");
-    releaseButton.disabled = true;
-    setStatus("Releasing model resources…");
-    try {
-      await current.dispose();
-      setStatus("Model released from GPU memory. Browser-cached weights can be loaded again later.");
-      return true;
-    } catch (error) {
-      setStatus(`Model release reported: ${error instanceof Error ? error.message : String(error)}`);
-      return false;
-    }
+    modelReleasePromise = (async () => {
+      releaseButton.disabled = true;
+      setStatus("Releasing model resources…");
+      try {
+        await current.dispose();
+        pipeline = null;
+        window.synvoraithMediaRuntime?.clear("image");
+        setStatus("Model released from GPU memory. Browser-cached weights can be loaded again later.");
+        return true;
+      } catch (error) {
+        setStatus(`Model release reported: ${error instanceof Error ? error.message : String(error)}`);
+        return false;
+      } finally {
+        modelReleasePromise = null;
+        releaseButton.disabled = busy || !pipeline;
+      }
+    })();
+    return modelReleasePromise;
   }
 
   generateButton.addEventListener("click", generateImage);
