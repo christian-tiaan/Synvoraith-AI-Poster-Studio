@@ -313,3 +313,44 @@ test('does not transfer WebGPU ownership while the current model refuses release
   expect(result.owner).toBe('video');
   expect(result.message).toContain('Finish the current media generation');
 });
+
+test('device readiness check explains when WebGPU has no compatible adapter', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => null }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 8 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(() => window.synvoraithDeviceReadiness.check());
+  expect(result.webgpu).toBe(false);
+  await expect(page.locator('#deviceReadinessStatus')).toContainText('found a blocker');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('no compatible adapter');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('may be too low');
+});
+
+test('device readiness check reports GPU adapter and per-model storage estimates', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({ limits: { maxBufferSize: 1 } }) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 24 * 1024 ** 3, usage: 2 * 1024 ** 3 }) }
+    });
+  });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(() => window.synvoraithDeviceReadiness.check());
+  expect(result.webgpu).toBe(true);
+  expect(result.availableBytes).toBe(22 * 1024 ** 3);
+  await expect(page.locator('#deviceReadinessStatus')).toContainText('GPU adapter detected');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Image · Bonsai Image');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Video · Wan 2.1');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Music · ACE-Step 1.5');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('appears sufficient');
+});
