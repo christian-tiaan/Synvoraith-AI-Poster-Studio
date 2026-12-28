@@ -684,6 +684,24 @@ class PosterGeneratorTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
+    def test_media_engines_keep_gpu_owner_until_disposal_finishes(self):
+        image = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        media = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        for source, owner, pipeline in [
+            (image, "image", "pipeline"),
+            (media, "video", "videoPipeline"),
+            (media, "audio", "audioPipeline"),
+        ]:
+            with self.subTest(owner=owner):
+                self.assertIn("await current.dispose();", source)
+                clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
+                self.assertIn(clear, source)
+                self.assertLess(source.index("await current.dispose();"), source.index(clear))
+                self.assertIn(f"{pipeline} = null;", source)
+        self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
+        self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
+        self.assertIn("if (modelReleasePromise) return modelReleasePromise;", image)
+
     def test_media_runtime_serializes_gpu_model_claims(self):
         runtime = (ROOT / "media-runtime.js").read_text(encoding="utf-8")
         self.assertIn("claimQueue: Promise.resolve()", runtime)
