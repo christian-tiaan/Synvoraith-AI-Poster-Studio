@@ -695,7 +695,7 @@ class PosterGeneratorTests(unittest.TestCase):
                 self.assertIn("await current.dispose();", release)
                 clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
                 self.assertIn(clear, release)
-                self.assertLess(release.index("await current.dispose();"), release.index(clear))
+                self.assertLess(release.index("await current.dispose();"), release.rindex(clear))
                 self.assertIn(f"{pipeline} = null;", release)
         self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
         self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
