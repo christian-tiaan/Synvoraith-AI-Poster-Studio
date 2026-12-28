@@ -694,7 +694,7 @@ if __name__ == "__main__":
         ]:
             with self.subTest(owner=owner):
                 start = source.index("async function releaseModel()" if owner == "image" else f"async function release{owner.title()}Pipeline()")
-                end = source.index("\\n  }", start) + 4
+                end = source.index("\n  }", start) + 4
                 release = source[start:end]
                 self.assertIn("await current.dispose();", release)
                 clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
