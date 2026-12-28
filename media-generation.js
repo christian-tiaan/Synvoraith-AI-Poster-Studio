@@ -275,7 +275,10 @@
     $("audioPrompt").focus({ preventScroll: true });
   });
 
-  window.addEventListener("pagehide", (event) => {\n    // Preserve loaded engines and preview URLs when the browser suspends this\n    // page in the back-forward cache; cleanup only on a real page departure.\n    if (event.persisted) return;
+  window.addEventListener("pagehide", (event) => {
+    // Preserve loaded engines and preview URLs when the browser suspends this
+    // page in the back-forward cache; cleanup only on a real page departure.
+    if (event.persisted) return;
     if (videoController) videoController.abort();
     if (audioController) audioController.abort();
     if (videoPipeline) { const p = videoPipeline; videoPipeline = null; p.dispose().catch(() => {}); }
