@@ -61,7 +61,7 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn('id="buildPosterFromAiImage"', html)
         self.assertIn("Prepare editable poster with this artwork", html)
         self.assertIn("buildPosterButton.addEventListener", engine)
-        self.assertIn("headline && !headline.value.trim()", engine)
+        self.assertIn("if (!field || field.value.trim()) return;", engine)
         self.assertIn('field.dispatchEvent(new Event("input", { bubbles: true }))', engine)
         self.assertIn('field.dispatchEvent(new Event("change", { bubbles: true }))', engine)
         self.assertIn('byId("headline")', engine)
