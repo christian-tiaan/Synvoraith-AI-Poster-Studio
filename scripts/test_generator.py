@@ -680,34 +680,34 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("$('sendVisualToImage').disabled=false", app)
         self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
 
-def test_media_engines_keep_gpu_owner_until_disposal_finishes(self):
-    image = (ROOT / "image-engine.js").read_text(encoding="utf-8")
-    media = (ROOT / "media-generation.js").read_text(encoding="utf-8")
-    for source, owner, pipeline in [
-        (image, "image", "pipeline"),
-        (media, "video", "videoPipeline"),
-        (media, "audio", "audioPipeline"),
-    ]:
-        with self.subTest(owner=owner):
-            start = source.index("async function releaseModel()" if owner == "image" else f"async function release{owner.title()}Pipeline()")
-            end = source.index("\n  }", start) + 4
-            release = source[start:end]
-            self.assertIn("await current.dispose();", release)
-            clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
-            self.assertIn(clear, release)
-            self.assertLess(release.index("await current.dispose();"), release.index(clear))
-            self.assertIn(f"{pipeline} = null;", release)
-    self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
-    self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
-    self.assertIn("if (modelReleasePromise) return modelReleasePromise;", image)
+    def test_media_engines_keep_gpu_owner_until_disposal_finishes(self):
+        image = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        media = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        for source, owner, pipeline in [
+            (image, "image", "pipeline"),
+            (media, "video", "videoPipeline"),
+            (media, "audio", "audioPipeline"),
+        ]:
+            with self.subTest(owner=owner):
+                start = source.index("async function releaseModel()" if owner == "image" else f"async function release{owner.title()}Pipeline()")
+                end = source.index("\n  }", start) + 4
+                release = source[start:end]
+                self.assertIn("await current.dispose();", release)
+                clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
+                self.assertIn(clear, release)
+                self.assertLess(release.index("await current.dispose();"), release.index(clear))
+                self.assertIn(f"{pipeline} = null;", release)
+        self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
+        self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
+        self.assertIn("if (modelReleasePromise) return modelReleasePromise;", image)
 
-def test_media_runtime_serializes_gpu_model_claims(self):
-    runtime = (ROOT / "media-runtime.js").read_text(encoding="utf-8")
-    self.assertIn("claimQueue: Promise.resolve()", runtime)
-    self.assertIn("const result = this.claimQueue.then(claim, claim)", runtime)
-    self.assertIn("this.claimQueue = result.catch(() => {})", runtime)
-    self.assertIn("const released = await release()", runtime)
-    self.assertIn("if (released === false)", runtime)
+    def test_media_runtime_serializes_gpu_model_claims(self):
+        runtime = (ROOT / "media-runtime.js").read_text(encoding="utf-8")
+        self.assertIn("claimQueue: Promise.resolve()", runtime)
+        self.assertIn("const result = this.claimQueue.then(claim, claim)", runtime)
+        self.assertIn("this.claimQueue = result.catch(() => {})", runtime)
+        self.assertIn("const released = await release()", runtime)
+        self.assertIn("if (released === false)", runtime)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
