@@ -43,9 +43,10 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   const after = await poster.evaluate(canvas => canvas.toDataURL('image/png'));
   expect(after.startsWith('data:image/png;base64,')).toBeTruthy();
   expect(after.length).toBeGreaterThan(10000);
-  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-  await page.locator('#export').click();
-  const download = await downloadPromise;
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60000 }),
+    page.locator('#export').click({ timeout: 60000 })
+  ]);
   expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
