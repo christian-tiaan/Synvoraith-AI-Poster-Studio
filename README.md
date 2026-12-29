@@ -85,6 +85,12 @@ The repository includes a workflow named **Generate poster**. Open the Actions t
 
 The workflow validates the browser JavaScript and creates a branded graphic composition with Python and Pillow on a GitHub-hosted runner. It does not run a trained text-to-image model.
 
+## Browser end-to-end validation
+
+The **Browser editor end-to-end** workflow runs the poster editing journey and mocked image/video/music engine handoffs in headless Chromium. It also checks shared WebGPU ownership, disposal retry, device-readiness messaging, and cancellation while each engine is loading a model. These tests verify browser orchestration and UI recovery; mocked pipelines do not prove that real model weights load or generate output on a physical GPU.
+
+After a run, open its **Artifacts** section and download `browser-e2e-diagnostics-<run-id>`. The artifact contains the JUnit test report and static-server log and is retained for seven days. See [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md) for the separate physical-device test procedure.
+
 ## Deployment
 
 The site is a static GitHub Pages app. The root contains `index.html`, the versioned stylesheet referenced by the page, `app.js`, and the supplied template images. No server-side backend is required.
