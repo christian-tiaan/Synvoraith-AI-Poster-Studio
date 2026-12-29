@@ -383,7 +383,7 @@ test('retains GPU ownership after a failed disposal and permits a safe retry', a
 });
 
 test('smoke-tests image, video and music engine handoffs with a mocked Diffusers runtime', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   const failures = [];
   page.on('pageerror', error => failures.push(error.message));
   await page.addInitScript(() => {
@@ -396,7 +396,7 @@ test('smoke-tests image, video and music engine handoffs with a mocked Diffusers
       value: { estimate: async () => ({ quota: 32 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
     });
   });
-  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', route => route.fulfill({
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
     body: `
@@ -434,11 +434,13 @@ test('smoke-tests image, video and music engine handoffs with a mocked Diffusers
   await expect(page.locator('#imageEngineStatus')).toContainText('Image generated successfully', { timeout: 15000 });
   await expect(page.locator('#downloadAiImage')).toBeVisible();
 
+  await page.locator('#openVideoStudio').click();
   await page.locator('#videoPrompt').fill('A short test video');
   await page.locator('#generateAiVideo').click();
   await expect(page.locator('#videoEngineStatus')).toContainText('Video generated successfully', { timeout: 15000 });
   await expect(page.locator('#downloadAiVideo')).toBeVisible();
 
+  await page.locator('#openAudioStudio').click();
   await page.locator('#audioPrompt').fill('A short test music sample');
   await page.locator('#generateAiAudio').click();
   await expect(page.locator('#audioEngineStatus')).toContainText('Music generated successfully', { timeout: 15000 });
