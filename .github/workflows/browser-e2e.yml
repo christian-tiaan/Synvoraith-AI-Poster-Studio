@@ -1,7 +1,7 @@
 name: Browser editor end-to-end
 on:
   push:
-    branches: [main, feature/synvoraith-media-studio]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
