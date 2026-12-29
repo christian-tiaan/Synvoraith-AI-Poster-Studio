@@ -459,8 +459,11 @@ test('smoke-tests image, video and music engine handoffs with a mocked Diffusers
     contentType: 'application/javascript',
     body: `
       const makePipeline = (kind) => {
-        const pipeline = async () => {
-          if (kind === 'image') return { images: [{ toBlob: async () => new Blob(['image'], { type: 'image/png' }) }] };
+        const pipeline = async (args = {}) => {
+          if (kind === 'image') {
+            window.__synvoraithImageArgs = { width: args.width, height: args.height };
+            return { images: [{ toBlob: async () => new Blob(['image'], { type: 'image/png' }) }] };
+          }
           if (kind === 'video') return { frames: [[]] };
           return { audios: [{ toBlob: () => new Blob(['audio'], { type: 'audio/wav' }) }] };
         };
@@ -491,6 +494,17 @@ test('smoke-tests image, video and music engine handoffs with a mocked Diffusers
   await page.locator('#generateAiImage').click();
   await expect(page.locator('#imageEngineStatus')).toContainText('Image generated successfully', { timeout: 15000 });
   await expect(page.locator('#downloadAiImage')).toBeVisible();
+
+  for (const [format, expected] of [
+    ['landscape', { width: 1024, height: 544 }],
+    ['story', { width: 640, height: 1152 }]
+  ]) {
+    await page.locator('#imageAspect').selectOption(format);
+    await page.locator('#generateAiImage').click();
+    await expect.poll(() => page.evaluate(() => window.__synvoraithImageArgs)).toEqual(expected);
+    expect(expected.width % 32).toBe(0);
+    expect(expected.height % 32).toBe(0);
+  }
 
   await page.locator('#openVideoStudio').click();
   await page.locator('#videoPrompt').fill('A short test video');
