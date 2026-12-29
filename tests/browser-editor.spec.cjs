@@ -354,3 +354,30 @@ test('device readiness check reports GPU adapter and per-model storage estimates
   await expect(page.locator('#deviceReadinessResults')).toContainText('Music · ACE-Step 1.5');
   await expect(page.locator('#deviceReadinessResults')).toContainText('appears sufficient');
 });
+
+test('retains GPU ownership after a failed disposal and permits a safe retry', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    let attempts = 0;
+    runtime.register('image', async () => {
+      attempts += 1;
+      if (attempts === 1) return false;
+      runtime.clear('image');
+      return true;
+    });
+    let firstError = '';
+    try {
+      await runtime.claim('video');
+    } catch (error) {
+      firstError = error.message;
+    }
+    const ownerAfterFailure = runtime.owner;
+    await runtime.claim('video');
+    return { attempts, firstError, ownerAfterFailure, finalOwner: runtime.owner };
+  });
+  expect(result.attempts).toBe(2);
+  expect(result.firstError).toContain('Finish the current media generation');
+  expect(result.ownerAfterFailure).toBe('image');
+  expect(result.finalOwner).toBe('video');
+});
