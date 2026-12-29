@@ -521,3 +521,41 @@ test('smoke-tests image, video and music engine handoffs with a mocked Diffusers
   await expect.poll(() => page.evaluate(() => window.synvoraithMediaRuntime.owner)).toBe('audio');
   expect(failures).toEqual([]);
 });
+
+
+test('rejects an empty image export blob instead of showing a broken preview', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 16 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() {
+          const pipeline = async () => ({ images: [{ toBlob: async () => new Blob([], { type: 'image/png' }) }] });
+          pipeline.enable_model_cpu_offload = () => {};
+          pipeline.dispose = async () => {};
+          return pipeline;
+        }
+      }
+      class Generator { manual_seed() { return this; } }
+      export { FakePipeline as DiffusionPipeline, Generator };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imagePrompt').fill('Empty image export regression');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('image encoder did not return a usable PNG file');
+  await expect(page.locator('#generatedAiImage')).toBeHidden();
+  await expect(page.locator('#downloadAiImage')).toBeHidden();
+  await expect(page.locator('#releaseAiModel')).toBeEnabled();
+});
