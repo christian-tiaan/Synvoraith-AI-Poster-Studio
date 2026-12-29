@@ -51,6 +51,39 @@ class PosterGeneratorTests(unittest.TestCase):
                     self.assertIn("not a trained text-to-image model", metadata["generator"])
 
 
+
+    def test_video_export_is_awaited_and_validated_before_preview(self):
+        engine = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("const blob = await lib.export_to_video(result.frames[0], undefined, 16);", engine)
+        self.assertIn("if (!(blob instanceof Blob) || blob.size === 0)", engine)
+        self.assertIn('id="generatedAiVideo"', html)
+        self.assertIn('id="downloadAiVideo"', html)
+        self.assertIn("const blob = result.audios[0].toBlob();", engine)
+        self.assertIn("if (!(blob instanceof Blob) || blob.size === 0)", engine)
+        self.assertIn("The music encoder did not return a usable WAV file.", engine)
+        self.assertIn('id="downloadAiAudio"', html)
+        self.assertIn('src="media-generation.js?v=3"', html)
+
+
+    def test_generated_image_is_added_as_an_independent_poster_layer(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        engine = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        self.assertIn('id="imageLayerUpload"', html)
+        self.assertIn('id="useAiImageAsPoster"', html)
+        self.assertIn("Add to poster as image layer", html)
+        self.assertIn('id="buildPosterFromAiImage"', html)
+        self.assertIn("Prepare editable poster with this artwork", html)
+        self.assertIn("buildPosterButton.addEventListener", engine)
+        self.assertIn("if (!field || field.value.trim()) return;", engine)
+        self.assertIn('field.dispatchEvent(new Event("input", { bubbles: true }))', engine)
+        self.assertIn('field.dispatchEvent(new Event("change", { bubbles: true }))', engine)
+        self.assertIn('byId("headline")', engine)
+        self.assertIn('byId("imageLayerUpload")', engine)
+        self.assertIn("Generated image added as a separate movable poster image layer.", engine)
+        self.assertIn('type="module" src="image-engine.js?v=7"', html)
+        self.assertIn("$('format').addEventListener('change',()=>{generated=false;draw();});", (ROOT / "app.js").read_text(encoding="utf-8"))
+
     def test_live_editor_references_all_supplied_templates_and_required_libraries(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         app = (ROOT / "app.js").read_text(encoding="utf-8")
@@ -558,6 +591,124 @@ class PosterGeneratorTests(unittest.TestCase):
         self.assertIn("event.key==='Escape'&&edgeRepairMode", app)
         self.assertIn("canvas.addEventListener('pointercancel'", app)
         self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
+
+    def test_webgpu_video_and_music_engines_are_wired(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        engine = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        self.assertIn('id="video-engine"', html)
+        self.assertIn('id="audio-engine"', html)
+        self.assertIn('id="generateAiVideo"', html)
+        self.assertIn('id="videoCamera"', html)
+        self.assertIn('id="generateAiAudio"', html)
+        self.assertIn('id="audioGenre"', html)
+        self.assertIn('id="audioBpm"', html)
+        self.assertIn('id="generatedAiVideo"', html)
+        self.assertIn('id="generatedAiAudio"', html)
+        self.assertIn('id="downloadAiVideo"', html)
+        self.assertIn('id="downloadAiAudio"', html)
+        self.assertIn("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", engine)
+        self.assertIn("ACE-Music/acestep-v15-xl-turbo-diffusers", engine)
+        self.assertIn("export_to_video", engine)
+        self.assertIn("audio_duration", engine)
+        self.assertIn("bpm:", engine)
+        self.assertIn("Camera movement:", engine)
+        self.assertIn("synvoraithMediaRuntime", engine)
+        self.assertIn("new AbortController()", engine)
+        self.assertIn("signal: videoController?.signal", engine)
+        self.assertIn("signal: audioController?.signal", engine)
+
+    def test_webgpu_image_engine_is_available_without_paid_api(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        engine = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        css = (ROOT / "styles-media-studio.css").read_text(encoding="utf-8")
+        self.assertIn('id="image-engine"', html)
+        self.assertIn('id="imageStyle"', html)
+        self.assertIn('id="generateAiImage"', html)
+        self.assertIn('id="stopAiImage"', html)
+        self.assertIn('id="releaseAiModel"', html)
+        self.assertIn('id="generatedAiImage"', html)
+        self.assertIn('id="useAiImageAsPoster"', html)
+        self.assertIn('dispatchEvent(new Event("change"', engine)
+        self.assertIn('type="module" src="image-engine.js?v=7"', html)
+        self.assertIn('posterFormat.value = aspectInput.value', engine)
+        self.assertIn('width and height to be multiples of 32', engine)
+        self.assertIn('landscape: [1024, 544]', engine)
+        self.assertIn('story: [640, 1152]', engine)
+        self.assertIn('Landscape · 1.88:1 · 1024 × 544', html)
+        self.assertIn('Story · 9:16 · 640 × 1152', html)
+        self.assertIn('posterFormat.dispatchEvent(new Event("change", { bubbles: true }))', engine)
+        self.assertIn('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', engine)
+        self.assertIn('prism-ml/bonsai-image-ternary-4B-mlx-2bit', engine)
+        self.assertIn('DiffusionPipeline.checkAvailability', engine)
+        self.assertIn('enable_model_cpu_offload', engine)
+        self.assertIn('new AbortController()', engine)
+        self.assertIn('await result.images[0].toBlob()', engine)
+        self.assertNotIn('POLLINATIONS_API_KEY', engine)
+        self.assertIn('.image-engine-panel', css)
+
+    def test_media_studio_rebrand_and_module_navigation_are_wired(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        media_js = (ROOT / "media-studio.js").read_text(encoding="utf-8")
+        media_css = (ROOT / "styles-media-studio.css").read_text(encoding="utf-8")
+        self.assertIn("<title>Synvoraith AI Media Studio</title>", html)
+        self.assertIn('id="studio-title"', html)
+        self.assertIn('id="media-tools"', html)
+        self.assertIn('id="openImagePromptLab"', html)
+        self.assertIn('id="image-generation"', html)
+        self.assertIn('id="workspace"', html)
+        self.assertIn("AI VIDEO GENERATION", html)
+        self.assertIn("AI MUSIC GENERATION", html)
+        self.assertIn("Wan 2.1", html)
+        self.assertIn("ACE-Step 1.5", html)
+        self.assertIn('src="media-studio.js?v=3"', html)
+        self.assertIn('href="styles-media-studio.css?v=2"', html)
+        self.assertIn('type="module" src="image-engine.js?v=7"', html)
+        self.assertIn('type="module" src="media-generation.js?v=3"', html)
+        self.assertIn("imagePanel.scrollIntoView", media_js)
+        self.assertIn("scrollIntoView", media_js)
+        self.assertIn(".studio-hero", media_css)
+        self.assertIn(".media-tools", media_css)
+
+    def test_poster_visual_concept_can_be_sent_to_ai_image_generation(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('id="sendVisualToImage"', html)
+        self.assertIn("$('sendVisualToImage').addEventListener('click'", app)
+        self.assertIn("Visual concept:", app)
+        self.assertIn("Do not render any text, letters, numbers, logos", app)
+        self.assertIn("promptField.value=visualPrompt", app)
+        self.assertIn("panel?.scrollIntoView", app)
+        self.assertIn("$('sendVisualToImage').disabled=false", app)
+        self.assertRegex(html, r"app\.js\?v=\d{8}-\d+")
+
+    def test_media_engines_keep_gpu_owner_until_disposal_finishes(self):
+        image = (ROOT / "image-engine.js").read_text(encoding="utf-8")
+        media = (ROOT / "media-generation.js").read_text(encoding="utf-8")
+        for source, owner, pipeline in [
+            (image, "image", "pipeline"),
+            (media, "video", "videoPipeline"),
+            (media, "audio", "audioPipeline"),
+        ]:
+            with self.subTest(owner=owner):
+                start = source.index("async function releaseModel()" if owner == "image" else f"async function release{owner.title()}Pipeline()")
+                end = source.index("\n  }", start) + 4
+                release = source[start:end]
+                self.assertIn("await current.dispose();", release)
+                clear = f'window.synvoraithMediaRuntime?.clear("{owner}");'
+                self.assertIn(clear, release)
+                self.assertLess(release.index("await current.dispose();"), release.rindex(clear))
+                self.assertIn(f"{pipeline} = null;", release)
+        self.assertIn("if (videoReleasePromise) return videoReleasePromise;", media)
+        self.assertIn("if (audioReleasePromise) return audioReleasePromise;", media)
+        self.assertIn("if (modelReleasePromise) return modelReleasePromise;", image)
+
+    def test_media_runtime_serializes_gpu_model_claims(self):
+        runtime = (ROOT / "media-runtime.js").read_text(encoding="utf-8")
+        self.assertIn("claimQueue: Promise.resolve()", runtime)
+        self.assertIn("const result = this.claimQueue.then(claim, claim)", runtime)
+        self.assertIn("this.claimQueue = result.catch(() => {})", runtime)
+        self.assertIn("const released = await release()", runtime)
+        self.assertIn("if (released === false)", runtime)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

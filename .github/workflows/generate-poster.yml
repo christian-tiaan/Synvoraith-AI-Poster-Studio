@@ -1,7 +1,7 @@
 name: Generate poster
 on:
   push:
-    branches: [main]
+    branches: [main, feature/synvoraith-media-studio]
   workflow_dispatch:
     inputs:
       prompt:
@@ -32,11 +32,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Validate browser JavaScript
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check media-studio.js
+          node --check --input-type=module < image-engine.js
+          node --check --input-type=module < media-generation.js
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install Pillow
@@ -56,7 +60,7 @@ jobs:
             --headline "$POSTER_HEADLINE" \
             --support "$POSTER_SUPPORT"
       - name: Upload poster
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: synvoraith-generated-poster
           path: outputs/generated-poster.*

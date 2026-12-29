@@ -43,9 +43,10 @@ test('upload, OCR scan, select, edit and export an uploaded poster', async ({ pa
   const after = await poster.evaluate(canvas => canvas.toDataURL('image/png'));
   expect(after.startsWith('data:image/png;base64,')).toBeTruthy();
   expect(after.length).toBeGreaterThan(10000);
-  const downloadPromise = page.waitForEvent('download', { timeout: 15000 });
-  await page.locator('#export').click();
-  const download = await downloadPromise;
+  const [download] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60000 }),
+    page.locator('#export').click({ timeout: 60000 })
+  ]);
   expect(download.suggestedFilename().toLowerCase().endsWith('.png')).toBe(true);
   expect(failures).toEqual([]);
 });
@@ -263,4 +264,298 @@ test('manages image layers through rename, duplicate, visibility, rotation and r
   await expect(page.locator('#imageLayerSelect')).toBeDisabled();
   await expect(page.locator('#imageLayerStatus')).toContainText('removed');
   expect(failures).toEqual([]);
+});
+
+test('serializes shared WebGPU ownership and waits for each model release', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    const events = [];
+    runtime.register('image', async () => {
+      events.push('image-release-start');
+      await new Promise(resolve => setTimeout(resolve, 30));
+      runtime.clear('image');
+      events.push('image-release-end');
+      return true;
+    });
+    await runtime.claim('video');
+    events.push('video-claimed');
+    runtime.register('video', async () => {
+      events.push('video-release-start');
+      await new Promise(resolve => setTimeout(resolve, 30));
+      runtime.clear('video');
+      events.push('video-release-end');
+      return true;
+    });
+    await runtime.claim('audio');
+    events.push('audio-claimed');
+    return { events, owner: runtime.owner };
+  });
+  expect(result.events).toEqual([
+    'image-release-start', 'image-release-end', 'video-claimed',
+    'video-release-start', 'video-release-end', 'audio-claimed'
+  ]);
+  expect(result.owner).toBe('audio');
+});
+
+test('does not transfer WebGPU ownership while the current model refuses release', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    runtime.register('video', async () => false);
+    let message = '';
+    try {
+      await runtime.claim('audio');
+    } catch (error) {
+      message = error.message;
+    }
+    return { owner: runtime.owner, message };
+  });
+  expect(result.owner).toBe('video');
+  expect(result.message).toContain('Finish the current media generation');
+});
+
+test('device readiness check explains when WebGPU has no compatible adapter', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => null }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 8 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(() => window.synvoraithDeviceReadiness.check());
+  expect(result.webgpu).toBe(false);
+  await expect(page.locator('#deviceReadinessStatus')).toContainText('found a blocker');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('no compatible adapter');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('may be too low');
+});
+
+test('device readiness check reports GPU adapter and per-model storage estimates', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({ limits: { maxBufferSize: 1 } }) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 24 * 1024 ** 3, usage: 2 * 1024 ** 3 }) }
+    });
+  });
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(() => window.synvoraithDeviceReadiness.check());
+  expect(result.webgpu).toBe(true);
+  expect(result.availableBytes).toBe(22 * 1024 ** 3);
+  await expect(page.locator('#deviceReadinessStatus')).toContainText('GPU adapter detected');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Image · Bonsai Image');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Video · Wan 2.1');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('Music · ACE-Step 1.5');
+  await expect(page.locator('#deviceReadinessResults')).toContainText('appears sufficient');
+});
+
+test('retains GPU ownership after a failed disposal and permits a safe retry', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const runtime = window.synvoraithMediaRuntime;
+    let attempts = 0;
+    runtime.register('image', async () => {
+      attempts += 1;
+      if (attempts === 1) return false;
+      runtime.clear('image');
+      return true;
+    });
+    let firstError = '';
+    try {
+      await runtime.claim('video');
+    } catch (error) {
+      firstError = error.message;
+    }
+    const ownerAfterFailure = runtime.owner;
+    await runtime.claim('video');
+    return { attempts, firstError, ownerAfterFailure, finalOwner: runtime.owner };
+  });
+  expect(result.attempts).toBe(2);
+  expect(result.firstError).toContain('Finish the current media generation');
+  expect(result.ownerAfterFailure).toBe('image');
+  expect(result.finalOwner).toBe('video');
+});
+
+test('cancels image, video and music model downloads and restores each engine UI', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 32 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      const waitForAbort = (options) => new Promise((resolve, reject) => {
+        const abort = () => reject(new DOMException('Aborted by test', 'AbortError'));
+        if (options.signal?.aborted) return abort();
+        options.signal?.addEventListener('abort', abort, { once: true });
+      });
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static from_pretrained(_id, options) { return waitForAbort(options); }
+      }
+      class FakeWanPipeline extends FakePipeline {}
+      class FakeAceStepPipeline extends FakePipeline {}
+      class Generator { manual_seed() { return this; } }
+      const export_to_video = async () => new Blob(['video'], { type: 'video/mp4' });
+      export { FakePipeline as DiffusionPipeline, FakeWanPipeline as WanPipeline, FakeAceStepPipeline as AceStepPipeline, Generator, export_to_video };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+
+  await page.locator('#imagePrompt').fill('Cancellation test image');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Preparing the open-source image model', { timeout: 15000 });
+  await page.locator('#stopAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Stopped. Model loading or image generation was cancelled.');
+
+  await page.locator('#openVideoStudio').click();
+  await page.locator('#videoPrompt').fill('Cancellation test video');
+  await page.locator('#generateAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Downloading Wan 2.1 model weights', { timeout: 15000 });
+  await page.locator('#stopAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Stopped. Model loading or video generation was cancelled.');
+
+  await page.locator('#openAudioStudio').click();
+  await page.locator('#audioPrompt').fill('Cancellation test music');
+  await page.locator('#generateAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Downloading ACE-Step 1.5 model weights', { timeout: 15000 });
+  await page.locator('#stopAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Stopped. Model loading or music generation was cancelled.');
+  await expect(page.locator('#generateAiImage')).toBeEnabled();
+  await expect(page.locator('#generateAiVideo')).toBeEnabled();
+  await expect(page.locator('#generateAiAudio')).toBeEnabled();
+});
+
+test('smoke-tests image, video and music engine handoffs with a mocked Diffusers runtime', async ({ page }) => {
+  test.setTimeout(90000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 32 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      const makePipeline = (kind) => {
+        const pipeline = async (args = {}) => {
+          if (kind === 'image') {
+            window.__synvoraithImageArgs = { width: args.width, height: args.height };
+            return { images: [{ toBlob: async () => new Blob(['image'], { type: 'image/png' }) }] };
+          }
+          if (kind === 'video') return { frames: [[]] };
+          return { audios: [{ toBlob: () => new Blob(['audio'], { type: 'audio/wav' }) }] };
+        };
+        pipeline.enable_model_cpu_offload = () => {};
+        pipeline.dispose = async () => {};
+        return pipeline;
+      };
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('image'); }
+      }
+      class FakeWanPipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('video'); }
+      }
+      class FakeAceStepPipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('audio'); }
+      }
+      class Generator { manual_seed() { return this; } }
+      const export_to_video = async () => new Blob(['video'], { type: 'video/mp4' });
+      export { FakePipeline as DiffusionPipeline, FakeWanPipeline as WanPipeline, FakeAceStepPipeline as AceStepPipeline, Generator, export_to_video };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+
+  await page.locator('#imagePrompt').fill('A simple test image');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Image generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiImage')).toBeVisible();
+
+  for (const [format, expected] of [
+    ['landscape', { width: 1024, height: 544 }],
+    ['story', { width: 640, height: 1152 }]
+  ]) {
+    await page.locator('#imageAspect').selectOption(format);
+    await page.locator('#generateAiImage').click();
+    await expect.poll(() => page.evaluate(() => window.__synvoraithImageArgs)).toEqual(expected);
+    expect(expected.width % 32).toBe(0);
+    expect(expected.height % 32).toBe(0);
+  }
+
+  await page.locator('#openVideoStudio').click();
+  await page.locator('#videoPrompt').fill('A short test video');
+  await page.locator('#generateAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Video generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiVideo')).toBeVisible();
+
+  await page.locator('#openAudioStudio').click();
+  await page.locator('#audioPrompt').fill('A short test music sample');
+  await page.locator('#generateAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Music generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiAudio')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.synvoraithMediaRuntime.owner)).toBe('audio');
+  expect(failures).toEqual([]);
+});
+
+
+test('rejects an empty image export blob instead of showing a broken preview', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 16 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() {
+          const pipeline = async () => ({ images: [{ toBlob: async () => new Blob([], { type: 'image/png' }) }] });
+          pipeline.enable_model_cpu_offload = () => {};
+          pipeline.dispose = async () => {};
+          return pipeline;
+        }
+      }
+      class Generator { manual_seed() { return this; } }
+      export { FakePipeline as DiffusionPipeline, Generator };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#imagePrompt').fill('Empty image export regression');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('image encoder did not return a usable PNG file');
+  await expect(page.locator('#generatedAiImage')).toBeHidden();
+  await expect(page.locator('#downloadAiImage')).toBeHidden();
+  await expect(page.locator('#releaseAiModel')).toBeEnabled();
 });

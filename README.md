@@ -1,10 +1,46 @@
-# Synvoraith AI Poster Studio
+# Synvoraith AI Media Studio
 
-A free, browser-based poster editor using the Synvoraith AI Labs dark and warm-accent visual identity.
+A free, browser-based creative workspace for poster creation and editing, with a unified product structure for image, video, and audio generation. The interface uses Synvoraith's dark visual identity with warm orange accents.
 
-## Live editor
+## Production Media Studio
 
 https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
+
+This GitHub Pages URL serves the production `main` branch. Unmerged feature-branch work is not shown there. To preview the development branch entirely through GitHub Codespaces (no local installation or local server), follow [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md).
+
+## Product modules
+
+- **Poster Studio — available:** topic-based graphic composition, supplied templates, OCR-assisted text replacement, editable image layers, background cleanup tools, preview, and PNG export.
+- **AI Image Generation — implemented, hardware-dependent:** Diffusers.js loads the Apache-2.0 Bonsai Image model in the browser using WebGPU. The model download is about 3.9 GB; first use requires sufficient browser storage, GPU memory and a compatible Chrome/Edge browser. Generation is local to the device after model weights are fetched. Stop cancels both an active download and an active generation. The existing poster renderer remains a separate editable graphic-composition tool.
+- **AI Video Generation — implemented, hardware-dependent:** Wan 2.1 1.3B runs text-to-video in the browser with WebGPU and exports MP4. Preview mode uses a smaller frame size and shorter clip; standard mode is more demanding. The model download is about 6.7 GB. Stop cancels loading or generation.
+- **AI Music Generation — implemented, hardware-dependent:** ACE-Step 1.5 XL Turbo runs text-to-music with optional lyrics and exports WAV. The model download is about 10.8 GB. Stop cancels loading or generation. This is music/song generation, not text-to-speech or isolated sound-effect generation.
+
+The product navigation is unified. Image, video and music generation use actual open-source diffusion pipelines through Diffusers.js. They run locally in the browser after model weights are downloaded; they are not hosted cloud generation services.
+
+## Free-first integration constraints
+
+- No paid APIs, subscriptions, trials, MuAPI, or Flux dependency.
+- Prefer open-source models and browser/local execution where practical. The image engine uses Hugging Face Diffusers.js and the Bonsai Image model; see their model and library licenses before commercial distribution.
+- Treat device GPU and browser storage as hard constraints: GitHub Pages serves the app, while inference runs on the visitor's WebGPU-compatible device. First-use model downloads range from 3.9 GB to 10.8 GB. Only one large media model is kept active at a time, and the app releases it before loading another.
+- Keep generation-provider adapters separate from the poster editor so an engine can be replaced without rewriting the creative workspace.
+- Models and library are separately licensed. The selected image/video/music model licenses are Apache 2.0, Apache 2.0, and MIT respectively; re-check upstream model cards before commercial distribution.
+
+- **Device readiness preflight:** the media workspace includes a browser-side WebGPU adapter and storage-quota check before users download multi-gigabyte model weights. This is advisory only: browser APIs do not expose a reliable free-GPU-memory estimate, and the model-specific `checkAvailability` check still runs immediately before loading.
+
+## Physical-device validation
+
+Use the [physical-device validation checklist](DEVICE-VALIDATION.md) to test real WebGPU model downloads, image/video/music inference, exports, cancellation, and GPU resource release on a compatible computer. Automated CI does not substitute for this hardware validation.
+
+## Upstream model licenses and attribution
+
+The currently selected upstream repositories identify these licenses:
+
+- **Image:** [Bonsai Image](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit) — Apache 2.0. Prism ML's [NOTICE](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit/blob/main/NOTICE.md) says public deployments or redistributions would be appreciated to include: “Created using Bonsai Image by Prism ML.”
+- **Video:** [Wan 2.1 T2V 1.3B Diffusers](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers) — Apache 2.0.
+- **Music:** [ACE-Step 1.5 XL Turbo Diffusers](https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers) — MIT for the ACE-Step weights; its bundled Qwen3-Embedding text encoder is identified as Apache 2.0.
+- **Runtime:** [Hugging Face Diffusers.js](https://github.com/huggingface/diffusers.js) — Apache 2.0; the project notes separate MIT licensing for its GGUF decoders and IQ tables.
+
+These are upstream metadata and notices, not legal advice or a blanket clearance for every future model, adapter, asset, or use case. Keep model cards, notices, attribution, and the exact runtime version with each release; re-check them before commercial distribution or changing a model.
 
 ## Create a poster
 
@@ -14,7 +50,11 @@ https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 - Export the result as a PNG.
 - No account, paid API, API key, or local server is required.
 
-The built-in generator creates editable graphic compositions with topic-aware motifs. It is not a trained text-to-image model and does not produce photorealistic AI imagery.
+The built-in poster generator creates editable graphic compositions with topic-aware motifs. The separate AI Image Generation module uses an actual diffusion model and requires WebGPU. The model's first download is several gigabytes; this is not a hosted or instant cloud service.
+
+## Poster concept to AI artwork handoff
+
+After building the designer-grade prompt, select **Generate AI artwork from this concept** to send a separate visual-only prompt into the browser AI image generator. The handoff carries the poster topic, visual concept, selected design grammar, palette, and matching aspect ratio, while explicitly excluding words and logos from the generated artwork. This is intentional: image models can render typography inaccurately, so add the exact headline, supporting copy, and brand details as editable poster elements in the Poster Studio after using the generated artwork as the background.
 
 ## Designer-grade visual grammar prompt builder
 
@@ -46,6 +86,12 @@ If OpenCV.js or Tesseract.js cannot load (for example, because a network or brow
 The repository includes a workflow named **Generate poster**. Open the Actions tab, select that workflow, and use **Run workflow** to provide a creative brief and poster copy. A successful run creates a downloadable PNG and JSON input record as an artifact. Artifacts are retained for 14 days.
 
 The workflow validates the browser JavaScript and creates a branded graphic composition with Python and Pillow on a GitHub-hosted runner. It does not run a trained text-to-image model.
+
+## Browser end-to-end validation
+
+The **Browser editor end-to-end** workflow runs the poster editing journey and mocked image/video/music engine handoffs in headless Chromium. It also checks shared WebGPU ownership, disposal retry, device-readiness messaging, and cancellation while each engine is loading a model. These tests verify browser orchestration and UI recovery; mocked pipelines do not prove that real model weights load or generate output on a physical GPU.
+
+After a run, open its **Artifacts** section and download `browser-e2e-diagnostics-<run-id>`. The artifact contains the JUnit test report and static-server log and is retained for seven days. See [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md) for the separate physical-device test procedure.
 
 ## Deployment
 
