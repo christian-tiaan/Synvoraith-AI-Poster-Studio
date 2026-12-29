@@ -4,35 +4,23 @@ This checklist is for validating the real browser inference engines on a physica
 
 ## Before testing
 
-## 0. Open the feature branch on Windows (PowerShell)
+## 0. Open the feature branch in GitHub Codespaces (no local setup)
 
-The GitHub Pages URL above follows the production `main` branch. This feature branch is not visible there until it is deliberately merged and published. To preview this branch without changing production:
+This repository includes `.devcontainer/devcontainer.json` to start a browser preview from GitHub-hosted Codespaces.
 
-1. Install Git and Python 3 if they are not already available.
-2. Open PowerShell and run:
+1. Open the repository on GitHub: https://github.com/christian-tiaan/Synvoraith-AI-Poster-Studio
+2. Select the branch `feature/synvoraith-media-studio` from the branch selector.
+3. Select **Code → Codespaces → Create codespace on feature/synvoraith-media-studio**.
+4. Wait for the Codespace to finish creating. Its startup configuration launches a static web server and forwards port `4173`.
+5. Open the forwarded **Media Studio preview** port when Codespaces prompts you, or use the **Ports** tab and open port `4173` in your browser.
+6. In the opened HTTPS preview, select **Check device readiness** before attempting a model download.
 
-```powershell
-git clone --branch feature/synvoraith-media-studio https://github.com/christian-tiaan/Synvoraith-AI-Poster-Studio.git
-Set-Location .\Synvoraith-AI-Poster-Studio
-py -m http.server 4173
-```
+The preview is served by GitHub Codespaces; no Git, Python, terminal, or local server setup is required on your computer. The browser still uses the computer's own GPU for WebGPU inference, so the model compatibility and storage requirements below still apply.
 
-3. Keep that PowerShell window open and visit `http://localhost:4173/` in a current Chrome or Edge desktop browser.
-4. Select **Check device readiness** before attempting a model download.
-5. To stop the local server, return to PowerShell and press `Ctrl+C`.
+This does not merge the pull request or change the production GitHub Pages site. Stop the Codespace when finished to avoid consuming Codespaces quota. Codespaces availability and included usage depend on your GitHub account's plan and remaining quota.
 
-If you already cloned the repository, update the feature branch instead:
 
-```powershell
-git fetch origin
-git switch feature/synvoraith-media-studio
-git pull
-py -m http.server 4173
-```
-
-This is a local preview only. It does not publish files to GitHub Pages, merge the pull request, or deploy a hosted service. Do not use the production GitHub Pages URL to judge whether unmerged feature-branch changes are live.
-
-- Use the development branch `feature/synvoraith-media-studio` in a local checkout or a temporary preview. Do not use this checklist as approval to merge or publish.
+- Use the GitHub Codespaces preview of `feature/synvoraith-media-studio` or another explicitly approved temporary preview. Do not use this checklist as approval to merge or publish.
 - Use a current Chrome or Edge desktop browser on an HTTPS origin (GitHub Pages is HTTPS). WebGPU is restricted to secure contexts in supported browsers.
 - Connect the computer to power, close GPU-heavy applications, and ensure enough free disk/browser storage for the selected model plus temporary working files.
 - Keep one model active at a time. The app's model sizes are approximate downloads, not estimates of total RAM or VRAM required.
