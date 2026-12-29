@@ -381,3 +381,68 @@ test('retains GPU ownership after a failed disposal and permits a safe retry', a
   expect(result.ownerAfterFailure).toBe('image');
   expect(result.finalOwner).toBe('video');
 });
+
+test('smoke-tests image, video and music engine handoffs with a mocked Diffusers runtime', async ({ page }) => {
+  test.setTimeout(60000);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 32 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      const makePipeline = (kind) => {
+        const pipeline = async () => {
+          if (kind === 'image') return { images: [{ toBlob: async () => new Blob(['image'], { type: 'image/png' }) }] };
+          if (kind === 'video') return { frames: [[]] };
+          return { audios: [{ toBlob: () => new Blob(['audio'], { type: 'audio/wav' }) }] };
+        };
+        pipeline.enable_model_cpu_offload = () => {};
+        pipeline.dispose = async () => {};
+        return pipeline;
+      };
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('image'); }
+      }
+      class FakeWanPipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('video'); }
+      }
+      class FakeAceStepPipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static async from_pretrained() { return makePipeline('audio'); }
+      }
+      class Generator { manual_seed() { return this; } }
+      const export_to_video = async () => new Blob(['video'], { type: 'video/mp4' });
+      export { FakePipeline as DiffusionPipeline, FakeWanPipeline as WanPipeline, FakeAceStepPipeline as AceStepPipeline, Generator, export_to_video };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+
+  await page.locator('#imagePrompt').fill('A simple test image');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Image generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiImage')).toBeVisible();
+
+  await page.locator('#videoPrompt').fill('A short test video');
+  await page.locator('#generateAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Video generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiVideo')).toBeVisible();
+
+  await page.locator('#audioPrompt').fill('A short test music sample');
+  await page.locator('#generateAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Music generated successfully', { timeout: 15000 });
+  await expect(page.locator('#downloadAiAudio')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.synvoraithMediaRuntime.owner)).toBe('audio');
+  expect(failures).toEqual([]);
+});
