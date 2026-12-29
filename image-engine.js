@@ -139,6 +139,9 @@
 
       if (!result.images?.length) throw new Error("The model completed without returning an image.");
       const blob = await result.images[0].toBlob();
+      if (!(blob instanceof Blob) || blob.size === 0) {
+        throw new Error("The image encoder did not return a usable PNG file.");
+      }
       revokePreview();
       imageUrl = URL.createObjectURL(blob);
       preview.src = imageUrl;
