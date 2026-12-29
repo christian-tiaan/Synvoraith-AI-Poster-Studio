@@ -382,6 +382,64 @@ test('retains GPU ownership after a failed disposal and permits a safe retry', a
   expect(result.finalOwner).toBe('video');
 });
 
+test('cancels image, video and music model downloads and restores each engine UI', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: { requestAdapter: async () => ({}) }
+    });
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: { estimate: async () => ({ quota: 32 * 1024 ** 3, usage: 1 * 1024 ** 3 }) }
+    });
+  });
+  await page.route('https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: `
+      const waitForAbort = (options) => new Promise((resolve, reject) => {
+        const abort = () => reject(new DOMException('Aborted by test', 'AbortError'));
+        if (options.signal?.aborted) return abort();
+        options.signal?.addEventListener('abort', abort, { once: true });
+      });
+      class FakePipeline {
+        static async checkAvailability() { return { ok: true }; }
+        static from_pretrained(_id, options) { return waitForAbort(options); }
+      }
+      class FakeWanPipeline extends FakePipeline {}
+      class FakeAceStepPipeline extends FakePipeline {}
+      class Generator { manual_seed() { return this; } }
+      const export_to_video = async () => new Blob(['video'], { type: 'video/mp4' });
+      export { FakePipeline as DiffusionPipeline, FakeWanPipeline as WanPipeline, FakeAceStepPipeline as AceStepPipeline, Generator, export_to_video };
+    `
+  }));
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+
+  await page.locator('#imagePrompt').fill('Cancellation test image');
+  await page.locator('#generateAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Preparing the open-source image model', { timeout: 15000 });
+  await page.locator('#stopAiImage').click();
+  await expect(page.locator('#imageEngineStatus')).toContainText('Stopped. Model loading or image generation was cancelled.');
+
+  await page.locator('#openVideoStudio').click();
+  await page.locator('#videoPrompt').fill('Cancellation test video');
+  await page.locator('#generateAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Downloading Wan 2.1 model weights', { timeout: 15000 });
+  await page.locator('#stopAiVideo').click();
+  await expect(page.locator('#videoEngineStatus')).toContainText('Stopped. Model loading or video generation was cancelled.');
+
+  await page.locator('#openAudioStudio').click();
+  await page.locator('#audioPrompt').fill('Cancellation test music');
+  await page.locator('#generateAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Downloading ACE-Step 1.5 model weights', { timeout: 15000 });
+  await page.locator('#stopAiAudio').click();
+  await expect(page.locator('#audioEngineStatus')).toContainText('Stopped. Model loading or music generation was cancelled.');
+  await expect(page.locator('#generateAiImage')).toBeEnabled();
+  await expect(page.locator('#generateAiVideo')).toBeEnabled();
+  await expect(page.locator('#generateAiAudio')).toBeEnabled();
+});
+
 test('smoke-tests image, video and music engine handoffs with a mocked Diffusers runtime', async ({ page }) => {
   test.setTimeout(90000);
   const failures = [];
