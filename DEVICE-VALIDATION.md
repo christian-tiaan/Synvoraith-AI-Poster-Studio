@@ -4,6 +4,34 @@ This checklist is for validating the real browser inference engines on a physica
 
 ## Before testing
 
+## 0. Open the feature branch on Windows (PowerShell)
+
+The GitHub Pages URL above follows the production `main` branch. This feature branch is not visible there until it is deliberately merged and published. To preview this branch without changing production:
+
+1. Install Git and Python 3 if they are not already available.
+2. Open PowerShell and run:
+
+```powershell
+git clone --branch feature/synvoraith-media-studio https://github.com/christian-tiaan/Synvoraith-AI-Poster-Studio.git
+Set-Location .\Synvoraith-AI-Poster-Studio
+py -m http.server 4173
+```
+
+3. Keep that PowerShell window open and visit `http://localhost:4173/` in a current Chrome or Edge desktop browser.
+4. Select **Check device readiness** before attempting a model download.
+5. To stop the local server, return to PowerShell and press `Ctrl+C`.
+
+If you already cloned the repository, update the feature branch instead:
+
+```powershell
+git fetch origin
+git switch feature/synvoraith-media-studio
+git pull
+py -m http.server 4173
+```
+
+This is a local preview only. It does not publish files to GitHub Pages, merge the pull request, or deploy a hosted service. Do not use the production GitHub Pages URL to judge whether unmerged feature-branch changes are live.
+
 - Use the development branch `feature/synvoraith-media-studio` in a local checkout or a temporary preview. Do not use this checklist as approval to merge or publish.
 - Use a current Chrome or Edge desktop browser on an HTTPS origin (GitHub Pages is HTTPS). WebGPU is restricted to secure contexts in supported browsers.
 - Connect the computer to power, close GPU-heavy applications, and ensure enough free disk/browser storage for the selected model plus temporary working files.
