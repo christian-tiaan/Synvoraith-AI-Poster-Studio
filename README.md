@@ -6,7 +6,7 @@ A free, browser-based creative workspace for poster creation and editing, with a
 
 https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
 
-This GitHub Pages URL serves the production `main` branch. Unmerged feature-branch work is not shown there. To preview the current development branch on Windows, follow the PowerShell steps in [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md).
+This GitHub Pages URL serves the production `main` branch. Unmerged feature-branch work is not shown there. To preview the development branch entirely through GitHub Codespaces (no local installation or local server), follow [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md).
 
 ## Product modules
 
