@@ -2,9 +2,11 @@
 
 A free, browser-based creative workspace for poster creation and editing, with a unified product structure for image, video, and audio generation. The interface uses Synvoraith's dark visual identity with warm orange accents.
 
-## Live Media Studio
+## Production Media Studio
 
 https://christian-tiaan.github.io/Synvoraith-AI-Poster-Studio/
+
+This GitHub Pages URL serves the production `main` branch. Unmerged feature-branch work is not shown there. To preview the current development branch on Windows, follow the PowerShell steps in [DEVICE-VALIDATION.md](DEVICE-VALIDATION.md).
 
 ## Product modules
 
