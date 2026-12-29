@@ -25,6 +25,10 @@ The product navigation is unified. Image, video and music generation use actual 
 
 - **Device readiness preflight:** the media workspace includes a browser-side WebGPU adapter and storage-quota check before users download multi-gigabyte model weights. This is advisory only: browser APIs do not expose a reliable free-GPU-memory estimate, and the model-specific `checkAvailability` check still runs immediately before loading.
 
+## Physical-device validation
+
+Use the [physical-device validation checklist](DEVICE-VALIDATION.md) to test real WebGPU model downloads, image/video/music inference, exports, cancellation, and GPU resource release on a compatible computer. Automated CI does not substitute for this hardware validation.
+
 ## Upstream model licenses and attribution
 
 The currently selected upstream repositories identify these licenses:
