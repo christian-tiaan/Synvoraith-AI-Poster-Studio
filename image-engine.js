@@ -19,8 +19,9 @@
   const dimensions = {
     square: [768, 768],
     portrait: [768, 960],
-    landscape: [1024, 536],
-    story: [640, 1136],
+    // Bonsai Image expects width and height to be multiples of 32.
+    landscape: [1024, 544],
+    story: [640, 1152],
   };
 
   let DiffusionPipeline = null;
